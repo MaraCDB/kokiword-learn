@@ -7,10 +7,10 @@ import type { Rails } from './controller';
 const WELCOME_SPOTS: readonly (readonly [number, number])[] = [
   [5, 8],
   [70, 6],
-  [3, 62],
+  [2, 62],
   [30, 22],
   [36, 4],
-  [84, 66],
+  [83, 66],
 ];
 
 export interface Layout {
