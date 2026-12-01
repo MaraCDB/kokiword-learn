@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName } from './layers';
+import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName, staleSceneOutputs } from './layers';
 
 describe('parseLayerFileName', () => {
   it('reads order and name', () => {
@@ -64,5 +64,24 @@ describe('maxShiftFor', () => {
 
   it('returns 0 for a layer smaller than the window', () => {
     expect(maxShiftFor({ left: 120, top: 120, width: 300, height: 200 }, window)).toBe(0);
+  });
+});
+
+describe('staleSceneOutputs', () => {
+  const manifestFiles = ['scene/fondale.webp', 'scene/terreno.webp', 'animals/cat.webp'];
+
+  it('returns scene images that no manifest layer uses', () => {
+    expect(staleSceneOutputs(['fondale.webp', 'palma.webp', 'terreno.webp', 'retired.WEBP'], manifestFiles)).toEqual([
+      'palma.webp',
+      'retired.WEBP',
+    ]);
+  });
+
+  it('keeps the window masks and other non-webp files', () => {
+    expect(staleSceneOutputs(['window-lid.png', 'window-base.png', 'notes.txt'], manifestFiles)).toEqual([]);
+  });
+
+  it('does not match animal files by bare name', () => {
+    expect(staleSceneOutputs(['cat.webp'], manifestFiles)).toEqual(['cat.webp']);
   });
 });

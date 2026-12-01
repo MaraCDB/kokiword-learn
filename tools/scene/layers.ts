@@ -5,6 +5,7 @@ import type { LayerRole } from '../../src/scene/manifest';
 const LAYER_FILE_PATTERN = /^(\d+)_(.+)\.png$/;
 const BACK_DEPTH = 0.2;
 const FRONT_DEPTH = 1;
+const SCENE_FILE_PREFIX = 'scene/';
 
 const ROLE_BY_NAME: Record<string, LayerRole> = {
   fondale: 'backdrop',
@@ -63,4 +64,15 @@ export function maxShiftFor(layerBox: Box, window: Box): number {
     layerBox.top + layerBox.height - (window.top + window.height),
   ];
   return Math.max(0, Math.min(...margins));
+}
+
+/**
+ * Generated scene images (`.webp`) in the output folder that no manifest layer uses any more.
+ * Other files, such as the window mask PNGs, are never returned.
+ */
+export function staleSceneOutputs(existingFiles: readonly string[], manifestFiles: readonly string[]): string[] {
+  const usedNames = new Set(
+    manifestFiles.flatMap((file) => (file.startsWith(SCENE_FILE_PREFIX) ? [file.slice(SCENE_FILE_PREFIX.length)] : [])),
+  );
+  return existingFiles.filter((fileName) => fileName.toLowerCase().endsWith('.webp') && !usedNames.has(fileName));
 }

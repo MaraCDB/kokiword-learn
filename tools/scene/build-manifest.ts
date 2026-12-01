@@ -1,4 +1,4 @@
-import { readdir, writeFile } from 'node:fs/promises';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ANIMAL_IDS, type AnimalId } from '../../src/content/animals';
 import animalCrops from '../../src/scene/animal-crops.json' with { type: 'json' };
@@ -7,7 +7,7 @@ import type { SceneLayer, SceneManifest } from '../../src/scene/manifest';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { alphaBounds } from '../images/keying';
 import { fromRgba, readRgba, writeImage } from '../images/sharp-io';
-import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName } from './layers';
+import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName, staleSceneOutputs } from './layers';
 
 const CANVAS_SIZE = 1024;
 const WEBP_QUALITY = 85;
@@ -79,3 +79,12 @@ const manifest: SceneManifest = { canvas: CANVAS_SIZE, windows, layers };
 const manifestFile = resolve('src/scene/parco.json');
 await writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Wrote ${manifestFile} (${layers.length} layers)`);
+
+const staleOutputs = staleSceneOutputs(
+  await readdir(SCENE_OUTPUT),
+  layers.map((layer) => layer.file),
+);
+for (const fileName of staleOutputs) {
+  await rm(join(SCENE_OUTPUT, fileName));
+  console.log(`Removed stale ${join(SCENE_OUTPUT, fileName)}`);
+}
