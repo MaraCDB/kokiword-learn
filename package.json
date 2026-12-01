@@ -8,12 +8,16 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audio:placeholders": "tsx tools/audio/make-placeholders.ts",
+    "sound:prepare": "tsx tools/audio/prepare-sound.ts",
+    "voices:split": "tsx tools/audio/split-voices.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@types/node": "^24.12.2",
     "eslint": "^9.39.4",
+    "ffmpeg-static": "^5.3.0",
     "globals": "^17.4.0",
     "jsdom": "^29.0.2",
     "tsx": "^4.20.0",

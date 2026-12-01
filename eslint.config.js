@@ -11,10 +11,11 @@ export default defineConfig([
   },
   {
     files: ['src/**/*.ts'],
+    ignores: ['src/audio/files.test.ts'],
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['tools/**/*.ts', '*.config.{ts,js}'],
+    files: ['tools/**/*.ts', 'src/audio/files.test.ts', '*.config.{ts,js}'],
     languageOptions: { globals: globals.node },
   },
 ])

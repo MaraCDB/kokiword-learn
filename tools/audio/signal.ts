@@ -1,0 +1,66 @@
+export interface Segment {
+  start: number;
+  end: number;
+}
+
+const DEFAULT_THRESHOLD = 0.0056;
+const DEFAULT_TARGET_PEAK = 0.891;
+
+/** Finds the sounding stretches of a signal; silences shorter than `minSilenceMs` do not split. Ends are exclusive and padded by `padMs`. */
+export function splitBySilence(
+  samples: Float32Array,
+  sampleRate: number,
+  { threshold = DEFAULT_THRESHOLD, minSilenceMs = 500, padMs = 50 } = {},
+): Segment[] {
+  const minSilenceSamples = Math.round((minSilenceMs * sampleRate) / 1000);
+  const padSamples = Math.round((padMs * sampleRate) / 1000);
+  const segments: Segment[] = [];
+  let start = -1;
+  let lastLoud = -1;
+
+  const closeSegment = () =>
+    segments.push({
+      start: Math.max(0, start - padSamples),
+      end: Math.min(samples.length, lastLoud + 1 + padSamples),
+    });
+
+  for (let index = 0; index < samples.length; index++) {
+    if (Math.abs(samples[index]) < threshold) continue;
+    if (start >= 0 && index - lastLoud - 1 >= minSilenceSamples) {
+      closeSegment();
+      start = -1;
+    }
+    if (start < 0) start = index;
+    lastLoud = index;
+  }
+  if (start >= 0) closeSegment();
+  return segments;
+}
+
+/** Removes the silence before the first and after the last sample at or above the threshold. */
+export function trimSilence(samples: Float32Array, _sampleRate: number, threshold = DEFAULT_THRESHOLD): Float32Array {
+  const first = samples.findIndex((sample) => Math.abs(sample) >= threshold);
+  if (first < 0) return new Float32Array(0);
+  const last = samples.findLastIndex((sample) => Math.abs(sample) >= threshold);
+  return samples.slice(first, last + 1);
+}
+
+/** Scales the signal so that its absolute peak equals `targetPeak`; a silent signal stays silent. */
+export function normalizePeak(samples: Float32Array, targetPeak = DEFAULT_TARGET_PEAK): Float32Array {
+  const peak = samples.reduce((highest, sample) => Math.max(highest, Math.abs(sample)), 0);
+  if (peak === 0) return samples.slice();
+  const gain = targetPeak / peak;
+  return samples.map((sample) => sample * gain);
+}
+
+/** Applies linear fade-in and fade-out so that the first and last samples are zero. */
+export function applyFades(samples: Float32Array, sampleRate: number, fadeMs = 20): Float32Array {
+  const faded = samples.slice();
+  const fadeLength = Math.min(Math.round((fadeMs * sampleRate) / 1000), Math.floor(samples.length / 2));
+  for (let index = 0; index < fadeLength; index++) {
+    const gain = index / fadeLength;
+    faded[index] *= gain;
+    faded[faded.length - 1 - index] *= gain;
+  }
+  return faded;
+}
