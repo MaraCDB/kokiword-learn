@@ -65,17 +65,22 @@ export function createAudioPlayer(options: {
     });
   }
 
-  function playBuffer(sequence: Sequence, buffer: AudioBuffer): Promise<void> {
-    const audioContext = ensureContext();
+  function playBuffer(sequence: Sequence, buffer: AudioBuffer): Promise<boolean> {
     return new Promise((resolve) => {
-      const source = audioContext.createBufferSource();
-      source.buffer = buffer;
-      source.connect(audioContext.destination);
-      const finish = () => resolve();
-      source.onended = finish;
-      sequence.source = source;
-      sequence.wake = finish;
-      source.start();
+      try {
+        const audioContext = ensureContext();
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+        const finish = () => resolve(true);
+        source.onended = finish;
+        sequence.source = source;
+        sequence.wake = finish;
+        source.start();
+      } catch {
+        sequence.source = null;
+        resolve(false);
+      }
     });
   }
 
@@ -90,9 +95,9 @@ export function createAudioPlayer(options: {
         await wait(sequence);
         if (sequence.interrupted) return;
       }
-      await playBuffer(sequence, buffer);
+      const started = await playBuffer(sequence, buffer);
       if (sequence.interrupted) return;
-      hasPlayed = true;
+      hasPlayed ||= started;
     }
     if (current === sequence) current = null;
     sequence.finish('ended');
@@ -129,7 +134,10 @@ export function createAudioPlayer(options: {
       return new Promise<PlayResult>((resolve) => {
         const sequence: Sequence = { interrupted: false, source: null, timer: null, wake: null, finish: resolve };
         current = sequence;
-        void runSequence(sequence, ids);
+        runSequence(sequence, ids).catch(() => {
+          if (current === sequence) current = null;
+          sequence.finish('ended');
+        });
       });
     },
     stop,

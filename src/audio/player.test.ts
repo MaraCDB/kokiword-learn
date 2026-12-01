@@ -25,7 +25,7 @@ class FakeSource {
   }
 }
 
-function createHarness(options: { rejectFetch?: string[]; rejectDecode?: string[] } = {}) {
+function createHarness(options: { rejectFetch?: string[]; rejectDecode?: string[]; throwOnFirstStart?: boolean } = {}) {
   const sources: FakeSource[] = [];
   const urlByBuffer = new Map<ArrayBuffer, string>();
   const resume = vi.fn(() => Promise.resolve());
@@ -36,6 +36,11 @@ function createHarness(options: { rejectFetch?: string[]; rejectDecode?: string[
         resume,
         createBufferSource: () => {
           const source = new FakeSource();
+          if (options.throwOnFirstStart && sources.length === 0) {
+            source.start.mockImplementationOnce(() => {
+              throw new Error('context closed');
+            });
+          }
           sources.push(source);
           return source;
         },
@@ -156,6 +161,17 @@ describe('createAudioPlayer', () => {
     await flush();
     expect(startedUrls()).toEqual(['/audio/name/it/cat.mp3']);
     sources[0].end();
+    await expect(playing).resolves.toBe('ended');
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('skips a clip whose start throws and still plays the next one', async () => {
+    const consoleError = vi.spyOn(console, 'error');
+    const { player, sources, startedUrls, flush } = createHarness({ throwOnFirstStart: true });
+    const playing = player.play([CAT_SOUND, CAT_NAME]);
+    await flush();
+    expect(startedUrls()).toEqual(['/audio/name/it/cat.mp3']);
+    sources[1].end();
     await expect(playing).resolves.toBe('ended');
     expect(consoleError).not.toHaveBeenCalled();
   });
