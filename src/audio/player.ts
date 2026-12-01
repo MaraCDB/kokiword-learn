@@ -19,6 +19,15 @@ interface Sequence {
   finish: (result: PlayResult) => void;
 }
 
+interface AudioSessionNavigator {
+  audioSession?: { type: string };
+}
+
+function preferPlaybackSession(): void {
+  const session = (navigator as Navigator & AudioSessionNavigator).audioSession;
+  if (session) session.type = 'playback';
+}
+
 async function fetchClipBytes(url: string): Promise<ArrayBuffer> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Clip request failed with status ${response.status}`);
@@ -123,6 +132,7 @@ export function createAudioPlayer(options: {
 
   return {
     unlock() {
+      preferPlaybackSession();
       void ensureContext().resume().catch(() => undefined);
     },
     async preload(ids) {

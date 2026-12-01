@@ -201,6 +201,32 @@ describe('createAudioPlayer', () => {
     expect(createContext).toHaveBeenCalledTimes(1);
   });
 
+  describe('audio session', () => {
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, 'audioSession');
+    });
+
+    it('switches the audio session to playback before resuming, so the silent switch does not mute it', () => {
+      const audioSession = { type: 'auto' };
+      Object.defineProperty(navigator, 'audioSession', { value: audioSession, configurable: true });
+      const { player, resume } = createHarness();
+      resume.mockImplementation(() => {
+        expect(audioSession.type).toBe('playback');
+        return Promise.resolve();
+      });
+      player.unlock();
+      expect(audioSession.type).toBe('playback');
+      expect(resume).toHaveBeenCalledTimes(1);
+    });
+
+    it('unlocks normally when the audio session API is missing', () => {
+      expect('audioSession' in navigator).toBe(false);
+      const { player, resume } = createHarness();
+      expect(() => player.unlock()).not.toThrow();
+      expect(resume).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('does not throw when resume rejects', async () => {
     const { player, resume, flush } = createHarness();
     resume.mockReturnValueOnce(Promise.reject(new Error('blocked')));
