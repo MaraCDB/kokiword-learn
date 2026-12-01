@@ -12,7 +12,9 @@
     "audio:placeholders": "tsx tools/audio/make-placeholders.ts",
     "sound:prepare": "tsx tools/audio/prepare-sound.ts",
     "voices:split": "tsx tools/audio/split-voices.ts",
-    "images:prepare": "tsx tools/images/cut-animals.ts && tsx tools/images/cut-flags.ts && tsx tools/images/cut-closed-suitcase.ts && tsx tools/images/prepare-static.ts"
+    "images:prepare": "tsx tools/images/cut-animals.ts && tsx tools/images/cut-flags.ts && tsx tools/images/cut-closed-suitcase.ts && tsx tools/images/prepare-static.ts",
+    "scene:placeholder": "tsx tools/scene/make-placeholder-layers.ts",
+    "scene:build": "tsx tools/scene/build-manifest.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",

@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName } from './layers';
+
+describe('parseLayerFileName', () => {
+  it('reads order and name', () => {
+    expect(parseLayerFileName('03_cespuglio.png')).toEqual({ order: 3, name: 'cespuglio' });
+  });
+
+  it('rejects a name without order', () => {
+    expect(parseLayerFileName('cespuglio.png')).toBeNull();
+  });
+});
+
+describe('roleForName', () => {
+  it('maps animal names to their id', () => {
+    expect(roleForName('cavallo')).toEqual({ role: 'animal', animal: 'horse' });
+  });
+
+  it('maps the fixed names', () => {
+    expect(roleForName('fondale')).toEqual({ role: 'backdrop' });
+    expect(roleForName('terreno')).toEqual({ role: 'ground' });
+    expect(roleForName('valigia')).toEqual({ role: 'suitcase' });
+    expect(roleForName('erba')).toEqual({ role: 'front' });
+  });
+
+  it('maps any other name to prop', () => {
+    expect(roleForName('albero')).toEqual({ role: 'prop' });
+  });
+});
+
+describe('placeAnimal', () => {
+  it('scales the crop so the still pose matches the layer box', () => {
+    expect(
+      placeAnimal(
+        { left: 500, top: 600, width: 100, height: 120 },
+        { left: 20, top: 10, width: 200, height: 240 },
+        { width: 260, height: 280 },
+      ),
+    ).toEqual({ left: 490, top: 595, width: 130, height: 140 });
+  });
+});
+
+describe('depthFor', () => {
+  it('runs from 0.2 at the back to 1 at the front', () => {
+    expect(depthFor(0, 6)).toBeCloseTo(0.2);
+    expect(depthFor(5, 6)).toBe(1);
+  });
+
+  it('puts a lone layer in front', () => {
+    expect(depthFor(0, 1)).toBe(1);
+  });
+});
+
+describe('maxShiftFor', () => {
+  const window = { left: 100, top: 100, width: 400, height: 300 };
+
+  it('returns the smallest overflow margin', () => {
+    expect(maxShiftFor({ left: 76, top: 70, width: 448, height: 340 }, window)).toBe(10);
+  });
+
+  it('returns 0 for a layer equal to the window', () => {
+    expect(maxShiftFor(window, window)).toBe(0);
+  });
+
+  it('returns 0 for a layer smaller than the window', () => {
+    expect(maxShiftFor({ left: 120, top: 120, width: 300, height: 200 }, window)).toBe(0);
+  });
+});

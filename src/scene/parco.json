@@ -1,0 +1,136 @@
+{
+  "canvas": 1024,
+  "windows": {
+    "lid": {
+      "left": 149,
+      "top": 144,
+      "width": 729,
+      "height": 396
+    },
+    "base": {
+      "left": 111,
+      "top": 573,
+      "width": 814,
+      "height": 110
+    }
+  },
+  "layers": [
+    {
+      "id": "fondale",
+      "order": 1,
+      "role": "backdrop",
+      "file": "scene/fondale.webp",
+      "box": {
+        "left": 125,
+        "top": 120,
+        "width": 777,
+        "height": 444
+      },
+      "depth": 0.2,
+      "maxShift": 24
+    },
+    {
+      "id": "terreno",
+      "order": 2,
+      "role": "ground",
+      "file": "scene/terreno.webp",
+      "box": {
+        "left": 87,
+        "top": 549,
+        "width": 862,
+        "height": 158
+      },
+      "depth": 0.31,
+      "maxShift": 24
+    },
+    {
+      "id": "valigia",
+      "order": 3,
+      "role": "suitcase",
+      "file": "scene/valigia.webp",
+      "box": {
+        "left": 80,
+        "top": 86,
+        "width": 867,
+        "height": 822
+      },
+      "depth": 0.43,
+      "maxShift": null
+    },
+    {
+      "id": "cat",
+      "order": 4,
+      "role": "animal",
+      "file": "animals/cat.webp",
+      "box": {
+        "left": 82.71,
+        "top": 439.84,
+        "width": 193.72,
+        "height": 228.84
+      },
+      "depth": 0.54,
+      "maxShift": null,
+      "animal": "cat"
+    },
+    {
+      "id": "dog",
+      "order": 5,
+      "role": "animal",
+      "file": "animals/dog.webp",
+      "box": {
+        "left": 248.45,
+        "top": 439.45,
+        "width": 214.11,
+        "height": 230.38
+      },
+      "depth": 0.66,
+      "maxShift": null,
+      "animal": "dog"
+    },
+    {
+      "id": "cow",
+      "order": 6,
+      "role": "animal",
+      "file": "animals/cow.webp",
+      "box": {
+        "left": 398.2,
+        "top": 439.05,
+        "width": 230.74,
+        "height": 231.11
+      },
+      "depth": 0.77,
+      "maxShift": null,
+      "animal": "cow"
+    },
+    {
+      "id": "horse",
+      "order": 7,
+      "role": "animal",
+      "file": "animals/horse.webp",
+      "box": {
+        "left": 556.18,
+        "top": 439.18,
+        "width": 249.65,
+        "height": 230.23
+      },
+      "depth": 0.89,
+      "maxShift": null,
+      "animal": "horse"
+    },
+    {
+      "id": "bird",
+      "order": 8,
+      "role": "animal",
+      "file": "animals/bird.webp",
+      "box": {
+        "left": 732.76,
+        "top": 439.51,
+        "width": 199.73,
+        "height": 229.64
+      },
+      "depth": 1,
+      "maxShift": null,
+      "animal": "bird"
+    }
+  ]
+}

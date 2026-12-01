@@ -1,0 +1,81 @@
+import { readdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { ANIMAL_IDS, type AnimalId } from '../../src/content/animals';
+import animalCrops from '../../src/scene/animal-crops.json' with { type: 'json' };
+import type { Box } from '../../src/scene/box';
+import type { SceneLayer, SceneManifest } from '../../src/scene/manifest';
+import windows from '../../src/scene/windows.json' with { type: 'json' };
+import { alphaBounds } from '../images/keying';
+import { fromRgba, readRgba, writeImage } from '../images/sharp-io';
+import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName } from './layers';
+
+const CANVAS_SIZE = 1024;
+const WEBP_QUALITY = 85;
+const BOX_DECIMALS = 100;
+const SCENE_OUTPUT = resolve('public/assets/scene');
+
+const layersFolder = process.argv[2];
+if (!layersFolder) throw new Error('Usage: npm run scene:build -- <layers folder>');
+
+const roundBox = (box: Box): Box => ({
+  left: Math.round(box.left * BOX_DECIMALS) / BOX_DECIMALS,
+  top: Math.round(box.top * BOX_DECIMALS) / BOX_DECIMALS,
+  width: Math.round(box.width * BOX_DECIMALS) / BOX_DECIMALS,
+  height: Math.round(box.height * BOX_DECIMALS) / BOX_DECIMALS,
+});
+
+const pngNames = (await readdir(layersFolder)).filter((fileName) => fileName.toLowerCase().endsWith('.png'));
+const parsedFiles = pngNames
+  .map((fileName) => ({ fileName, parsed: parseLayerFileName(fileName) }))
+  .sort((a, b) => (a.parsed?.order ?? 0) - (b.parsed?.order ?? 0) || a.fileName.localeCompare(b.fileName));
+const invalidFile = parsedFiles.find((entry) => !entry.parsed);
+if (invalidFile) throw new Error(`Layer file name does not follow NN_name.png: ${invalidFile.fileName}`);
+
+const layers: SceneLayer[] = [];
+for (const [index, { fileName, parsed }] of parsedFiles.entries()) {
+  const { order, name } = parsed!;
+  const image = await readRgba(join(layersFolder, fileName));
+  if (image.width !== CANVAS_SIZE || image.height !== CANVAS_SIZE) {
+    throw new Error(`${fileName} is ${image.width}x${image.height}, expected ${CANVAS_SIZE}x${CANVAS_SIZE}`);
+  }
+  const bounds = alphaBounds(image.rgba, image.width, image.height);
+  if (!bounds) throw new Error(`${fileName} is fully transparent`);
+  const { role, animal } = roleForName(name);
+  const depth = Math.round(depthFor(index, parsedFiles.length) * BOX_DECIMALS) / BOX_DECIMALS;
+
+  if (animal) {
+    const { crop, still } = animalCrops[animal];
+    layers.push({
+      id: animal,
+      order,
+      role,
+      file: `animals/${animal}.webp`,
+      box: roundBox(placeAnimal(bounds, still, crop)),
+      depth,
+      maxShift: null,
+      animal,
+    });
+    continue;
+  }
+
+  await writeImage(fromRgba(image).extract(bounds).webp({ quality: WEBP_QUALITY }), join(SCENE_OUTPUT, `${name}.webp`));
+  const window = role === 'backdrop' ? windows.lid : role === 'ground' ? windows.base : null;
+  layers.push({
+    id: name,
+    order,
+    role,
+    file: `scene/${name}.webp`,
+    box: bounds,
+    depth,
+    maxShift: window ? maxShiftFor(bounds, window) : null,
+  });
+}
+
+const presentAnimals = new Set<AnimalId>(layers.flatMap((layer) => (layer.animal ? [layer.animal] : [])));
+const missingAnimals = ANIMAL_IDS.filter((id) => !presentAnimals.has(id));
+if (missingAnimals.length > 0) throw new Error(`Missing animal layers: ${missingAnimals.join(', ')}`);
+
+const manifest: SceneManifest = { canvas: CANVAS_SIZE, windows, layers };
+const manifestFile = resolve('src/scene/parco.json');
+await writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(`Wrote ${manifestFile} (${layers.length} layers)`);

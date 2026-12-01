@@ -1,0 +1,66 @@
+import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
+import type { Box } from '../../src/scene/box';
+import type { LayerRole } from '../../src/scene/manifest';
+
+const LAYER_FILE_PATTERN = /^(\d+)_(.+)\.png$/;
+const BACK_DEPTH = 0.2;
+const FRONT_DEPTH = 1;
+
+const ROLE_BY_NAME: Record<string, LayerRole> = {
+  fondale: 'backdrop',
+  terreno: 'ground',
+  valigia: 'suitcase',
+  erba: 'front',
+};
+
+const ANIMAL_BY_SOURCE_NAME = new Map<string, AnimalId>(ANIMAL_IDS.map((id) => [ANIMAL_SOURCE_NAMES[id], id]));
+
+/**
+ * Splits a layer file name of the form `NN_name.png` into its stacking order and name, or returns null.
+ */
+export function parseLayerFileName(fileName: string): { order: number; name: string } | null {
+  const match = LAYER_FILE_PATTERN.exec(fileName);
+  return match ? { order: Number(match[1]), name: match[2] } : null;
+}
+
+/**
+ * Maps a layer name to its scene role; animal names also return the animal id.
+ */
+export function roleForName(name: string): { role: LayerRole; animal?: AnimalId } {
+  const animal = ANIMAL_BY_SOURCE_NAME.get(name);
+  if (animal) return { role: 'animal', animal };
+  return { role: ROLE_BY_NAME[name] ?? 'prop' };
+}
+
+/**
+ * Canvas box of a whole animal crop, scaled so its still pose lands exactly on the layer box.
+ */
+export function placeAnimal(layerBox: Box, still: Box, crop: { width: number; height: number }): Box {
+  const scale = layerBox.width / still.width;
+  return {
+    left: layerBox.left - still.left * scale,
+    top: layerBox.top - still.top * scale,
+    width: crop.width * scale,
+    height: crop.height * scale,
+  };
+}
+
+/**
+ * Parallax depth of the layer at `index` out of `count`, from 0.2 at the back to 1 at the front.
+ */
+export function depthFor(index: number, count: number): number {
+  return count < 2 ? FRONT_DEPTH : BACK_DEPTH + ((FRONT_DEPTH - BACK_DEPTH) * index) / (count - 1);
+}
+
+/**
+ * Smallest margin by which the layer box overflows the window on any side, never below 0.
+ */
+export function maxShiftFor(layerBox: Box, window: Box): number {
+  const margins = [
+    window.left - layerBox.left,
+    window.top - layerBox.top,
+    layerBox.left + layerBox.width - (window.left + window.width),
+    layerBox.top + layerBox.height - (window.top + window.height),
+  ];
+  return Math.max(0, Math.min(...margins));
+}
