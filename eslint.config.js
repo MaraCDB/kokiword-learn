@@ -10,7 +10,7 @@ export default defineConfig([
     extends: [js.configs.recommended, tseslint.configs.recommended],
   },
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'recorder/**/*.ts'],
     ignores: ['src/audio/files.test.ts'],
     languageOptions: { globals: globals.browser },
   },

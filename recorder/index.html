@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KoKiWord Learn - Registrazione voci</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+      button { font-size: 1.1rem; margin: 0.25rem; padding: 0.6rem 1.2rem; }
+      #status { margin-top: 1.5rem; min-height: 3rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Registrazione voci</h1>
+    <p>
+      Usa Chrome. Clicca una lingua, scegli "Schermo intero" e spunta "Condividi audio di sistema".
+      La pagina pronuncia il benvenuto e i cinque nomi, poi scarica il file <code>voices-&lt;lingua&gt;.webm</code>.
+    </p>
+    <div id="languages"></div>
+    <p id="status" role="status"></p>
+    <script type="module" src="./recorder.ts"></script>
+  </body>
+</html>
