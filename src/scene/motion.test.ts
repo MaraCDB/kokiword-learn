@@ -40,17 +40,52 @@ describe('parallaxOffset', () => {
   });
 });
 
+function expectRatio(actual: { x: number; y: number }, x: number, y: number): void {
+  expect(actual.x).toBeCloseTo(x);
+  expect(actual.y).toBeCloseTo(y);
+}
+
 describe('tiltToRatio', () => {
+  it.each([
+    [0, 0, 40],
+    [90, -40, 0],
+    [180, 0, -40],
+    [270, 40, 0],
+    [-90, 40, 0],
+  ])('is neutral at the resting tilt for screen angle %i', (angle, gamma, beta) => {
+    expectRatio(tiltToRatio(gamma, beta, angle), 0, 0);
+  });
+
+  it('defaults to the portrait screen angle', () => {
+    expectRatio(tiltToRatio(15, 0), 0.25, -0.5);
+    expectRatio(tiltToRatio(0, 55), 0, 0.25);
+  });
+
+  it('takes x from beta and y from minus gamma at 90 degrees', () => {
+    expectRatio(tiltToRatio(-40, 15, 90), 0.25, 0);
+    expectRatio(tiltToRatio(-55, 0, 90), 0, 0.25);
+  });
+
+  it.each([270, -90])('inverts both axes at %i degrees', (angle) => {
+    expectRatio(tiltToRatio(40, -15, angle), 0.25, 0);
+    expectRatio(tiltToRatio(55, 0, angle), 0, 0.25);
+  });
+
+  it('flips both axes at 180 degrees', () => {
+    expectRatio(tiltToRatio(-15, 0, 180), 0.25, -0.5);
+    expectRatio(tiltToRatio(0, -55, 180), 0, 0.25);
+  });
+
   it('clamps large tilts to half a unit', () => {
-    expect(tiltToRatio(60, 100)).toEqual({ x: 0.5, y: 0.5 });
-    expect(tiltToRatio(-60, -100)).toEqual({ x: -0.5, y: -0.5 });
+    expectRatio(tiltToRatio(-85, 60, 90), 0.5, 0.5);
+    expectRatio(tiltToRatio(0, -60, 90), -0.5, -0.5);
   });
 
-  it('is neutral at rest', () => {
-    expect(tiltToRatio(0, 40)).toEqual({ x: 0, y: 0 });
-  });
-
-  it('scales linearly inside the range', () => {
-    expect(tiltToRatio(15, 55)).toEqual({ x: 0.25, y: 0.25 });
+  it.each([90, 270])('does not jump when gamma wraps near plus or minus 90 at %i degrees', (angle) => {
+    const sign = angle === 90 ? -1 : 1;
+    const beforeWrap = tiltToRatio(sign * 89, 10, angle);
+    const afterWrap = tiltToRatio(-sign * 89, 170, angle);
+    expect(Math.abs(beforeWrap.x - afterWrap.x)).toBeLessThan(0.05);
+    expect(Math.abs(beforeWrap.y - afterWrap.y)).toBeLessThan(0.05);
   });
 });

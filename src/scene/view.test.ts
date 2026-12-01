@@ -143,7 +143,114 @@ describe('createSceneView', () => {
     });
   });
 
+  describe('parallax', () => {
+    const STAGE_WIDTH = 1000;
+    const SHIFT_PER_DEPTH_AT_HALF_RATIO = 0.5 * STAGE_WIDTH * 0.018;
+    const WINDOWED_MANIFEST: SceneManifest = {
+      canvas: 1024,
+      windows: { lid: BOX, base: BOX },
+      layers: [
+        { id: 'fondale', order: 1, role: 'backdrop', file: 'scene/fondale.webp', box: BOX, depth: 0.2, maxShift: 24 },
+        { id: 'terreno', order: 2, role: 'ground', file: 'scene/terreno.webp', box: BOX, depth: 0.31, maxShift: 1 },
+        { id: 'valigia', order: 3, role: 'suitcase', file: 'scene/valigia.webp', box: BOX, depth: 0.43, maxShift: null },
+        { id: 'siepe', order: 4, role: 'front', file: 'scene/siepe.webp', box: BOX, depth: 1, maxShift: null },
+      ],
+    };
+
+    function translateOf(element: Element | null): { x: number; y: number } {
+      const [x = '0', y = '0'] = (element as HTMLElement).style.getPropertyValue('translate').split(' ');
+      return { x: Number.parseFloat(x), y: Number.parseFloat(y) };
+    }
+
+    function layer(root: HTMLElement, id: string): HTMLElement {
+      return root.querySelector<HTMLElement>(`[data-layer-id="${id}"]`)!;
+    }
+
+    function createMeasuredView(manifest: SceneManifest): HTMLElement {
+      const { element } = createSceneView(manifest, '/');
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        top: 0,
+        width: STAGE_WIDTH,
+        height: STAGE_WIDTH,
+      } as DOMRect);
+      return element;
+    }
+
+    function pointAt(stage: HTMLElement, clientX: number, clientY: number): void {
+      stage.dispatchEvent(new MouseEvent('pointermove', { clientX, clientY }));
+    }
+
+    it.each([
+      [STAGE_WIDTH, STAGE_WIDTH],
+      [0, 0],
+      [STAGE_WIDTH, 0],
+    ])('moves both window masks exactly with the suitcase (pointer at %i, %i)', (clientX, clientY) => {
+      const stage = createMeasuredView(WINDOWED_MANIFEST);
+      pointAt(stage, clientX, clientY);
+      const suitcase = translateOf(layer(stage, 'valigia'));
+      expect(suitcase.x).not.toBe(0);
+      expect(translateOf(layer(stage, 'fondale'))).toEqual(suitcase);
+      expect(translateOf(layer(stage, 'terreno'))).toEqual(suitcase);
+    });
+
+    it('keeps the backdrop at its own depth on screen, inside its window bleed', () => {
+      const stage = createMeasuredView(WINDOWED_MANIFEST);
+      pointAt(stage, STAGE_WIDTH, STAGE_WIDTH);
+      const container = translateOf(layer(stage, 'fondale'));
+      const inner = translateOf(layer(stage, 'fondale').querySelector('.kw-layer'));
+      expect(container.x + inner.x).toBeCloseTo(SHIFT_PER_DEPTH_AT_HALF_RATIO * 0.2);
+      expect(Math.abs(inner.x)).toBeLessThanOrEqual((24 * STAGE_WIDTH) / 1024);
+    });
+
+    it('limits the inner shift relative to the window mask to the layer bleed', () => {
+      const stage = createMeasuredView(WINDOWED_MANIFEST);
+      pointAt(stage, 0, 0);
+      const inner = translateOf(layer(stage, 'terreno').querySelector('.kw-layer'));
+      expect(inner.x).toBeCloseTo(STAGE_WIDTH / 1024);
+      expect(Math.abs(inner.y)).toBeLessThanOrEqual(STAGE_WIDTH / 1024);
+    });
+
+    it('returns every layer to rest when the pointer leaves', () => {
+      const stage = createMeasuredView(WINDOWED_MANIFEST);
+      pointAt(stage, STAGE_WIDTH, STAGE_WIDTH);
+      stage.dispatchEvent(new MouseEvent('pointerleave'));
+      for (const element of stage.querySelectorAll('.kw-window, .kw-layer')) {
+        expect(translateOf(element)).toEqual({ x: 0, y: 0 });
+      }
+    });
+  });
+
   describe('device orientation', () => {
+    afterEach(() => {
+      Reflect.deleteProperty(screen, 'orientation');
+      Reflect.deleteProperty(window, 'orientation');
+    });
+
+    function tiltFrontLayer(gamma: number, beta: number): { x: number; y: number } {
+      const { element } = createSceneView(MANIFEST, '/');
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 1000, height: 1000 } as DOMRect);
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { gamma, beta }));
+      const [x = '0', y = '0'] = element.querySelector<HTMLElement>('[data-layer-id="siepe"]')!.style
+        .getPropertyValue('translate')
+        .split(' ');
+      return { x: Number.parseFloat(x), y: Number.parseFloat(y) };
+    }
+
+    it('maps the tilt with screen.orientation.angle in landscape', () => {
+      Object.defineProperty(screen, 'orientation', { value: { angle: 90 }, configurable: true });
+      const shift = tiltFrontLayer(-40, 15);
+      expect(shift.x).toBeCloseTo(4.5);
+      expect(shift.y).toBeCloseTo(0);
+    });
+
+    it('falls back to window.orientation when screen.orientation is missing', () => {
+      Object.defineProperty(window, 'orientation', { value: -90, configurable: true });
+      const shift = tiltFrontLayer(40, -15);
+      expect(shift.x).toBeCloseTo(4.5);
+      expect(shift.y).toBeCloseTo(0);
+    });
+
     it('adds no listener when permission must be requested', () => {
       vi.stubGlobal('DeviceOrientationEvent', { requestPermission: vi.fn() });
       const addListener = vi.spyOn(window, 'addEventListener');

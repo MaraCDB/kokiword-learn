@@ -21,7 +21,8 @@ interface AnimalParts {
 
 interface ParallaxTarget {
   element: HTMLElement;
-  layer: SceneLayer;
+  depth: number;
+  maxShift: number | null;
 }
 
 const LEAP_DURATION_MS = 750;
@@ -57,9 +58,17 @@ function mustAskTiltPermission(): boolean {
   return typeof orientationEvent?.requestPermission === 'function';
 }
 
+function currentScreenAngle(): number {
+  const orientationAngle = (screen as { orientation?: { angle?: unknown } }).orientation?.angle;
+  if (typeof orientationAngle === 'number') return orientationAngle;
+  const legacyAngle = (window as { orientation?: unknown }).orientation;
+  return typeof legacyAngle === 'number' ? legacyAngle : 0;
+}
+
 /**
  * Builds the layered scene: window-masked backdrop and ground, pop-up props, hidden animals
  * that leap in from the rail, and pointer or tilt parallax.
+ * The window masks move with the suitcase; backdrop and ground keep their own depth inside them.
  */
 export function createSceneView(manifest: SceneManifest, assetBase: string): SceneView {
   const { canvas } = manifest;
@@ -69,21 +78,25 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
   const animals = new Map<AnimalId, AnimalParts>();
   const props: HTMLElement[] = [];
   const parallaxTargets: ParallaxTarget[] = [];
+  const suitcaseLayer = manifest.layers.find((layer) => layer.role === 'suitcase');
   let tapHandler: (animal: AnimalId) => void = () => {};
   let propsReveal: Promise<void> | null = null;
 
-  function createLayerElement(layer: SceneLayer): HTMLElement {
+  function createLayerElement(layer: SceneLayer, parentDepth = 0): HTMLElement {
     const element = createElement(`kw-layer kw-${layer.role}`, layer.id);
     placeBox(element, layer.box, canvas);
     element.append(createImage(imageUrl(layer.file)));
-    parallaxTargets.push({ element, layer });
+    parallaxTargets.push({ element, depth: layer.depth - parentDepth, maxShift: layer.maxShift });
     return element;
   }
 
   function createWindowLayer(layer: SceneLayer, maskFile: string): HTMLElement {
     const container = createElement('kw-window', layer.id);
     container.style.setProperty('--kw-mask', `url(${imageUrl(maskFile)})`);
-    const inner = createLayerElement(layer);
+    if (suitcaseLayer) {
+      parallaxTargets.push({ element: container, depth: suitcaseLayer.depth, maxShift: suitcaseLayer.maxShift });
+    }
+    const inner = createLayerElement(layer, suitcaseLayer?.depth);
     delete inner.dataset.layerId;
     container.append(inner);
     return container;
@@ -125,9 +138,9 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
   function applyParallax(ratio: Point): void {
     const stageWidth = stage.getBoundingClientRect().width;
     const pixelsPerCanvasUnit = stageWidth / canvas;
-    for (const { element, layer } of parallaxTargets) {
-      const maxShiftPx = layer.maxShift === null ? null : layer.maxShift * pixelsPerCanvasUnit;
-      const { x, y } = parallaxOffset(ratio, layer.depth, stageWidth, maxShiftPx);
+    for (const { element, depth, maxShift } of parallaxTargets) {
+      const maxShiftPx = maxShift === null ? null : maxShift * pixelsPerCanvasUnit;
+      const { x, y } = parallaxOffset(ratio, depth, stageWidth, maxShiftPx);
       element.style.setProperty('translate', `${x}px ${y}px`);
     }
   }
@@ -142,7 +155,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
   stage.addEventListener('pointerleave', () => applyParallax(NO_PARALLAX));
   if (!mustAskTiltPermission()) {
     window.addEventListener('deviceorientation', (event) => {
-      applyParallax(tiltToRatio(event.gamma ?? 0, event.beta ?? 0));
+      applyParallax(tiltToRatio(event.gamma ?? 0, event.beta ?? 0, currentScreenAngle()));
     });
   }
 
