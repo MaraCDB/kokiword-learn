@@ -3,6 +3,7 @@ import { buildScript, pickGoogleVoice } from './voices';
 
 const SPEECH_RATE = 0.9;
 const PAUSE_BETWEEN_PHRASES_MS = 1200;
+const VOICE_LOAD_TIMEOUT_MS = 3000;
 const FALLBACK_MESSAGE =
   'Nessuna traccia audio condivisa. Ripiego: registra con Audacity in loopback WASAPI mentre la pagina parla.';
 
@@ -26,7 +27,13 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   const voices = speechSynthesis.getVoices();
   if (voices.length > 0) return Promise.resolve(voices);
   return new Promise((resolve) => {
-    speechSynthesis.addEventListener('voiceschanged', () => resolve(speechSynthesis.getVoices()), { once: true });
+    const settle = () => {
+      clearTimeout(timeoutId);
+      speechSynthesis.removeEventListener('voiceschanged', settle);
+      resolve(speechSynthesis.getVoices());
+    };
+    const timeoutId = setTimeout(settle, VOICE_LOAD_TIMEOUT_MS);
+    speechSynthesis.addEventListener('voiceschanged', settle);
   });
 }
 
@@ -58,14 +65,14 @@ function download(blob: Blob, fileName: string): void {
 }
 
 async function recordLanguage(code: LanguageCode): Promise<void> {
-  const voice = pickGoogleVoice(await loadVoices(), LANGUAGES[code].speechLang);
-  if (!voice) {
-    showStatus(`Nessuna voce Google per ${LANGUAGES[code].speechLang}. Usa Chrome con connessione attiva.`);
-    return;
-  }
   const options: DisplayMediaOptionsWithSystemAudio = { video: true, audio: true, systemAudio: 'include' };
   const displayStream = await navigator.mediaDevices.getDisplayMedia(options);
   try {
+    const voice = pickGoogleVoice(await loadVoices(), LANGUAGES[code].speechLang);
+    if (!voice) {
+      showStatus(`Nessuna voce Google per ${LANGUAGES[code].speechLang}. Usa Chrome con connessione attiva.`);
+      return;
+    }
     const audioTracks = displayStream.getAudioTracks();
     if (audioTracks.length === 0) {
       showStatus(FALLBACK_MESSAGE);
