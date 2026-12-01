@@ -1,0 +1,62 @@
+{
+  "cat": {
+    "crop": {
+      "width": 717,
+      "height": 847
+    },
+    "still": {
+      "left": 101,
+      "top": 8,
+      "width": 607,
+      "height": 831
+    }
+  },
+  "dog": {
+    "crop": {
+      "width": 671,
+      "height": 722
+    },
+    "still": {
+      "left": 8,
+      "top": 8,
+      "width": 655,
+      "height": 706
+    }
+  },
+  "cow": {
+    "crop": {
+      "width": 626,
+      "height": 627
+    },
+    "still": {
+      "left": 32,
+      "top": 8,
+      "width": 586,
+      "height": 611
+    }
+  },
+  "horse": {
+    "crop": {
+      "width": 707,
+      "height": 652
+    },
+    "still": {
+      "left": 8,
+      "top": 8,
+      "width": 691,
+      "height": 636
+    }
+  },
+  "bird": {
+    "crop": {
+      "width": 641,
+      "height": 737
+    },
+    "still": {
+      "left": 81,
+      "top": 8,
+      "width": 552,
+      "height": 721
+    }
+  }
+}
