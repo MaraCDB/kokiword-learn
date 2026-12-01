@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enclosedHoles } from './holes';
+import { enclosedHoles, growThroughSmoothShade } from './holes';
 
 function makeImage(width: number, height: number, transparentRects: [number, number, number, number][]): Uint8Array {
   const rgba = new Uint8Array(width * height * 4).fill(255);
@@ -26,5 +26,34 @@ describe('enclosedHoles', () => {
 
   it('returns nothing for a fully opaque image', () => {
     expect(enclosedHoles(makeImage(8, 8, []), 8, 8)).toEqual([]);
+  });
+});
+
+describe('growThroughSmoothShade', () => {
+  const limits = { minChannel: 150, maxChroma: 16, maxStep: 4 };
+
+  function makeRow(grays: number[]): Uint8Array {
+    const rgba = new Uint8Array(grays.length * 4).fill(255);
+    grays.forEach((gray, pixel) => rgba.fill(gray, pixel * 4, pixel * 4 + 3));
+    return rgba;
+  }
+
+  it('extends the mask along a smooth gradient and stops at a sharp edge', () => {
+    const rgba = makeRow([240, 236, 232, 228, 224, 150, 148]);
+    const reached = Uint8Array.from([1, 0, 0, 0, 0, 0, 0]);
+    growThroughSmoothShade(reached, rgba, 7, 1, limits);
+    expect(Array.from(reached)).toEqual([1, 1, 1, 1, 1, 0, 0]);
+  });
+
+  it('does not enter pixels that are too dark or too colourful', () => {
+    const rgba = makeRow([200, 198, 196]);
+    rgba[2 * 4] = 220;
+    const reachedTooColourful = Uint8Array.from([1, 0, 0]);
+    growThroughSmoothShade(reachedTooColourful, rgba, 3, 1, limits);
+    expect(Array.from(reachedTooColourful)).toEqual([1, 1, 0]);
+
+    const reachedTooDark = Uint8Array.from([1, 0, 0]);
+    growThroughSmoothShade(reachedTooDark, makeRow([152, 150, 148]), 3, 1, limits);
+    expect(Array.from(reachedTooDark)).toEqual([1, 1, 0]);
   });
 });

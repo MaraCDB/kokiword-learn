@@ -54,4 +54,18 @@ describe('createIntro', () => {
     await vi.advanceTimersByTimeAsync(300);
     expect(frame.classList.contains('kw-opened')).toBe(true);
   });
+
+  it('removes the welcome bubbles once they have faded out after the opening', async () => {
+    const { closed, frame, started } = createHarness();
+    const welcomes = document.createElement('div');
+    welcomes.className = 'kw-welcomes';
+    frame.append(welcomes);
+    closed.click();
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(frame.classList.contains('kw-opened')).toBe(true);
+    expect(frame.querySelector('.kw-welcomes')).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(frame.querySelector('.kw-welcomes')).toBeNull();
+    await started;
+  });
 });

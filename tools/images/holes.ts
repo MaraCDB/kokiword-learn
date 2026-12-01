@@ -25,6 +25,58 @@ export function floodFromEdges(
   return reached;
 }
 
+export interface SmoothShadeLimits {
+  minChannel: number;
+  maxChroma: number;
+  maxStep: number;
+}
+
+/**
+ * Grows the `reached` background mask through the soft shadow around an object: a neighbouring
+ * pixel joins when it is grey enough, bright enough and differs from the reached pixel by at most `maxStep`.
+ */
+export function growThroughSmoothShade(
+  reached: Uint8Array,
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+  limits: SmoothShadeLimits,
+): void {
+  const isShade = (from: number, to: number) => {
+    const red = rgba[to * 4];
+    const green = rgba[to * 4 + 1];
+    const blue = rgba[to * 4 + 2];
+    const darkest = Math.min(red, green, blue);
+    const step = Math.max(
+      Math.abs(red - rgba[from * 4]),
+      Math.abs(green - rgba[from * 4 + 1]),
+      Math.abs(blue - rgba[from * 4 + 2]),
+    );
+    return (
+      darkest >= limits.minChannel && Math.max(red, green, blue) - darkest <= limits.maxChroma && step <= limits.maxStep
+    );
+  };
+  const stack: number[] = [];
+  reached.forEach((isReached, pixel) => {
+    if (isReached) stack.push(pixel);
+  });
+  while (stack.length) {
+    const pixel = stack.pop()!;
+    const x = pixel % width;
+    const neighbours = [
+      x > 0 ? pixel - 1 : -1,
+      x < width - 1 ? pixel + 1 : -1,
+      pixel >= width ? pixel - width : -1,
+      pixel < width * (height - 1) ? pixel + width : -1,
+    ];
+    for (const neighbour of neighbours) {
+      if (neighbour < 0 || reached[neighbour] || !isShade(pixel, neighbour)) continue;
+      reached[neighbour] = 1;
+      stack.push(neighbour);
+    }
+  }
+}
+
 /**
  * Bounding boxes of the fully transparent regions that do not touch the image border, ordered from the top.
  */

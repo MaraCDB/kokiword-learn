@@ -5,12 +5,12 @@ import type { GameEvent } from '../game/state';
 import type { Rails } from './controller';
 
 const WELCOME_SPOTS: readonly (readonly [number, number])[] = [
-  [6, 10],
-  [70, 8],
-  [4, 72],
-  [76, 78],
+  [5, 8],
+  [70, 6],
+  [3, 62],
+  [30, 22],
   [36, 4],
-  [40, 86],
+  [84, 66],
 ];
 
 export interface Layout {

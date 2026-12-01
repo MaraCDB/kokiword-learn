@@ -6,9 +6,11 @@ html,
 body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
 }
 
 body {
+  height: 100dvh;
   display: grid;
   place-items: center;
   background:
@@ -72,9 +74,9 @@ button {
 
 .kw-closed {
   position: absolute;
-  left: -2.6%;
-  top: 45%;
-  width: 95.4%;
+  left: 7.7%;
+  top: 45.1%;
+  width: 85.1%;
   padding: 0;
   border: 0;
   background: none;
