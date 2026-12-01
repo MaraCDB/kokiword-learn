@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.local
+*.log
+.superpowers/
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
