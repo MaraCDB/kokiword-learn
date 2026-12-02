@@ -18,3 +18,21 @@ export const ANIMAL_NAMES: Record<AnimalId, Record<LanguageCode, string>> = {
   horse: { it: 'cavallo', en: 'horse', fr: 'cheval', es: 'caballo', de: 'Pferd', ja: 'うま' },
   bird: { it: 'uccello', en: 'bird', fr: 'oiseau', es: 'pájaro', de: 'Vogel', ja: 'とり' },
 };
+
+export const ANIMAL_ROMAJI: Record<AnimalId, string> = {
+  cat: 'neko',
+  dog: 'inu',
+  cow: 'ushi',
+  horse: 'uma',
+  bird: 'tori',
+};
+
+export interface AnimalLabel {
+  word: string;
+  reading: string | null;
+}
+
+/** Written name of an animal in a language; Japanese also carries the romaji reading. */
+export function animalLabel(animal: AnimalId, language: LanguageCode): AnimalLabel {
+  return { word: ANIMAL_NAMES[animal][language], reading: language === 'ja' ? ANIMAL_ROMAJI[animal] : null };
+}

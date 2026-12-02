@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { AnimalId } from '../content/animals';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AnimalId, AnimalLabel } from '../content/animals';
 import type { PlayResult } from '../audio/player';
 import type { SceneView } from '../scene/view';
 import { createController } from './controller';
@@ -25,6 +25,12 @@ function createHarness() {
     }),
     setSinging: vi.fn((animal: AnimalId, singing: boolean) => {
       calls.push(`sing:${animal}:${singing}`);
+    }),
+    showLabel: vi.fn((animal: AnimalId, label: AnimalLabel) => {
+      calls.push(`label:${animal}:${label.word}${label.reading ? `/${label.reading}` : ''}`);
+    }),
+    hideLabel: vi.fn(() => {
+      calls.push('label:hide');
     }),
   } as unknown as SceneView;
   const audio = {
@@ -70,9 +76,11 @@ describe('createController', () => {
     controller.handle({ type: 'tapAnimal', animal: 'dog' });
     expect(calls).toEqual([
       'sing:cat:true',
+      'label:cat:gatto',
       'play:sound/cat+name/it/cat',
       'sing:cat:false',
       'sing:dog:true',
+      'label:dog:cane',
       'play:sound/dog+name/it/dog',
     ]);
     plays[0].resolve('interrupted');
@@ -88,7 +96,7 @@ describe('createController', () => {
     controller.handle({ type: 'tapIcon', animal: 'cat' });
     controller.handle({ type: 'tapIcon', animal: 'cat' });
     expect(scene.showAnimal).toHaveBeenCalledTimes(1);
-    expect(calls).toEqual(['leap:cat', 'sing:cat:true', 'play:sound/cat+name/it/cat']);
+    expect(calls).toEqual(['leap:cat', 'sing:cat:true', 'label:cat:gatto', 'play:sound/cat+name/it/cat']);
     leaps.get('cat')?.resolve();
     await flushMicrotasks();
     expect(plays).toHaveLength(1);
@@ -112,6 +120,88 @@ describe('createController', () => {
     const { controller, calls } = createHarness();
     controller.handle({ type: 'tapAnimal', animal: 'cat' });
     controller.handle({ type: 'tapFlag', language: 'en' });
-    expect(calls.slice(-2)).toEqual(['sing:cat:false', 'play:welcome/en']);
+    expect(calls.slice(-3)).toEqual(['sing:cat:false', 'label:hide', 'play:welcome/en']);
+  });
+});
+
+describe('createController written name', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the name in the chosen language when an animal is tapped', () => {
+    const { controller, calls } = createHarness();
+    controller.handle({ type: 'tapFlag', language: 'de' });
+    controller.handle({ type: 'tapAnimal', animal: 'horse' });
+    expect(calls.slice(-2)).toEqual(['label:horse:Pferd', 'play:sound/horse+name/de/horse']);
+  });
+
+  it('shows hiragana and romaji in Japanese', () => {
+    const { controller, calls } = createHarness();
+    controller.handle({ type: 'tapFlag', language: 'ja' });
+    controller.handle({ type: 'tapAnimal', animal: 'cat' });
+    expect(calls).toContain('label:cat:ねこ/neko');
+  });
+
+  it('shows the name when the icon of a placed animal is tapped, not on the first leap', async () => {
+    const { controller, calls, leaps } = createHarness();
+    controller.handle({ type: 'tapIcon', animal: 'cow' });
+    leaps.get('cow')?.resolve();
+    await flushMicrotasks();
+    expect(calls.some((call) => call.startsWith('label:'))).toBe(false);
+    controller.handle({ type: 'tapIcon', animal: 'cow' });
+    expect(calls.slice(-2)).toEqual(['label:cow:mucca', 'play:sound/cow+name/it/cow']);
+  });
+
+  it('replaces the name at once when another animal is tapped', () => {
+    const { controller, calls } = createHarness();
+    controller.handle({ type: 'tapAnimal', animal: 'cat' });
+    controller.handle({ type: 'tapAnimal', animal: 'dog' });
+    expect(calls.filter((call) => call.startsWith('label:'))).toEqual(['label:cat:gatto', 'label:dog:cane']);
+  });
+
+  it('hides the name on a flag tap', () => {
+    const { controller, scene } = createHarness();
+    controller.handle({ type: 'tapAnimal', animal: 'cat' });
+    controller.handle({ type: 'tapFlag', language: 'es' });
+    expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the name 1.5 s after the playback ends', async () => {
+    vi.useFakeTimers();
+    const { controller, scene, plays } = createHarness();
+    controller.handle({ type: 'tapAnimal', animal: 'bird' });
+    vi.advanceTimersByTime(5000);
+    expect(scene.hideLabel).not.toHaveBeenCalled();
+    plays[0].resolve('ended');
+    await flushMicrotasks();
+    vi.advanceTimersByTime(1499);
+    expect(scene.hideLabel).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the new name when a tap comes during the 1.5 s after the previous playback', async () => {
+    vi.useFakeTimers();
+    const { controller, scene, calls, plays } = createHarness();
+    controller.handle({ type: 'tapAnimal', animal: 'cat' });
+    plays[0].resolve('ended');
+    await flushMicrotasks();
+    vi.advanceTimersByTime(1000);
+    controller.handle({ type: 'tapAnimal', animal: 'dog' });
+    vi.advanceTimersByTime(5000);
+    expect(scene.hideLabel).not.toHaveBeenCalled();
+    expect(calls.filter((call) => call.startsWith('label:')).at(-1)).toBe('label:dog:cane');
+  });
+
+  it('does not hide the new name when the superseded playback ends late', async () => {
+    vi.useFakeTimers();
+    const { controller, scene, plays } = createHarness();
+    controller.handle({ type: 'tapAnimal', animal: 'cat' });
+    controller.handle({ type: 'tapAnimal', animal: 'dog' });
+    plays[0].resolve('interrupted');
+    await flushMicrotasks();
+    vi.advanceTimersByTime(5000);
+    expect(scene.hideLabel).not.toHaveBeenCalled();
   });
 });

@@ -20,7 +20,17 @@ const MANIFEST: SceneManifest = {
 const FROM_RECT = { left: -100, top: 50, width: 40, height: 40 } as DOMRect;
 
 function layerIds(parent: Element): (string | undefined)[] {
-  return [...parent.children].map((child) => (child as HTMLElement).dataset.layerId);
+  return [...parent.children]
+    .filter((child) => !child.classList.contains('kw-name-label'))
+    .map((child) => (child as HTMLElement).dataset.layerId);
+}
+
+function nameLabel(root: HTMLElement): HTMLElement {
+  const label = root.querySelector<HTMLElement>('.kw-name-label');
+  if (!label) {
+    throw new Error('missing name label');
+  }
+  return label;
 }
 
 function animalElement(root: HTMLElement, animal: AnimalId): HTMLElement {
@@ -263,6 +273,39 @@ describe('createSceneView', () => {
       const addListener = vi.spyOn(window, 'addEventListener');
       createSceneView(MANIFEST, '/');
       expect(addListener.mock.calls.map(([type]) => type)).toContain('deviceorientation');
+    });
+  });
+
+  describe('name label', () => {
+    it('starts hidden', () => {
+      expect(nameLabel(createSceneView(MANIFEST, '/').element).hidden).toBe(true);
+    });
+
+    it('writes the word without a reading and places it under the visible animal', () => {
+      const view = createSceneView(MANIFEST, '/');
+      view.showLabel('cat', { word: 'gatto', reading: null });
+      const label = nameLabel(view.element);
+      expect(label.hidden).toBe(false);
+      expect(label.querySelector('.kw-name-word')?.textContent).toBe('gatto');
+      expect(label.querySelector<HTMLElement>('.kw-name-reading')?.hidden).toBe(true);
+      expect(parseFloat(label.style.left)).toBeCloseTo(((100 + (404.5 / 717) * 256) / 1024) * 100);
+      expect(parseFloat(label.style.top)).toBeCloseTo(((200 + (839 / 847) * 256 + 6) / 1024) * 100);
+    });
+
+    it('writes the romaji reading on a second line', () => {
+      const view = createSceneView(MANIFEST, '/');
+      view.showLabel('cat', { word: 'ねこ', reading: 'neko' });
+      const reading = nameLabel(view.element).querySelector<HTMLElement>('.kw-name-reading');
+      expect(nameLabel(view.element).querySelector('.kw-name-word')?.textContent).toBe('ねこ');
+      expect(reading?.hidden).toBe(false);
+      expect(reading?.textContent).toBe('neko');
+    });
+
+    it('hides the label', () => {
+      const view = createSceneView(MANIFEST, '/');
+      view.showLabel('cat', { word: 'gatto', reading: null });
+      view.hideLabel();
+      expect(nameLabel(view.element).hidden).toBe(true);
     });
   });
 

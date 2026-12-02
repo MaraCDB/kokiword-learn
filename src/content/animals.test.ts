@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { ANIMAL_IDS, ANIMAL_NAMES, ANIMAL_ROMAJI, animalLabel } from './animals';
+import { LANGUAGE_CODES } from './languages';
+
+describe('animalLabel', () => {
+  it('writes the name from ANIMAL_NAMES for every animal and language', () => {
+    for (const animal of ANIMAL_IDS) {
+      for (const language of LANGUAGE_CODES) {
+        const label = animalLabel(animal, language);
+        expect(label.word).toBe(ANIMAL_NAMES[animal][language]);
+        expect(label.word.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('adds the romaji reading only in Japanese', () => {
+    for (const animal of ANIMAL_IDS) {
+      for (const language of LANGUAGE_CODES) {
+        expect(animalLabel(animal, language).reading).toBe(language === 'ja' ? ANIMAL_ROMAJI[animal] : null);
+      }
+    }
+  });
+
+  it('keeps the hiragana and uses the agreed romaji', () => {
+    expect(ANIMAL_IDS.map((animal) => animalLabel(animal, 'ja'))).toEqual([
+      { word: 'ねこ', reading: 'neko' },
+      { word: 'いぬ', reading: 'inu' },
+      { word: 'うし', reading: 'ushi' },
+      { word: 'うま', reading: 'uma' },
+      { word: 'とり', reading: 'tori' },
+    ]);
+  });
+});

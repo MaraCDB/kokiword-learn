@@ -1,5 +1,7 @@
-import type { AnimalId } from '../content/animals';
+import type { AnimalId, AnimalLabel } from '../content/animals';
+import animalCrops from './animal-crops.json';
 import type { Box } from './box';
+import { labelAnchor, labelCenterX } from './label';
 import type { SceneLayer, SceneManifest } from './manifest';
 import { leapPosition, parallaxOffset, tiltToRatio, type Point } from './motion';
 import './scene.css';
@@ -9,6 +11,8 @@ export interface SceneView {
   revealProps(): Promise<void>;
   showAnimal(animal: AnimalId, from: DOMRect): Promise<void>;
   setSinging(animal: AnimalId, singing: boolean): void;
+  showLabel(animal: AnimalId, label: AnimalLabel): void;
+  hideLabel(): void;
   onAnimalTap(handler: (animal: AnimalId) => void): void;
 }
 
@@ -29,6 +33,8 @@ const LEAP_DURATION_MS = 750;
 const PROP_STAGGER_MS = 180;
 const PROP_POP_MS = 700;
 const NO_PARALLAX: Point = { x: 0, y: 0 };
+const LABEL_GAP = 6;
+const LABEL_SUITCASE_INSET = 16;
 
 function createElement(className: string, layerId: string): HTMLDivElement {
   const element = document.createElement('div');
@@ -67,7 +73,7 @@ function currentScreenAngle(): number {
 
 /**
  * Builds the layered scene: window-masked backdrop and ground, pop-up props, hidden animals
- * that leap in from the rail, and pointer or tilt parallax.
+ * that leap in from the rail, a written-name label kept inside the suitcase, and pointer or tilt parallax.
  * The window masks move with the suitcase; backdrop and ground keep their own depth inside them.
  */
 export function createSceneView(manifest: SceneManifest, assetBase: string): SceneView {
@@ -134,6 +140,18 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
       stage.append(element);
     }
   }
+
+  const nameLabel = document.createElement('div');
+  nameLabel.className = 'kw-name-label';
+  nameLabel.hidden = true;
+  const nameWord = document.createElement('span');
+  nameWord.className = 'kw-name-word';
+  const nameReading = document.createElement('span');
+  nameReading.className = 'kw-name-reading';
+  nameLabel.append(nameWord, nameReading);
+  stage.append(nameLabel);
+  const labelMinEdge = (suitcaseLayer?.box.left ?? 0) + LABEL_SUITCASE_INSET;
+  const labelMaxEdge = (suitcaseLayer ? suitcaseLayer.box.left + suitcaseLayer.box.width : canvas) - LABEL_SUITCASE_INSET;
 
   function applyParallax(ratio: Point): void {
     const stageWidth = stage.getBoundingClientRect().width;
@@ -215,6 +233,23 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
       if (parts) {
         parts.singingPose.style.opacity = singing ? '1' : '0';
       }
+    },
+    showLabel(animal, label) {
+      const parts = animals.get(animal);
+      if (!parts) return;
+      nameWord.textContent = label.word;
+      nameReading.textContent = label.reading ?? '';
+      nameReading.hidden = label.reading === null;
+      nameLabel.hidden = false;
+      const anchor = labelAnchor(parts.box, animalCrops[animal], LABEL_GAP);
+      const stageWidth = stage.getBoundingClientRect().width;
+      const labelWidth = stageWidth ? (nameLabel.offsetWidth / stageWidth) * canvas : 0;
+      const centerX = labelCenterX(anchor.x, labelWidth, labelMinEdge, labelMaxEdge);
+      nameLabel.style.left = `${(centerX / canvas) * 100}%`;
+      nameLabel.style.top = `${(anchor.y / canvas) * 100}%`;
+    },
+    hideLabel() {
+      nameLabel.hidden = true;
     },
     onAnimalTap(handler) {
       tapHandler = handler;
