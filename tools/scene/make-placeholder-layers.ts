@@ -7,7 +7,7 @@ import { kokiPath, writeImage } from '../images/sharp-io';
 const CANVAS_SIZE = 1024;
 const WINDOW_BLEED_PX = 24;
 const GROUND_SOURCE_FRACTION = 0.35;
-const ANIMAL_HEIGHT_FRACTION = 0.22;
+const ANIMAL_HEIGHT_FRACTION = 0.15;
 const PAW_LINE_FRACTION = 0.85;
 const OUTPUT_FOLDER = resolve('assets-src/parco-placeholder');
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };

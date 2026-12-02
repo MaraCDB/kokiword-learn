@@ -63,10 +63,10 @@
       "role": "animal",
       "file": "animals/cat.webp",
       "box": {
-        "left": 82.71,
-        "top": 439.84,
-        "width": 193.72,
-        "height": 228.84
+        "left": 117.36,
+        "top": 511.52,
+        "width": 132.3,
+        "height": 156.28
       },
       "depth": 0.54,
       "maxShift": null,
@@ -78,10 +78,10 @@
       "role": "animal",
       "file": "animals/dog.webp",
       "box": {
-        "left": 248.45,
-        "top": 439.45,
-        "width": 214.11,
-        "height": 230.38
+        "left": 282.25,
+        "top": 511.25,
+        "width": 146.49,
+        "height": 157.63
       },
       "depth": 0.66,
       "maxShift": null,
@@ -93,10 +93,10 @@
       "role": "animal",
       "file": "animals/cow.webp",
       "box": {
-        "left": 398.2,
-        "top": 439.05,
-        "width": 230.74,
-        "height": 231.11
+        "left": 435.92,
+        "top": 510.98,
+        "width": 158.1,
+        "height": 158.35
       },
       "depth": 0.77,
       "maxShift": null,
@@ -108,10 +108,10 @@
       "role": "animal",
       "file": "animals/horse.webp",
       "box": {
-        "left": 556.18,
-        "top": 439.18,
-        "width": 249.65,
-        "height": 230.23
+        "left": 595.07,
+        "top": 511.07,
+        "width": 170.87,
+        "height": 157.57
       },
       "depth": 0.89,
       "maxShift": null,
@@ -123,10 +123,10 @@
       "role": "animal",
       "file": "animals/bird.webp",
       "box": {
-        "left": 732.76,
-        "top": 439.51,
-        "width": 199.73,
-        "height": 229.64
+        "left": 767.68,
+        "top": 511.29,
+        "width": 137.03,
+        "height": 157.55
       },
       "depth": 1,
       "maxShift": null,
