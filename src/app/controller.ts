@@ -65,6 +65,7 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
   async function run(effects: Effect[], turn: number): Promise<void> {
     for (const effect of effects) {
       if (effect.type === 'leap') {
+        hideLabel();
         const from = rails.iconRect(effect.animal);
         rails.markPlaced(effect.animal);
         await scene.showAnimal(effect.animal, from);

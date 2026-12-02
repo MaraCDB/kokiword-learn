@@ -242,7 +242,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
       nameReading.hidden = label.reading === null;
       nameLabel.hidden = false;
       const anchor = labelAnchor(parts.box, animalCrops[animal], LABEL_GAP);
-      const stageWidth = stage.getBoundingClientRect().width;
+      const stageWidth = stage.offsetWidth;
       const labelWidth = stageWidth ? (nameLabel.offsetWidth / stageWidth) * canvas : 0;
       const centerX = labelCenterX(anchor.x, labelWidth, labelMinEdge, labelMaxEdge);
       nameLabel.style.left = `${(centerX / canvas) * 100}%`;

@@ -160,6 +160,13 @@ describe('createController written name', () => {
     expect(calls.filter((call) => call.startsWith('label:'))).toEqual(['label:cat:gatto', 'label:dog:cane']);
   });
 
+  it('hides the name at once when an unplaced icon is tapped, before the leap', () => {
+    const { controller, calls } = createHarness();
+    controller.handle({ type: 'tapAnimal', animal: 'cat' });
+    controller.handle({ type: 'tapIcon', animal: 'dog' });
+    expect(calls.slice(-2)).toEqual(['label:hide', 'leap:dog']);
+  });
+
   it('hides the name on a flag tap', () => {
     const { controller, scene } = createHarness();
     controller.handle({ type: 'tapAnimal', animal: 'cat' });
