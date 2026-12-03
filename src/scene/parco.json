@@ -40,7 +40,7 @@
         "width": 862,
         "height": 158
       },
-      "depth": 0.31,
+      "depth": 0.26,
       "maxShift": 24
     },
     {
@@ -54,12 +54,96 @@
         "width": 867,
         "height": 822
       },
+      "depth": 0.31,
+      "maxShift": null
+    },
+    {
+      "id": "sole",
+      "order": 4,
+      "role": "prop",
+      "file": "scene/sole.webp",
+      "box": {
+        "left": 186,
+        "top": 158,
+        "width": 110,
+        "height": 110
+      },
+      "depth": 0.37,
+      "maxShift": null
+    },
+    {
+      "id": "nuvola",
+      "order": 5,
+      "role": "prop",
+      "file": "scene/nuvola.webp",
+      "box": {
+        "left": 360,
+        "top": 178,
+        "width": 150,
+        "height": 74
+      },
       "depth": 0.43,
       "maxShift": null
     },
     {
+      "id": "nuvola2",
+      "order": 6,
+      "role": "prop",
+      "file": "scene/nuvola2.webp",
+      "box": {
+        "left": 528,
+        "top": 214,
+        "width": 150,
+        "height": 76
+      },
+      "depth": 0.49,
+      "maxShift": null
+    },
+    {
+      "id": "arcobaleno",
+      "order": 7,
+      "role": "prop",
+      "file": "scene/arcobaleno.webp",
+      "box": {
+        "left": 684,
+        "top": 166,
+        "width": 169,
+        "height": 94
+      },
+      "depth": 0.54,
+      "maxShift": null
+    },
+    {
+      "id": "albero",
+      "order": 8,
+      "role": "prop",
+      "file": "scene/albero.webp",
+      "box": {
+        "left": 702,
+        "top": 290,
+        "width": 183,
+        "height": 300
+      },
+      "depth": 0.6,
+      "maxShift": null
+    },
+    {
+      "id": "cespuglio",
+      "order": 9,
+      "role": "prop",
+      "file": "scene/cespuglio.webp",
+      "box": {
+        "left": 140,
+        "top": 480,
+        "width": 151,
+        "height": 110
+      },
+      "depth": 0.66,
+      "maxShift": null
+    },
+    {
       "id": "cat",
-      "order": 4,
+      "order": 10,
       "role": "animal",
       "file": "animals/cat.webp",
       "box": {
@@ -68,13 +152,13 @@
         "width": 132.3,
         "height": 156.28
       },
-      "depth": 0.54,
+      "depth": 0.71,
       "maxShift": null,
       "animal": "cat"
     },
     {
       "id": "dog",
-      "order": 5,
+      "order": 11,
       "role": "animal",
       "file": "animals/dog.webp",
       "box": {
@@ -83,13 +167,13 @@
         "width": 146.49,
         "height": 157.63
       },
-      "depth": 0.66,
+      "depth": 0.77,
       "maxShift": null,
       "animal": "dog"
     },
     {
       "id": "cow",
-      "order": 6,
+      "order": 12,
       "role": "animal",
       "file": "animals/cow.webp",
       "box": {
@@ -98,13 +182,13 @@
         "width": 158.1,
         "height": 158.35
       },
-      "depth": 0.77,
+      "depth": 0.83,
       "maxShift": null,
       "animal": "cow"
     },
     {
       "id": "horse",
-      "order": 7,
+      "order": 13,
       "role": "animal",
       "file": "animals/horse.webp",
       "box": {
@@ -119,7 +203,7 @@
     },
     {
       "id": "bird",
-      "order": 8,
+      "order": 14,
       "role": "animal",
       "file": "animals/bird.webp",
       "box": {
@@ -128,9 +212,23 @@
         "width": 137.03,
         "height": 157.55
       },
-      "depth": 1,
+      "depth": 0.94,
       "maxShift": null,
       "animal": "bird"
+    },
+    {
+      "id": "erba",
+      "order": 15,
+      "role": "front",
+      "file": "scene/erba.webp",
+      "box": {
+        "left": 107,
+        "top": 636,
+        "width": 822,
+        "height": 54
+      },
+      "depth": 1,
+      "maxShift": null
     }
   ]
 }
