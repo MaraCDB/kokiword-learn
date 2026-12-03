@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AudioPlayer } from '../audio/player';
+import { ANIMAL_IDS, ANIMAL_NAMES } from '../content/animals';
+import { SOUND_CREDITS } from '../content/credits';
 import { mountApp } from './app';
 
 function createAudio(): AudioPlayer {
@@ -23,7 +25,11 @@ describe('mountApp', () => {
     const credits = root.querySelector('.kw-credits')?.textContent ?? '';
     expect(credits).toContain('Crediti');
     expect(credits).toContain('Voci: Google (Chrome)');
-    expect(credits.match(/Verso provvisorio/g)).toHaveLength(5);
+    expect(credits).not.toContain('provvisorio');
+    for (const animal of ANIMAL_IDS) {
+      const { title, author, license, url } = SOUND_CREDITS[animal];
+      expect(credits).toContain(`${ANIMAL_NAMES[animal].it}: ${title}, ${author}, ${license}, ${url}`);
+    }
   });
 
   it('unlocks the audio synchronously on the first tap on the suitcase', () => {

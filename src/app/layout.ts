@@ -70,10 +70,7 @@ function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement
   const list = element('ul', 'kw-credits-list');
   for (const animal of ANIMAL_IDS) {
     const credit = SOUND_CREDITS[animal];
-    const text = credit
-      ? `${ANIMAL_NAMES[animal].it}: ${credit.title}, ${credit.author}, ${credit.license}, ${credit.url}`
-      : `${ANIMAL_NAMES[animal].it}: Verso provvisorio`;
-    list.append(element('li', 'kw-credit', text));
+    list.append(element('li', 'kw-credit', `${ANIMAL_NAMES[animal].it}: ${credit.title}, ${credit.author}, ${credit.license}, ${credit.url}`));
   }
   const close = element('button', 'kw-credits-close', 'OK');
   close.type = 'button';
