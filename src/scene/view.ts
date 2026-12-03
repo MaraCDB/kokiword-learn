@@ -32,7 +32,6 @@ interface ParallaxTarget {
 const LEAP_DURATION_MS = 750;
 const PROP_STAGGER_MS = 180;
 const PROP_POP_MS = 700;
-const NO_PARALLAX: Point = { x: 0, y: 0 };
 const LABEL_GAP = 6;
 const LABEL_SUITCASE_INSET = 16;
 
@@ -73,7 +72,7 @@ function currentScreenAngle(): number {
 
 /**
  * Builds the layered scene: window-masked backdrop and ground, pop-up props, hidden animals
- * that leap in from the rail, a written-name label kept inside the suitcase, and pointer or tilt parallax.
+ * that leap in from the rail, a written-name label kept inside the suitcase, and tilt parallax.
  * The window masks move with the suitcase; backdrop and ground keep their own depth inside them.
  */
 export function createSceneView(manifest: SceneManifest, assetBase: string): SceneView {
@@ -163,14 +162,6 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
     }
   }
 
-  stage.addEventListener('pointermove', (event) => {
-    const bounds = stage.getBoundingClientRect();
-    applyParallax({
-      x: (event.clientX - bounds.left) / (bounds.width || 1) - 0.5,
-      y: (event.clientY - bounds.top) / (bounds.height || 1) - 0.5,
-    });
-  });
-  stage.addEventListener('pointerleave', () => applyParallax(NO_PARALLAX));
   if (!mustAskTiltPermission()) {
     window.addEventListener('deviceorientation', (event) => {
       applyParallax(tiltToRatio(event.gamma ?? 0, event.beta ?? 0, currentScreenAngle()));

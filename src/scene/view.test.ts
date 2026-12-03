@@ -187,17 +187,17 @@ describe('createSceneView', () => {
       return element;
     }
 
-    function pointAt(stage: HTMLElement, clientX: number, clientY: number): void {
-      stage.dispatchEvent(new MouseEvent('pointermove', { clientX, clientY }));
+    function tilt(gamma: number, beta: number): void {
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { gamma, beta }));
     }
 
     it.each([
-      [STAGE_WIDTH, STAGE_WIDTH],
-      [0, 0],
-      [STAGE_WIDTH, 0],
-    ])('moves both window masks exactly with the suitcase (pointer at %i, %i)', (clientX, clientY) => {
+      [80, 50],
+      [-60, 0],
+      [60, 0],
+    ])('moves both window masks exactly with the suitcase (tilt gamma %i, beta %i)', (gamma, beta) => {
       const stage = createMeasuredView(WINDOWED_MANIFEST);
-      pointAt(stage, clientX, clientY);
+      tilt(gamma, beta);
       const suitcase = translateOf(layer(stage, 'valigia'));
       expect(suitcase.x).not.toBe(0);
       expect(translateOf(layer(stage, 'fondale'))).toEqual(suitcase);
@@ -206,7 +206,7 @@ describe('createSceneView', () => {
 
     it('keeps the backdrop at its own depth on screen, inside its window bleed', () => {
       const stage = createMeasuredView(WINDOWED_MANIFEST);
-      pointAt(stage, STAGE_WIDTH, STAGE_WIDTH);
+      tilt(80, 50);
       const container = translateOf(layer(stage, 'fondale'));
       const inner = translateOf(layer(stage, 'fondale').querySelector('.kw-layer'));
       expect(container.x + inner.x).toBeCloseTo(SHIFT_PER_DEPTH_AT_HALF_RATIO * 0.2);
@@ -215,18 +215,28 @@ describe('createSceneView', () => {
 
     it('limits the inner shift relative to the window mask to the layer bleed', () => {
       const stage = createMeasuredView(WINDOWED_MANIFEST);
-      pointAt(stage, 0, 0);
+      tilt(-60, 0);
       const inner = translateOf(layer(stage, 'terreno').querySelector('.kw-layer'));
       expect(inner.x).toBeCloseTo(STAGE_WIDTH / 1024);
       expect(Math.abs(inner.y)).toBeLessThanOrEqual(STAGE_WIDTH / 1024);
     });
 
-    it('returns every layer to rest when the pointer leaves', () => {
+    it('returns every layer to rest when the device goes back to the resting tilt', () => {
       const stage = createMeasuredView(WINDOWED_MANIFEST);
-      pointAt(stage, STAGE_WIDTH, STAGE_WIDTH);
-      stage.dispatchEvent(new MouseEvent('pointerleave'));
+      tilt(80, 50);
+      tilt(0, 40);
       for (const element of stage.querySelectorAll('.kw-window, .kw-layer')) {
-        expect(translateOf(element)).toEqual({ x: 0, y: 0 });
+        const { x, y } = translateOf(element);
+        expect(x).toBeCloseTo(0);
+        expect(y).toBeCloseTo(0);
+      }
+    });
+
+    it('leaves every layer at rest when the mouse moves over the stage', () => {
+      const stage = createMeasuredView(WINDOWED_MANIFEST);
+      stage.dispatchEvent(new MouseEvent('pointermove', { clientX: STAGE_WIDTH, clientY: STAGE_WIDTH }));
+      for (const element of stage.querySelectorAll<HTMLElement>('.kw-window, .kw-layer')) {
+        expect(element.style.getPropertyValue('translate')).toBe('');
       }
     });
   });
