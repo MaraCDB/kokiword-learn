@@ -275,9 +275,15 @@ button {
   line-height: 1.5;
 }
 
+.kw-credits-note,
 .kw-credits-voices {
   margin: 0 0 16px;
   font-size: 15px;
+}
+
+.kw-credits-list,
+.kw-credits-note {
+  overflow-wrap: anywhere;
 }
 
 .kw-credits-close {

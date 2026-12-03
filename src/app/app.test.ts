@@ -25,10 +25,13 @@ describe('mountApp', () => {
     const credits = root.querySelector('.kw-credits')?.textContent ?? '';
     expect(credits).toContain('Crediti');
     expect(credits).toContain('Voci: Google (Chrome)');
+    expect(root.querySelector('.kw-credits-note')?.textContent).toBe(
+      "Suoni modificati: tagliati, normalizzati e convertiti in MP3. Le versioni modificate sono distribuite con la stessa licenza dell'originale.",
+    );
     expect(credits).not.toContain('provvisorio');
     for (const animal of ANIMAL_IDS) {
-      const { title, author, license, url } = SOUND_CREDITS[animal];
-      expect(credits).toContain(`${ANIMAL_NAMES[animal].it}: ${title}, ${author}, ${license}, ${url}`);
+      const { title, author, license, licenseUrl, url } = SOUND_CREDITS[animal];
+      expect(credits).toContain(`${ANIMAL_NAMES[animal].it}: ${title}, ${author}, ${license} (${licenseUrl}), ${url}`);
     }
   });
 

@@ -70,7 +70,7 @@ function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement
   const list = element('ul', 'kw-credits-list');
   for (const animal of ANIMAL_IDS) {
     const credit = SOUND_CREDITS[animal];
-    list.append(element('li', 'kw-credit', `${ANIMAL_NAMES[animal].it}: ${credit.title}, ${credit.author}, ${credit.license}, ${credit.url}`));
+    list.append(element('li', 'kw-credit', `${ANIMAL_NAMES[animal].it}: ${credit.title}, ${credit.author}, ${credit.license} (${credit.licenseUrl}), ${credit.url}`));
   }
   const close = element('button', 'kw-credits-close', 'OK');
   close.type = 'button';
@@ -79,6 +79,7 @@ function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement
   dialog.append(
     element('h2', 'kw-credits-title', 'Crediti'),
     list,
+    element('p', 'kw-credits-note', "Suoni modificati: tagliati, normalizzati e convertiti in MP3. Le versioni modificate sono distribuite con la stessa licenza dell'originale."),
     element('p', 'kw-credits-voices', 'Voci: Google (Chrome)'),
     close,
   );

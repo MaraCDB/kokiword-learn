@@ -1,5 +1,5 @@
 import { mkdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 
 export interface RawImage {
@@ -8,10 +8,10 @@ export interface RawImage {
   height: number;
 }
 
-const DEFAULT_KOKI_SOURCE = 'C:/Users/Mara/Workspace/_materiale/lab/Koki';
+const DEFAULT_KOKI_SOURCE = resolve(process.cwd(), '..', '_materiale', 'lab', 'Koki');
 
 /**
- * Folder with Mara's source artwork; override with the KOKI_SOURCE environment variable.
+ * Folder with the source artwork, by default `../_materiale/lab/Koki` relative to the repo root; override with the KOKI_SOURCE environment variable.
  */
 export function kokiPath(...segments: string[]): string {
   return join(process.env.KOKI_SOURCE ?? DEFAULT_KOKI_SOURCE, ...segments);

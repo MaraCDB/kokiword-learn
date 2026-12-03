@@ -13,4 +13,16 @@ describe('SOUND_CREDITS', () => {
       expect(credit.url.startsWith('https://')).toBe(true);
     }
   });
+
+  it('links every licence to its official deed', () => {
+    const deedByLicense: Record<string, string> = {
+      'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
+      'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+      CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    };
+    for (const animal of ANIMAL_IDS) {
+      const { license, licenseUrl } = SOUND_CREDITS[animal];
+      expect(licenseUrl).toBe(deedByLicense[license]);
+    }
+  });
 });
