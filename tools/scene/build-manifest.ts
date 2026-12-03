@@ -32,7 +32,8 @@ const invalidFile = parsedFiles.find((entry) => !entry.parsed);
 if (invalidFile) throw new Error(`Layer file name does not follow NN_name.png: ${invalidFile.fileName}`);
 
 const layers: SceneLayer[] = [];
-for (const [index, { fileName, parsed }] of parsedFiles.entries()) {
+const lastOrder = parsedFiles.at(-1)?.parsed?.order ?? 0;
+for (const { fileName, parsed } of parsedFiles) {
   const { order, name } = parsed!;
   const image = await readRgba(join(layersFolder, fileName));
   if (image.width !== CANVAS_SIZE || image.height !== CANVAS_SIZE) {
@@ -41,7 +42,7 @@ for (const [index, { fileName, parsed }] of parsedFiles.entries()) {
   const bounds = alphaBounds(image.rgba, image.width, image.height);
   if (!bounds) throw new Error(`${fileName} is fully transparent`);
   const { role, animal } = roleForName(name);
-  const depth = Math.round(depthFor(index, parsedFiles.length) * BOX_DECIMALS) / BOX_DECIMALS;
+  const depth = Math.round(depthFor(order - 1, lastOrder) * BOX_DECIMALS) / BOX_DECIMALS;
 
   if (animal) {
     const { crop, still } = animalCrops[animal];

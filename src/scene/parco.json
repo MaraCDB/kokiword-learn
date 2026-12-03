@@ -100,20 +100,6 @@
       "maxShift": null
     },
     {
-      "id": "arcobaleno",
-      "order": 7,
-      "role": "prop",
-      "file": "scene/arcobaleno.webp",
-      "box": {
-        "left": 684,
-        "top": 166,
-        "width": 169,
-        "height": 94
-      },
-      "depth": 0.52,
-      "maxShift": null
-    },
-    {
       "id": "albero",
       "order": 8,
       "role": "prop",

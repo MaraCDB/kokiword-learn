@@ -30,6 +30,7 @@ const BASE_INTERIOR: Box = { left: 175, top: 582, width: 670, height: 90 };
 const STANDING_LINE_Y = 590;
 const BACK_GRASS_NAME = 'ciuffi';
 const FRONT_GRASS_NAME = 'erba';
+const SKIPPED_ORDER = 7;
 
 interface PropPlacement {
   name: string;
@@ -44,7 +45,6 @@ const PROPS: PropPlacement[] = [
   { name: 'sole', sheet: DETAILS_SHEET, source: { left: 67, top: 77, width: 238, height: 238 }, left: 186, top: 158, height: 110 },
   { name: 'nuvola', sheet: DETAILS_SHEET, source: { left: 347, top: 74, width: 265, height: 139 }, left: 360, top: 178, height: 74 },
   { name: 'nuvola2', sheet: DETAILS_SHEET, source: { left: 270, top: 246, width: 266, height: 143 }, left: 528, top: 214, height: 76 },
-  { name: 'arcobaleno', sheet: DETAILS_SHEET, source: { left: 600, top: 108, width: 374, height: 214 }, left: 684, top: 166, height: 94 },
   { name: 'albero', sheet: DETAILS_SHEET, source: { left: 672, top: 383, width: 308, height: 496 }, left: 702, top: STANDING_LINE_Y - 300, height: 300 },
   { name: 'cespuglio', sheet: DETAILS_SHEET, source: { left: 52, top: 541, width: 198, height: 149 }, left: 140, top: STANDING_LINE_Y - 110, height: 110 },
 ];
@@ -114,7 +114,8 @@ const layerNames = [
 function layerFile(name: string): string {
   const position = layerNames.indexOf(name) + 1;
   if (position === 0) throw new Error(`Layer "${name}" is not in the layer list`);
-  return resolve(OUTPUT_FOLDER, layerFileName(position, name));
+  const order = position >= SKIPPED_ORDER ? position + 1 : position;
+  return resolve(OUTPUT_FOLDER, layerFileName(order, name));
 }
 
 async function scatterTufts(
