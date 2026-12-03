@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFades, normalizePeak, splitBySilence, trimSilence } from './signal';
+import { applyFades, normalizePeak, splitBySilence, trimSilence, widenSegments } from './signal';
 
 const SAMPLE_RATE = 44100;
 
@@ -46,6 +46,37 @@ describe('splitBySilence', () => {
 
   it('returns no segments for a silent signal', () => {
     expect(splitBySilence(silence(1), SAMPLE_RATE)).toEqual([]);
+  });
+});
+
+describe('widenSegments', () => {
+  const toSamples = (milliseconds: number) => Math.round((milliseconds * SAMPLE_RATE) / 1000);
+  const options = { leadMs: 100, tailMs: 200 };
+
+  it('extends each segment by the lead and the tail', () => {
+    const segments = [{ start: toSamples(1000), end: toSamples(1500) }];
+    expect(widenSegments(segments, toSamples(3000), SAMPLE_RATE, options)).toEqual([
+      { start: toSamples(900), end: toSamples(1700) },
+    ]);
+  });
+
+  it('stays within the signal bounds', () => {
+    const segments = [{ start: toSamples(50), end: toSamples(2900) }];
+    expect(widenSegments(segments, toSamples(3000), SAMPLE_RATE, options)).toEqual([
+      { start: 0, end: toSamples(3000) },
+    ]);
+  });
+
+  it('does not cross into neighbouring segments', () => {
+    const segments = [
+      { start: toSamples(500), end: toSamples(1000) },
+      { start: toSamples(1050), end: toSamples(1500) },
+      { start: toSamples(1600), end: toSamples(2000) },
+    ];
+    const widened = widenSegments(segments, toSamples(5000), SAMPLE_RATE, options);
+    expect(widened[0]).toEqual({ start: toSamples(400), end: toSamples(1050) });
+    expect(widened[1]).toEqual({ start: toSamples(1000), end: toSamples(1600) });
+    expect(widened[2]).toEqual({ start: toSamples(1500), end: toSamples(2200) });
   });
 });
 

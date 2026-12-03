@@ -37,6 +37,21 @@ export function splitBySilence(
   return segments;
 }
 
+/** Extends each segment by `leadMs` before and `tailMs` after, without crossing the original end of the previous segment, the original start of the next one, or the signal bounds. */
+export function widenSegments(
+  segments: Segment[],
+  totalSamples: number,
+  sampleRate: number,
+  { leadMs, tailMs }: { leadMs: number; tailMs: number },
+): Segment[] {
+  const leadSamples = Math.round((leadMs * sampleRate) / 1000);
+  const tailSamples = Math.round((tailMs * sampleRate) / 1000);
+  return segments.map((segment, index) => ({
+    start: Math.max(index > 0 ? segments[index - 1].end : 0, segment.start - leadSamples),
+    end: Math.min(index + 1 < segments.length ? segments[index + 1].start : totalSamples, segment.end + tailSamples),
+  }));
+}
+
 /** Removes the silence before the first and after the last sample at or above the threshold. */
 export function trimSilence(samples: Float32Array, _sampleRate: number, threshold = DEFAULT_THRESHOLD): Float32Array {
   const first = samples.findIndex((sample) => Math.abs(sample) >= threshold);
