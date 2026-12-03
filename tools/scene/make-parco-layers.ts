@@ -111,7 +111,11 @@ const layerNames = [
   FRONT_GRASS_NAME,
 ];
 
-const layerFile = (name: string): string => resolve(OUTPUT_FOLDER, layerFileName(layerNames.indexOf(name) + 1, name));
+function layerFile(name: string): string {
+  const position = layerNames.indexOf(name) + 1;
+  if (position === 0) throw new Error(`Layer "${name}" is not in the layer list`);
+  return resolve(OUTPUT_FOLDER, layerFileName(position, name));
+}
 
 async function scatterTufts(
   cutOuts: Buffer[],

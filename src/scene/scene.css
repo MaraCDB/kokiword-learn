@@ -14,6 +14,7 @@
 
 .kw-layer {
   position: absolute;
+  pointer-events: none;
 }
 
 .kw-layer img {
@@ -37,6 +38,7 @@
 
 .kw-animal {
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .kw-animal img {
