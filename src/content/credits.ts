@@ -9,10 +9,10 @@ export interface SoundCredit {
 
 export const SOUND_CREDITS: Record<AnimalId, SoundCredit> = {
   cat: {
-    title: 'Maullido de gata hembra joven',
-    author: 'George Miquilena',
-    license: 'CC0',
-    url: 'https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg',
+    title: 'Meow normalized',
+    author: 'Dcrosby',
+    license: 'CC BY-SA 3.0',
+    url: 'https://commons.wikimedia.org/wiki/File:Meow_normalized.opus',
   },
   dog: {
     title: 'Barking of a dog',
@@ -27,10 +27,10 @@ export const SOUND_CREDITS: Record<AnimalId, SoundCredit> = {
     url: 'https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg',
   },
   horse: {
-    title: 'Wiehern',
-    author: 'Hü.',
-    license: 'Public domain',
-    url: 'https://commons.wikimedia.org/wiki/File:Wiehern.ogg',
+    title: 'Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s002',
+    author: 'Lemasson A, Remeuf K, Trabalon M, Cuir F, Hausberger M',
+    license: 'CC BY 4.0',
+    url: 'https://commons.wikimedia.org/wiki/File:Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s002.oga',
   },
   bird: {
     title: 'Joseph Sardin - Passer domesticus tschilp call',
