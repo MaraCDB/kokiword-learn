@@ -72,7 +72,12 @@ export function maxShiftFor(layerBox: Box, window: Box): number {
  */
 export function staleSceneOutputs(existingFiles: readonly string[], manifestFiles: readonly string[]): string[] {
   const usedNames = new Set(
-    manifestFiles.flatMap((file) => (file.startsWith(SCENE_FILE_PREFIX) ? [file.slice(SCENE_FILE_PREFIX.length)] : [])),
+    manifestFiles.flatMap((file) =>
+      file.startsWith(SCENE_FILE_PREFIX) ? [file.slice(SCENE_FILE_PREFIX.length).toLowerCase()] : [],
+    ),
   );
-  return existingFiles.filter((fileName) => fileName.toLowerCase().endsWith('.webp') && !usedNames.has(fileName));
+  return existingFiles.filter((fileName) => {
+    const lowerName = fileName.toLowerCase();
+    return lowerName.endsWith('.webp') && !usedNames.has(lowerName);
+  });
 }

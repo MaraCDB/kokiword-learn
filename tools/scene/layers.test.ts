@@ -81,6 +81,11 @@ describe('staleSceneOutputs', () => {
     expect(staleSceneOutputs(['window-lid.png', 'window-base.png', 'notes.txt'], manifestFiles)).toEqual([]);
   });
 
+  it('matches names case-insensitively, so a file kept under another case is not removed', () => {
+    expect(staleSceneOutputs(['Fondale.webp', 'TERRENO.WEBP'], manifestFiles)).toEqual([]);
+    expect(staleSceneOutputs(['fondale.webp'], ['scene/Fondale.webp'])).toEqual([]);
+  });
+
   it('does not match animal files by bare name', () => {
     expect(staleSceneOutputs(['cat.webp'], manifestFiles)).toEqual(['cat.webp']);
   });
