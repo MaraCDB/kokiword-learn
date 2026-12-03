@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES } from '../../src/content/animals';
+import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
 import type { Box } from '../../src/scene/box';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { kokiPath, writeImage } from '../images/sharp-io';
@@ -9,10 +9,21 @@ export const CANVAS_SIZE = 1024;
 const WINDOW_BLEED_PX = 24;
 const ANIMAL_HEIGHT_FRACTION = 0.15;
 const PAW_LINE_FRACTION = 0.85;
+const BACK_HEIGHT_FRACTION = 0.88;
+const BACK_PAW_LINE_FRACTION = 0.42;
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
 export const ANIMAL_HEIGHT = Math.round(CANVAS_SIZE * ANIMAL_HEIGHT_FRACTION);
 export const PAW_LINE = Math.round(windows.base.top + windows.base.height * PAW_LINE_FRACTION);
+export const BACK_ANIMAL_HEIGHT = Math.round(ANIMAL_HEIGHT * BACK_HEIGHT_FRACTION);
+export const BACK_PAW_LINE = Math.round(windows.base.top + windows.base.height * BACK_PAW_LINE_FRACTION);
+
+export type AnimalRow = 'front' | 'back';
+
+const ROW_LAYOUT: Record<AnimalRow, { height: number; pawLine: number }> = {
+  front: { height: ANIMAL_HEIGHT, pawLine: PAW_LINE },
+  back: { height: BACK_ANIMAL_HEIGHT, pawLine: BACK_PAW_LINE },
+};
 
 /**
  * Transparent square canvas the size of the scene.
@@ -39,28 +50,55 @@ export async function coverWindow(source: sharp.Sharp, window: Box, file: string
 }
 
 /**
- * Top-left canvas position of the animal at `index`: centred in its even slot across the base, paws on the paw line.
+ * Top-left canvas position of the animal at `index`: centred in its even slot across the base,
+ * paws on the paw line of its row.
  */
-export function animalPosition(index: number, animalWidth: number): { left: number; top: number } {
+export function animalPosition(
+  index: number,
+  animalWidth: number,
+  row: AnimalRow = 'front',
+): { left: number; top: number } {
   const slotWidth = windows.base.width / ANIMAL_IDS.length;
+  const { height, pawLine } = ROW_LAYOUT[row];
   return {
     left: Math.round(windows.base.left + slotWidth * (index + 0.5) - animalWidth / 2),
-    top: PAW_LINE - ANIMAL_HEIGHT,
+    top: pawLine - height,
   };
 }
 
 /**
- * Writes one `NN_<source name>.png` layer per animal, in `ANIMAL_IDS` order, numbered from `firstOrder`.
+ * Depth row of the animal at `index` in `ANIMAL_IDS`: even indexes stand in front, odd indexes further back.
+ */
+export function animalRowAt(index: number): AnimalRow {
+  return index % 2 === 0 ? 'front' : 'back';
+}
+
+/**
+ * File name `NN_name.png` for the 1-based `position` in the stacking order.
+ */
+export function layerFileName(position: number, name: string): string {
+  return `${String(position).padStart(2, '0')}_${name}.png`;
+}
+
+/**
+ * Writes the layer of one animal at its slot and row, and returns the canvas box it covers.
+ */
+export async function writeAnimalLayer(animalId: AnimalId, row: AnimalRow, file: string): Promise<Box> {
+  const { data: animal, info } = await sharp(kokiPath('animali', 'ritagli', `${ANIMAL_SOURCE_NAMES[animalId]}.png`))
+    .resize({ height: ROW_LAYOUT[row].height })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const { left, top } = animalPosition(ANIMAL_IDS.indexOf(animalId), info.width, row);
+  await placeOnCanvas(animal, left, top, file);
+  return { left, top, width: info.width, height: info.height };
+}
+
+/**
+ * Writes one `NN_<source name>.png` layer per animal, all in the front row, in `ANIMAL_IDS` order, numbered from `firstOrder`.
  */
 export async function writeAnimalLayers(outputFolder: string, firstOrder: number): Promise<void> {
   for (const [index, animalId] of ANIMAL_IDS.entries()) {
-    const sourceName = ANIMAL_SOURCE_NAMES[animalId];
-    const { data: animal, info } = await sharp(kokiPath('animali', 'ritagli', `${sourceName}.png`))
-      .resize({ height: ANIMAL_HEIGHT })
-      .png()
-      .toBuffer({ resolveWithObject: true });
-    const { left, top } = animalPosition(index, info.width);
-    const order = String(firstOrder + index).padStart(2, '0');
-    await placeOnCanvas(animal, left, top, resolve(outputFolder, `${order}_${sourceName}.png`));
+    const fileName = layerFileName(firstOrder + index, ANIMAL_SOURCE_NAMES[animalId]);
+    await writeAnimalLayer(animalId, 'front', resolve(outputFolder, fileName));
   }
 }

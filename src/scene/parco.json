@@ -40,7 +40,7 @@
         "width": 862,
         "height": 158
       },
-      "depth": 0.26,
+      "depth": 0.25,
       "maxShift": 24
     },
     {
@@ -68,7 +68,7 @@
         "width": 110,
         "height": 110
       },
-      "depth": 0.37,
+      "depth": 0.36,
       "maxShift": null
     },
     {
@@ -82,7 +82,7 @@
         "width": 150,
         "height": 74
       },
-      "depth": 0.43,
+      "depth": 0.41,
       "maxShift": null
     },
     {
@@ -96,7 +96,7 @@
         "width": 150,
         "height": 76
       },
-      "depth": 0.49,
+      "depth": 0.47,
       "maxShift": null
     },
     {
@@ -110,7 +110,7 @@
         "width": 169,
         "height": 94
       },
-      "depth": 0.54,
+      "depth": 0.52,
       "maxShift": null
     },
     {
@@ -124,7 +124,7 @@
         "width": 183,
         "height": 300
       },
-      "depth": 0.6,
+      "depth": 0.57,
       "maxShift": null
     },
     {
@@ -138,12 +138,56 @@
         "width": 151,
         "height": 110
       },
-      "depth": 0.66,
+      "depth": 0.63,
+      "maxShift": null
+    },
+    {
+      "id": "dog",
+      "order": 10,
+      "role": "animal",
+      "file": "animals/dog.webp",
+      "box": {
+        "left": 290.46,
+        "top": 481.46,
+        "width": 129.08,
+        "height": 138.89
+      },
+      "depth": 0.68,
+      "maxShift": null,
+      "animal": "dog"
+    },
+    {
+      "id": "horse",
+      "order": 11,
+      "role": "animal",
+      "file": "animals/horse.webp",
+      "box": {
+        "left": 605.29,
+        "top": 481.29,
+        "width": 151.43,
+        "height": 139.65
+      },
+      "depth": 0.73,
+      "maxShift": null,
+      "animal": "horse"
+    },
+    {
+      "id": "ciuffi",
+      "order": 12,
+      "role": "prop",
+      "file": "scene/ciuffi.webp",
+      "box": {
+        "left": 286,
+        "top": 585,
+        "width": 475,
+        "height": 38
+      },
+      "depth": 0.79,
       "maxShift": null
     },
     {
       "id": "cat",
-      "order": 10,
+      "order": 13,
       "role": "animal",
       "file": "animals/cat.webp",
       "box": {
@@ -152,28 +196,13 @@
         "width": 132.3,
         "height": 156.28
       },
-      "depth": 0.71,
+      "depth": 0.84,
       "maxShift": null,
       "animal": "cat"
     },
     {
-      "id": "dog",
-      "order": 11,
-      "role": "animal",
-      "file": "animals/dog.webp",
-      "box": {
-        "left": 282.25,
-        "top": 511.25,
-        "width": 146.49,
-        "height": 157.63
-      },
-      "depth": 0.77,
-      "maxShift": null,
-      "animal": "dog"
-    },
-    {
       "id": "cow",
-      "order": 12,
+      "order": 14,
       "role": "animal",
       "file": "animals/cow.webp",
       "box": {
@@ -182,28 +211,13 @@
         "width": 158.1,
         "height": 158.35
       },
-      "depth": 0.83,
+      "depth": 0.89,
       "maxShift": null,
       "animal": "cow"
     },
     {
-      "id": "horse",
-      "order": 13,
-      "role": "animal",
-      "file": "animals/horse.webp",
-      "box": {
-        "left": 595.07,
-        "top": 511.07,
-        "width": 170.87,
-        "height": 157.57
-      },
-      "depth": 0.89,
-      "maxShift": null,
-      "animal": "horse"
-    },
-    {
       "id": "bird",
-      "order": 14,
+      "order": 15,
       "role": "animal",
       "file": "animals/bird.webp",
       "box": {
@@ -212,13 +226,13 @@
         "width": 137.03,
         "height": 157.55
       },
-      "depth": 0.94,
+      "depth": 0.95,
       "maxShift": null,
       "animal": "bird"
     },
     {
       "id": "erba",
-      "order": 15,
+      "order": 16,
       "role": "front",
       "file": "scene/erba.webp",
       "box": {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
-import { ANIMAL_HEIGHT, PAW_LINE, animalPosition } from './canvas-layers';
+import {
+  ANIMAL_HEIGHT,
+  BACK_ANIMAL_HEIGHT,
+  BACK_PAW_LINE,
+  PAW_LINE,
+  animalPosition,
+  animalRowAt,
+  layerFileName,
+} from './canvas-layers';
 
 describe('animalPosition', () => {
   it('sizes animals to 15% of the canvas with paws at 85% of the base height', () => {
@@ -15,5 +23,33 @@ describe('animalPosition', () => {
       top: PAW_LINE - ANIMAL_HEIGHT,
     });
     expect(animalPosition(4, 120).left).toBe(Math.round(windows.base.left + slotWidth * 4.5 - 60));
+  });
+
+  it('makes back animals about 88% of the front size with paws higher on the base', () => {
+    expect(BACK_ANIMAL_HEIGHT).toBe(136);
+    expect(BACK_ANIMAL_HEIGHT / ANIMAL_HEIGHT).toBeCloseTo(0.88, 2);
+    expect(BACK_PAW_LINE).toBeGreaterThanOrEqual(windows.base.top + windows.base.height * 0.4);
+    expect(BACK_PAW_LINE).toBeLessThanOrEqual(windows.base.top + windows.base.height * 0.45);
+    expect(BACK_PAW_LINE).toBeLessThan(PAW_LINE);
+  });
+
+  it('keeps the slot of a back animal and puts its paws on the back paw line', () => {
+    expect(animalPosition(1, 100, 'back')).toEqual({
+      left: animalPosition(1, 100).left,
+      top: BACK_PAW_LINE - BACK_ANIMAL_HEIGHT,
+    });
+  });
+});
+
+describe('animalRowAt', () => {
+  it('alternates front and back along the row, starting in front', () => {
+    expect([0, 1, 2, 3, 4].map(animalRowAt)).toEqual(['front', 'back', 'front', 'back', 'front']);
+  });
+});
+
+describe('layerFileName', () => {
+  it('pads the 1-based position to two digits', () => {
+    expect(layerFileName(4, 'sole')).toBe('04_sole.png');
+    expect(layerFileName(16, 'erba')).toBe('16_erba.png');
   });
 });

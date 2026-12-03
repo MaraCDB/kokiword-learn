@@ -1,11 +1,22 @@
+import { readdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
+import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES } from '../../src/content/animals';
 import type { Box } from '../../src/scene/box';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { alphaBounds } from '../images/keying';
 import { fromRgba, kokiPath, readRgba, writeImage } from '../images/sharp-io';
 import { keepLargestRegion, keyWhite } from '../images/white-keying';
-import { blankCanvas, coverWindow, placeOnCanvas, writeAnimalLayers } from './canvas-layers';
+import {
+  BACK_PAW_LINE,
+  animalRowAt,
+  blankCanvas,
+  coverWindow,
+  layerFileName,
+  placeOnCanvas,
+  writeAnimalLayer,
+} from './canvas-layers';
+import { parseLayerFileName } from './layers';
 
 const OUTPUT_FOLDER = resolve('assets-src/parco');
 const PARCO_FOLDER = ['Ambienti', 'Parco'];
@@ -17,9 +28,8 @@ const LID_INTERIOR: Box = { left: 158, top: 152, width: 712, height: 382 };
 const BASE_INTERIOR: Box = { left: 175, top: 582, width: 670, height: 90 };
 
 const STANDING_LINE_Y = 590;
-const FIRST_PROP_ORDER = 4;
-const FIRST_ANIMAL_ORDER = 10;
-const FRONT_LAYER_FILE = '15_erba.png';
+const BACK_GRASS_NAME = 'ciuffi';
+const FRONT_GRASS_NAME = 'erba';
 
 interface PropPlacement {
   name: string;
@@ -57,7 +67,18 @@ const GRASS_VARIATIONS: { source: number; height: number; flip: boolean }[] = [
   { source: 1, height: 52, flip: true },
 ];
 
+const BACK_GRASS_VARIATIONS: { source: number; height: number; flip: boolean }[] = [
+  { source: 0, height: 36, flip: false },
+  { source: 2, height: 32, flip: true },
+  { source: 1, height: 38, flip: false },
+  { source: 3, height: 30, flip: false },
+  { source: 0, height: 34, flip: true },
+  { source: 2, height: 36, flip: false },
+];
+
 const GRASS_BOTTOM_Y = 690;
+const BACK_GRASS_BOTTOM_Y = BACK_PAW_LINE + 4;
+const BACK_GRASS_SPAN_MARGIN = 6;
 const GRASS_STEP_FRACTION = 0.72;
 const GRASS_START_X = windows.base.left - 4;
 const GRASS_END_X = windows.base.left + windows.base.width + 4;
@@ -76,26 +97,76 @@ async function scaled(cutOut: Buffer, height: number, flip = false): Promise<{ d
   return { data, width: info.width };
 }
 
-const paintedSuitcase = kokiPath(...PARCO_FOLDER, PAINTED_SUITCASE);
-await coverWindow(sharp(paintedSuitcase).extract(LID_INTERIOR), windows.lid, resolve(OUTPUT_FOLDER, '01_fondale.png'));
-await coverWindow(sharp(paintedSuitcase).extract(BASE_INTERIOR), windows.base, resolve(OUTPUT_FOLDER, '02_terreno.png'));
-await writeImage(sharp(kokiPath('valigia_vuota_mockup.png')).png(), resolve(OUTPUT_FOLDER, '03_valigia.png'));
+const frontAnimals = ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'front');
+const backAnimals = ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'back');
 
-for (const [index, prop] of PROPS.entries()) {
-  const { data } = await scaled(await cutFromSheet(prop.sheet, prop.source), prop.height);
-  const order = String(FIRST_PROP_ORDER + index).padStart(2, '0');
-  await placeOnCanvas(data, prop.left, prop.top, resolve(OUTPUT_FOLDER, `${order}_${prop.name}.png`));
+const layerNames = [
+  'fondale',
+  'terreno',
+  'valigia',
+  ...PROPS.map((prop) => prop.name),
+  ...backAnimals.map((animalId) => ANIMAL_SOURCE_NAMES[animalId]),
+  BACK_GRASS_NAME,
+  ...frontAnimals.map((animalId) => ANIMAL_SOURCE_NAMES[animalId]),
+  FRONT_GRASS_NAME,
+];
+
+const layerFile = (name: string): string => resolve(OUTPUT_FOLDER, layerFileName(layerNames.indexOf(name) + 1, name));
+
+async function scatterTufts(
+  cutOuts: Buffer[],
+  variations: typeof GRASS_VARIATIONS,
+  startX: number,
+  endX: number,
+  bottomY: number,
+): Promise<sharp.OverlayOptions[]> {
+  const tufts: sharp.OverlayOptions[] = [];
+  for (let left = startX, index = 0; left < endX; index++) {
+    const variation = variations[index % variations.length];
+    const tuft = await scaled(cutOuts[variation.source], variation.height, variation.flip);
+    tufts.push({ input: tuft.data, left: Math.min(left, endX - tuft.width), top: bottomY - variation.height });
+    left += Math.round(tuft.width * GRASS_STEP_FRACTION);
+  }
+  return tufts;
 }
 
-await writeAnimalLayers(OUTPUT_FOLDER, FIRST_ANIMAL_ORDER);
+for (const file of await readdir(OUTPUT_FOLDER).catch(() => [])) {
+  if (parseLayerFileName(file)) await rm(resolve(OUTPUT_FOLDER, file));
+}
+
+const paintedSuitcase = kokiPath(...PARCO_FOLDER, PAINTED_SUITCASE);
+await coverWindow(sharp(paintedSuitcase).extract(LID_INTERIOR), windows.lid, layerFile('fondale'));
+await coverWindow(sharp(paintedSuitcase).extract(BASE_INTERIOR), windows.base, layerFile('terreno'));
+await writeImage(sharp(kokiPath('valigia_vuota_mockup.png')).png(), layerFile('valigia'));
+
+for (const prop of PROPS) {
+  const { data } = await scaled(await cutFromSheet(prop.sheet, prop.source), prop.height);
+  await placeOnCanvas(data, prop.left, prop.top, layerFile(prop.name));
+}
 
 const grassCutOuts = await Promise.all(GRASS_SOURCES.map(({ sheet, source }) => cutFromSheet(sheet, source)));
-const grassTufts: sharp.OverlayOptions[] = [];
-for (let left = GRASS_START_X, index = 0; left < GRASS_END_X; index++) {
-  const variation = GRASS_VARIATIONS[index % GRASS_VARIATIONS.length];
-  const tuft = await scaled(grassCutOuts[variation.source], variation.height, variation.flip);
-  const tuftLeft = Math.min(left, GRASS_END_X - tuft.width);
-  grassTufts.push({ input: tuft.data, left: tuftLeft, top: GRASS_BOTTOM_Y - variation.height });
-  left += Math.round(tuft.width * GRASS_STEP_FRACTION);
+
+const backAnimalBoxes: Box[] = [];
+for (const animalId of backAnimals) {
+  backAnimalBoxes.push(await writeAnimalLayer(animalId, 'back', layerFile(ANIMAL_SOURCE_NAMES[animalId])));
 }
-await writeImage(blankCanvas().composite(grassTufts).png(), resolve(OUTPUT_FOLDER, FRONT_LAYER_FILE));
+const backTufts: sharp.OverlayOptions[] = [];
+for (const box of backAnimalBoxes) {
+  backTufts.push(
+    ...(await scatterTufts(
+      grassCutOuts,
+      BACK_GRASS_VARIATIONS,
+      box.left - BACK_GRASS_SPAN_MARGIN,
+      box.left + box.width + BACK_GRASS_SPAN_MARGIN,
+      BACK_GRASS_BOTTOM_Y,
+    )),
+  );
+}
+await writeImage(blankCanvas().composite(backTufts).png(), layerFile(BACK_GRASS_NAME));
+
+for (const animalId of frontAnimals) {
+  await writeAnimalLayer(animalId, 'front', layerFile(ANIMAL_SOURCE_NAMES[animalId]));
+}
+
+const frontTufts = await scatterTufts(grassCutOuts, GRASS_VARIATIONS, GRASS_START_X, GRASS_END_X, GRASS_BOTTOM_Y);
+await writeImage(blankCanvas().composite(frontTufts).png(), layerFile(FRONT_GRASS_NAME));
