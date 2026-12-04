@@ -87,6 +87,7 @@ export function createController(deps: {
   async function run(effects: Effect[], turn: number): Promise<void> {
     for (const effect of effects) {
       if (effect.type === 'leap') {
+        if (!state.placed.includes(effect.character)) continue;
         hideLabel();
         const from = rails.iconRect(effect.character);
         rails.markPlaced(effect.character);

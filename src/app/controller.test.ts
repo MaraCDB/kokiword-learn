@@ -354,6 +354,29 @@ describe('createController per suitcase', () => {
       expect(unplaceOrder).toBeLessThan(popOrder ?? 0);
     });
 
+    it('keeps the stage in sync when a sixth number is tapped twice during the forced exit', async () => {
+      const { controller, scene, rails, calls, leaps, exits } = createHarness(TEATRO);
+      for (const number of ['n1', 'n2', 'n3', 'n4', 'n5'] as const) {
+        controller.handle({ type: 'tapIcon', character: number });
+        leaps.get(number)?.resolve();
+        await flushMicrotasks();
+      }
+      controller.handle({ type: 'tapIcon', character: 'n6' });
+      controller.handle({ type: 'tapIcon', character: 'n6' });
+      exits.get('n1')?.resolve();
+      exits.get('n6')?.resolve();
+      await flushMicrotasks();
+      expect(calls).not.toContain('leap:n6');
+      expect(rails.markPlaced).not.toHaveBeenCalledWith('n6');
+      controller.handle({ type: 'tapIcon', character: 'n7' });
+      leaps.get('n7')?.resolve();
+      await flushMicrotasks();
+      const onStage = new Set(vi.mocked(scene.showCharacter).mock.calls.map(([character]) => character));
+      for (const [character] of vi.mocked(scene.hideCharacter).mock.calls) onStage.delete(character);
+      expect([...onStage].sort()).toEqual(['n2', 'n3', 'n4', 'n5', 'n7']);
+      expect(onStage.size).toBe(5);
+    });
+
     it('shows the number with its digit when it is tapped in Japanese', () => {
       const { controller, scene, calls } = createHarness(TEATRO, 'ja');
       controller.handle({ type: 'tapCharacter', character: 'n3' });
