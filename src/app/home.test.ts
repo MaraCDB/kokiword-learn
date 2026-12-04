@@ -6,6 +6,11 @@ function pointerEvent(type: string, clientX: number, pointerType: string): Mouse
   return Object.assign(new MouseEvent(type, { clientX, bubbles: true }), { pointerType, pointerId: 1 });
 }
 
+function touchEvent(type: string, clientX: number): Event {
+  const point = { clientX };
+  return Object.assign(new Event(type, { bubbles: true }), { touches: [point], changedTouches: [point] });
+}
+
 function rectAround(center: number): DOMRect {
   return new DOMRect(center - 50, 0, 100, 100);
 }
@@ -81,13 +86,26 @@ describe('createHome', () => {
     cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
     track.dispatchEvent(pointerEvent('pointerup', 100, 'touch'));
     expect(onFirstTap).toHaveBeenCalledTimes(1);
-    cases[0].dispatchEvent(new Event('touchend', { bubbles: true }));
+    cases[0].dispatchEvent(touchEvent('touchend', 100));
     expect(onFirstTap).toHaveBeenCalledTimes(2);
-    cases[0].dispatchEvent(new Event('touchend', { bubbles: true }));
+    cases[0].dispatchEvent(touchEvent('touchend', 100));
     home.element.click();
     cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
     track.dispatchEvent(pointerEvent('pointerup', 100, 'touch'));
     expect(onFirstTap).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not settle the first tap on the touchend of a swipe, only on one within the slop', () => {
+    const { track, cases, onFirstTap } = mountHome();
+    cases[0].dispatchEvent(touchEvent('touchstart', 100));
+    cases[0].dispatchEvent(touchEvent('touchend', 100 + TAP_SLOP_PX + 1));
+    expect(onFirstTap).not.toHaveBeenCalled();
+    cases[0].dispatchEvent(touchEvent('touchstart', 100));
+    cases[0].dispatchEvent(touchEvent('touchend', 100 + TAP_SLOP_PX));
+    expect(onFirstTap).toHaveBeenCalledTimes(1);
+    cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
+    track.dispatchEvent(pointerEvent('pointerup', 100, 'touch'));
+    expect(onFirstTap).toHaveBeenCalledTimes(1);
   });
 
   it('keeps calling onFirstTap on pointer taps until a click or touchend confirms the gesture', () => {

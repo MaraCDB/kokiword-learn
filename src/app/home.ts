@@ -67,8 +67,8 @@ function centerOf(rect: DOMRect): number {
  * Builds the home: floating welcomes, a snapping carousel with one closed suitcase per content and
  * one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
  * the centre. A mouse drags the carousel, a finger scrolls it natively. `onFirstTap` runs on a tap on a suitcase
- * and again on the first click or touchend, which iOS always accepts as a gesture (touchend still arrives after the home
- * is hidden); it must be idempotent. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
+ * and again on the first click or on the first touchend that stayed within `TAP_SLOP_PX` of its touchstart, so a swipe
+ * does not count (touchend still arrives after the home is hidden); it must be idempotent. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
  */
 export function createHome(deps: {
   suitcases: readonly SuitcaseContent[];
@@ -106,6 +106,7 @@ export function createHome(deps: {
   let pressStartScroll = 0;
   let pressedCase: HTMLElement | null = null;
   let dragging = false;
+  let touchStartX: number | null = null;
 
   function notifyFirstTap(confirmedByGesture: boolean): void {
     if (gestureConfirmed) return;
@@ -179,7 +180,15 @@ export function createHome(deps: {
     });
   }
   element.addEventListener('click', () => notifyFirstTap(true));
-  element.addEventListener('touchend', () => notifyFirstTap(true));
+  element.addEventListener('touchstart', (event) => {
+    touchStartX = event.touches[0]?.clientX ?? null;
+  });
+  element.addEventListener('touchend', (event) => {
+    const touchEndX = event.changedTouches[0]?.clientX;
+    const swiped = touchStartX !== null && touchEndX !== undefined && Math.abs(touchEndX - touchStartX) > TAP_SLOP_PX;
+    touchStartX = null;
+    if (!swiped) notifyFirstTap(true);
+  });
   track.addEventListener('scroll', update);
   window.addEventListener('resize', update);
 
