@@ -24,6 +24,7 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
   const assetBase = import.meta.env.BASE_URL;
   let language: LanguageCode = 'it';
   let session: ReturnType<typeof openSuitcase> | null = null;
+  let closing = false;
 
   function open(id: SuitcaseId): void {
     const content = SUITCASES.find((suitcase) => suitcase.id === id);
@@ -37,7 +38,11 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
       onLanguage: (code) => {
         language = code;
       },
-      onHome: () => history.back(),
+      onHome: () => {
+        if (closing) return;
+        closing = true;
+        history.back();
+      },
     });
   }
 
@@ -52,6 +57,7 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
   });
   root.append(home.element, createRotateNotice());
   window.addEventListener('popstate', () => {
+    closing = false;
     if (!session) return;
     session.close();
     session = null;

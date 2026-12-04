@@ -82,7 +82,10 @@ describe('mountApp', () => {
     track?.dispatchEvent(Object.assign(new MouseEvent('pointerup', { bubbles: true }), { pointerType: 'touch', pointerId: 1 }));
     expect(root.querySelector('.kw-frame')).not.toBeNull();
     expect(audio.unlock).toHaveBeenCalledTimes(1);
-    suitcase?.dispatchEvent(new Event('touchend', { bubbles: true }));
+    const touchPoint = { clientX: 100 };
+    suitcase?.dispatchEvent(
+      Object.assign(new Event('touchend', { bubbles: true }), { touches: [], changedTouches: [touchPoint] }),
+    );
     expect(audio.unlock).toHaveBeenCalledTimes(2);
   });
 
@@ -122,6 +125,21 @@ describe('mountApp', () => {
     const flags = root.querySelectorAll<HTMLElement>('.kw-flag');
     expect(root.querySelector('.kw-flag-selected')).toBe(flags[5]);
     expect(root.querySelectorAll('.kw-icon-placed')).toHaveLength(0);
+  });
+
+  it('steps back only once on a double tap on the home button and again after the suitcase closed', async () => {
+    const { root } = mount();
+    openFromHome(root, 'teatro');
+    await vi.advanceTimersByTimeAsync(1600);
+    const homeButton = root.querySelector<HTMLElement>('.kw-home-button');
+    homeButton?.click();
+    homeButton?.click();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    goBack();
+    openFromHome(root, 'parco');
+    await vi.advanceTimersByTimeAsync(1600);
+    root.querySelector<HTMLElement>('.kw-home-button')?.click();
+    expect(history.back).toHaveBeenCalledTimes(2);
   });
 
   it('closes during the opening without errors and stops the sound', async () => {
