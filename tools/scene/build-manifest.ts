@@ -45,9 +45,10 @@ const TARGETS: Record<string, SuitcaseTarget> = {
 const USAGE = 'Usage: npm run scene:build -- <layers folder> [--suitcase parco|teatro]';
 const [layersFolder, ...options] = process.argv.slice(2);
 if (!layersFolder) throw new Error(USAGE);
+if (options.length > 0 && options[0] !== '--suitcase') throw new Error(USAGE);
 const suitcaseName = options[0] === '--suitcase' ? options[1] : 'parco';
-const target = TARGETS[suitcaseName ?? ''];
-if (!target) throw new Error(USAGE);
+if (!suitcaseName || !Object.hasOwn(TARGETS, suitcaseName)) throw new Error(USAGE);
+const target = TARGETS[suitcaseName];
 
 const roundBox = (box: Box): Box => ({
   left: Math.round(box.left * BOX_DECIMALS) / BOX_DECIMALS,
