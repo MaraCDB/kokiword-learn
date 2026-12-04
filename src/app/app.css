@@ -332,7 +332,7 @@ button {
   }
 }
 
-@media (orientation: portrait) {
+@media (orientation: portrait) and (pointer: coarse) {
   .kw-rotate {
     display: flex;
   }
