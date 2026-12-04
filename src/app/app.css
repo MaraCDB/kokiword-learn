@@ -324,6 +324,7 @@ button {
   margin: 0;
   font-size: 7vw;
   font-weight: 800;
+  text-transform: uppercase;
 }
 
 .kw-phone {

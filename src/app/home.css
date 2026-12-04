@@ -25,6 +25,7 @@
   box-shadow: 0 0.4cqw 0 rgba(90, 74, 58, 0.15);
   font-weight: 800;
   font-size: 2.9cqw;
+  text-transform: uppercase;
   animation: kw-drift var(--duration) ease-in-out infinite alternate;
 }
 
