@@ -232,6 +232,51 @@ button {
   opacity: 0.35;
 }
 
+.kw-rail-left {
+  gap: 0.8cqw;
+}
+
+.kw-home-button {
+  display: grid;
+  place-items: center;
+  width: 6.4cqw;
+  height: 6.4cqw;
+  padding: 0.3cqw;
+  border: 0;
+  border-radius: 50%;
+  background: #fffaf2;
+  color: #5a4a3a;
+  cursor: pointer;
+  box-shadow: 0 0.4cqw 0 rgba(90, 74, 58, 0.15);
+}
+
+.kw-home-button svg {
+  width: 70%;
+  height: 70%;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.kw-rail-digits {
+  display: grid;
+  grid-template-columns: repeat(2, 5.4cqw);
+  justify-content: center;
+  gap: 0.8cqw;
+}
+
+.kw-rail-digits .kw-icon {
+  width: 5.4cqw;
+  height: 5.4cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 1.4cqw;
+  font-family: ui-rounded, 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  font-size: 3.2cqw;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 1px rgba(60, 40, 20, 0.25);
+}
+
 .kw-credits-button {
   position: absolute;
   right: 1.2cqw;

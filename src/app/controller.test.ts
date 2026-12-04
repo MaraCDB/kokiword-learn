@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AnimalId } from '../content/animals';
-import type { CharacterLabel } from '../content/characters';
+import type { CharacterId, CharacterLabel } from '../content/characters';
+import type { LanguageCode } from '../content/languages';
 import type { PlayResult } from '../audio/player';
 import type { SceneView } from '../scene/view';
+import { SUITCASES } from '../suitcases';
 import { createController } from './controller';
+
+const [PARCO, TEATRO] = SUITCASES;
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -13,28 +16,28 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function createHarness() {
+function createHarness(content = PARCO, language: LanguageCode = 'it') {
   const calls: string[] = [];
-  const leaps = new Map<AnimalId, ReturnType<typeof deferred<void>>>();
-  const exits = new Map<AnimalId, ReturnType<typeof deferred<void>>>();
+  const leaps = new Map<CharacterId, ReturnType<typeof deferred<void>>>();
+  const exits = new Map<CharacterId, ReturnType<typeof deferred<void>>>();
   const plays: ReturnType<typeof deferred<PlayResult>>[] = [];
   const scene = {
-    showCharacter: vi.fn((animal: AnimalId) => {
+    showCharacter: vi.fn((animal: CharacterId) => {
       calls.push(`leap:${animal}`);
       const leap = deferred<void>();
       leaps.set(animal, leap);
       return leap.promise;
     }),
-    hideCharacter: vi.fn((animal: AnimalId) => {
+    hideCharacter: vi.fn((animal: CharacterId) => {
       calls.push(`exit:${animal}`);
       const exit = deferred<void>();
       exits.set(animal, exit);
       return exit.promise;
     }),
-    setSinging: vi.fn((animal: AnimalId, singing: boolean) => {
+    setSinging: vi.fn((animal: CharacterId, singing: boolean) => {
       calls.push(`sing:${animal}:${singing}`);
     }),
-    showLabel: vi.fn((animal: AnimalId, label: CharacterLabel) => {
+    showLabel: vi.fn((animal: CharacterId, label: CharacterLabel) => {
       calls.push(`label:${animal}:${label.word}${label.reading ? `/${label.reading}` : ''}`);
     }),
     hideLabel: vi.fn(() => {
@@ -61,8 +64,9 @@ function createHarness() {
     markUnplaced: vi.fn(),
     iconRect: vi.fn(() => iconRect),
   };
-  const controller = createController({ scene, audio, rails });
-  return { controller, scene, audio, rails, iconRect, calls, leaps, exits, plays };
+  const onLanguage = vi.fn();
+  const controller = createController({ scene, audio, rails, content, language, onLanguage });
+  return { controller, scene, audio, rails, iconRect, calls, leaps, exits, plays, onLanguage };
 }
 
 async function flushMicrotasks(): Promise<void> {
@@ -299,5 +303,114 @@ describe('createController written name', () => {
     await flushMicrotasks();
     vi.advanceTimersByTime(5000);
     expect(scene.hideLabel).not.toHaveBeenCalled();
+  });
+});
+
+describe('createController per suitcase', () => {
+  it('starts the rails in the language the controller is created with', () => {
+    const { rails } = createHarness(PARCO, 'ja');
+    expect(rails.setLanguage).toHaveBeenCalledWith('ja');
+  });
+
+  it('tells the owner which language was chosen', () => {
+    const { controller, onLanguage } = createHarness();
+    controller.handle({ type: 'tapFlag', language: 'de' });
+    expect(onLanguage).toHaveBeenCalledWith('de');
+  });
+
+  describe('with the teatro', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('plays the clack without a singer when a number enters', async () => {
+      const { controller, calls, leaps } = createHarness(TEATRO);
+      controller.handle({ type: 'tapIcon', character: 'n3' });
+      leaps.get('n3')?.resolve();
+      await flushMicrotasks();
+      expect(calls).toEqual(['leap:n3', 'play:clack']);
+    });
+
+    it('pops the first number that entered when a sixth arrives', async () => {
+      const { controller, scene, rails, audio, calls, leaps, exits } = createHarness(TEATRO);
+      for (const number of ['n1', 'n2', 'n3', 'n4', 'n5'] as const) {
+        controller.handle({ type: 'tapIcon', character: number });
+        leaps.get(number)?.resolve();
+        await flushMicrotasks();
+      }
+      calls.length = 0;
+      controller.handle({ type: 'tapIcon', character: 'n6' });
+      expect(calls).toEqual(['stop', 'exit:n1']);
+      exits.get('n1')?.resolve();
+      await flushMicrotasks();
+      leaps.get('n6')?.resolve();
+      await flushMicrotasks();
+      expect(calls).toEqual(['stop', 'exit:n1', 'play:pop', 'leap:n6', 'play:clack']);
+      expect(rails.markUnplaced).toHaveBeenCalledWith('n1');
+      const hideOrder = vi.mocked(scene.hideCharacter).mock.invocationCallOrder[0];
+      const unplaceOrder = vi.mocked(rails.markUnplaced).mock.invocationCallOrder[0];
+      const popOrder = vi.mocked(audio.play).mock.invocationCallOrder.at(-2);
+      expect(hideOrder).toBeLessThan(unplaceOrder);
+      expect(unplaceOrder).toBeLessThan(popOrder ?? 0);
+    });
+
+    it('shows the number with its digit when it is tapped in Japanese', () => {
+      const { controller, scene, calls } = createHarness(TEATRO, 'ja');
+      controller.handle({ type: 'tapCharacter', character: 'n3' });
+      expect(calls).toEqual(['sing:n3:true', 'label:n3:さん/san', 'play:name/ja/n3']);
+      expect(scene.showLabel).toHaveBeenCalledWith('n3', { figure: '3', word: 'さん', reading: 'san' });
+    });
+  });
+
+  describe('dispose', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('stops the audio and the label and leaves a pending playback silent', async () => {
+      vi.useFakeTimers();
+      const { controller, scene, audio, calls, plays } = createHarness();
+      controller.handle({ type: 'tapCharacter', character: 'cat' });
+      controller.dispose();
+      expect(audio.stop).toHaveBeenCalledTimes(1);
+      expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+      const callsAtDispose = [...calls];
+      plays[0].resolve('ended');
+      await flushMicrotasks();
+      vi.advanceTimersByTime(5000);
+      expect(calls).toEqual(callsAtDispose);
+      expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancels the delayed label hide that was already scheduled', async () => {
+      vi.useFakeTimers();
+      const { controller, scene, plays } = createHarness();
+      controller.handle({ type: 'tapCharacter', character: 'cat' });
+      plays[0].resolve('ended');
+      await flushMicrotasks();
+      controller.dispose();
+      expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(5000);
+      expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not continue a turn that was waiting for a leap or an exit', async () => {
+      const { controller, rails, calls, leaps } = createHarness();
+      controller.handle({ type: 'tapIcon', character: 'cat' });
+      controller.dispose();
+      const callsAtDispose = [...calls];
+      leaps.get('cat')?.resolve();
+      await flushMicrotasks();
+      expect(calls).toEqual(callsAtDispose);
+      expect(rails.markUnplaced).not.toHaveBeenCalled();
+    });
+
+    it('ignores events after it was disposed', () => {
+      const { controller, calls } = createHarness();
+      controller.dispose();
+      const callsAtDispose = [...calls];
+      controller.handle({ type: 'tapCharacter', character: 'cat' });
+      expect(calls).toEqual(callsAtDispose);
+    });
   });
 });

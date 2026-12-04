@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { ANIMAL_IDS } from '../content/animals';
+import { NUMBER_IDS, digitColor } from '../content/numbers';
+import { SUITCASES } from './index';
+
+describe('SUITCASES', () => {
+  it('lists the parco and the teatro in that order', () => {
+    expect(SUITCASES.map((suitcase) => suitcase.id)).toEqual(['parco', 'teatro']);
+    expect(SUITCASES.map((suitcase) => suitcase.name)).toEqual(['Parco', 'Teatro']);
+  });
+
+  it('casts the animals in the parco and the numbers in the teatro', () => {
+    const [parco, teatro] = SUITCASES;
+    expect(parco.cast.characters).toEqual(ANIMAL_IDS);
+    expect(teatro.cast.characters).toEqual(NUMBER_IDS);
+    expect(parco.cast.placement.kind).toBe('fixed');
+    expect(teatro.cast.placement.kind).toBe('row');
+  });
+
+  it('gives the parco 5 image icons and the teatro 10 digit icons', () => {
+    const [parco, teatro] = SUITCASES;
+    expect(parco.cast.characters.map((character) => parco.icon(character))).toEqual([
+      { kind: 'image', file: 'animals/cat.webp' },
+      { kind: 'image', file: 'animals/dog.webp' },
+      { kind: 'image', file: 'animals/cow.webp' },
+      { kind: 'image', file: 'animals/horse.webp' },
+      { kind: 'image', file: 'animals/bird.webp' },
+    ]);
+    expect(teatro.cast.characters).toHaveLength(10);
+    expect(teatro.icon('n7')).toEqual({ kind: 'digit', text: '7', color: digitColor('n7') });
+    expect(teatro.icon('n10')).toEqual({ kind: 'digit', text: '10', color: digitColor('n10') });
+  });
+
+  it('names characters in Italian for the screen reader', () => {
+    const [parco, teatro] = SUITCASES;
+    expect(parco.ariaName('cat')).toBe('gatto');
+    expect(teatro.ariaName('n3')).toBe('tre');
+  });
+
+  it('labels characters with their own kind of label', () => {
+    const [parco, teatro] = SUITCASES;
+    expect(parco.label('dog', 'it')).toEqual({ figure: null, word: 'cane', reading: null });
+    expect(teatro.label('n3', 'ja')).toEqual({ figure: '3', word: 'さん', reading: 'san' });
+  });
+
+  it('refuses a character of the other suitcase', () => {
+    const [parco, teatro] = SUITCASES;
+    expect(() => parco.ariaName('n3')).toThrow();
+    expect(() => teatro.ariaName('cat')).toThrow();
+  });
+
+  it('keeps the parco on its fixed animal crops and the teatro on whole-image crops', () => {
+    const [parco, teatro] = SUITCASES;
+    expect(parco.cast.crop('cat').crop).toEqual({ width: 717, height: 847 });
+    const { crop, still } = teatro.cast.crop('n4');
+    expect(still).toEqual({ left: 0, top: 0, ...crop });
+    expect(parco.cast.stillFile('cat')).toBe('animals/cat.webp');
+    expect(teatro.cast.stillFile('n4')).toBe('numbers/n4.webp');
+  });
+
+  it('lays the teatro row inside the base window of its manifest', () => {
+    const teatro = SUITCASES[1];
+    if (teatro.cast.placement.kind !== 'row') throw new Error('teatro must be a row');
+    const slots = teatro.cast.placement.layout(['n3', 'n1']);
+    const { left, width } = teatro.manifest.windows.base;
+    expect([...slots.keys()]).toEqual(['n1', 'n3']);
+    for (const slot of slots.values()) {
+      expect(slot.box.left).toBeGreaterThanOrEqual(left);
+      expect(slot.box.left + slot.box.width).toBeLessThanOrEqual(left + width);
+    }
+  });
+
+  it('closes each suitcase with its own image', () => {
+    expect(SUITCASES.map((suitcase) => suitcase.closedImage)).toEqual(['suitcase-closed.webp', 'suitcases/teatro-closed.webp']);
+  });
+});

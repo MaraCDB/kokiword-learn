@@ -1,41 +1,47 @@
-import { ANIMAL_IDS, animalLabel, type AnimalId } from '../content/animals';
 import type { CharacterId } from '../content/characters';
 import type { LanguageCode } from '../content/languages';
 import type { AudioPlayer } from '../audio/player';
-import { PARCO_RULES } from '../game/rules';
 import { initialState, reduce, type Effect, type GameEvent } from '../game/state';
 import type { SceneView } from '../scene/view';
+import type { SuitcaseContent } from '../suitcases/types';
 
 const LABEL_LINGER_MS = 1500;
 
-function asAnimal(character: CharacterId | null): AnimalId | null {
-  return ANIMAL_IDS.find((animal) => animal === character) ?? null;
-}
-
 export interface Rails {
   setLanguage(code: LanguageCode): void;
-  markPlaced(animal: AnimalId): void;
-  markUnplaced(animal: AnimalId): void;
-  iconRect(animal: AnimalId): DOMRect;
+  markPlaced(character: CharacterId): void;
+  markUnplaced(character: CharacterId): void;
+  iconRect(character: CharacterId): DOMRect;
 }
 
 /**
- * Owns the game state, runs the effects of each event in order and keeps the
+ * Owns the game state of one suitcase, runs the effects of each event in order and keeps the
  * singing pose in sync with the sequence that is currently playing.
  * A newer tap supersedes the sound still waiting behind an earlier leap.
- * The written name shows while an animal's name plays and hides shortly after it ends.
- * An animal sent back to its icon silences all playback at once and a pop plays when it arrives.
+ * The written name shows while a character's name plays and hides shortly after it ends.
+ * A character sent back to its icon silences all playback at once and a pop plays when it arrives.
+ * After `dispose` nothing is played, shown or hidden any more.
  */
-export function createController(deps: { scene: SceneView; audio: AudioPlayer; rails: Rails }): {
+export function createController(deps: {
+  scene: SceneView;
+  audio: AudioPlayer;
+  rails: Rails;
+  content: SuitcaseContent;
+  language: LanguageCode;
+  onLanguage(code: LanguageCode): void;
+}): {
   handle(event: GameEvent): void;
+  dispose(): void;
 } {
-  const { scene, audio, rails } = deps;
-  let state = initialState();
+  const { scene, audio, rails, content, onLanguage } = deps;
+  let state = initialState(deps.language);
   let latestTurn = 0;
   let playId = 0;
-  let singer: AnimalId | null = null;
+  let disposed = false;
+  let singer: CharacterId | null = null;
   let labelShown = false;
   let labelHideTimer: ReturnType<typeof setTimeout> | null = null;
+  rails.setLanguage(deps.language);
 
   function cancelLabelHide(): void {
     if (labelHideTimer !== null) clearTimeout(labelHideTimer);
@@ -48,14 +54,14 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
     labelShown = false;
   }
 
-  function startPlay(clips: Extract<Effect, { type: 'play' }>['clips'], nextSinger: AnimalId | null): void {
+  function startPlay(clips: Extract<Effect, { type: 'play' }>['clips'], nextSinger: CharacterId | null): void {
     const id = ++playId;
     if (singer) scene.setSinging(singer, false);
     singer = nextSinger;
     if (nextSinger) scene.setSinging(nextSinger, true);
     if (nextSinger && clips.includes(`name/${state.language}/${nextSinger}`)) {
       cancelLabelHide();
-      scene.showLabel(nextSinger, animalLabel(nextSinger, state.language));
+      scene.showLabel(nextSinger, content.label(nextSinger, state.language));
       labelShown = true;
     } else {
       hideLabel();
@@ -81,30 +87,42 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
   async function run(effects: Effect[], turn: number): Promise<void> {
     for (const effect of effects) {
       if (effect.type === 'leap') {
-        const animal = asAnimal(effect.character);
-        if (!animal) continue;
         hideLabel();
-        const from = rails.iconRect(animal);
-        rails.markPlaced(animal);
-        await scene.showCharacter(animal, from);
+        const from = rails.iconRect(effect.character);
+        rails.markPlaced(effect.character);
+        await scene.showCharacter(effect.character, from);
       } else if (effect.type === 'retreat') {
-        const animal = asAnimal(effect.character);
-        if (!animal) continue;
         stopPlayback();
-        await scene.hideCharacter(animal, rails.iconRect(animal));
-        if (!state.placed.includes(animal)) rails.markUnplaced(animal);
+        await scene.hideCharacter(effect.character, rails.iconRect(effect.character));
+        if (disposed) return;
+        if (!state.placed.includes(effect.character)) rails.markUnplaced(effect.character);
       } else if (turn === latestTurn) {
-        startPlay(effect.clips, asAnimal(effect.singer));
+        startPlay(effect.clips, effect.singer);
       }
     }
   }
 
   return {
     handle(event) {
-      const result = reduce(state, event, PARCO_RULES);
+      if (disposed) return;
+      const result = reduce(state, event, content.rules);
       state = result.state;
-      if (event.type === 'tapFlag') rails.setLanguage(event.language);
+      if (event.type === 'tapFlag') {
+        rails.setLanguage(event.language);
+        onLanguage(event.language);
+      }
       void run(result.effects, ++latestTurn);
+    },
+    dispose() {
+      disposed = true;
+      latestTurn++;
+      playId++;
+      cancelLabelHide();
+      audio.stop();
+      if (singer) scene.setSinging(singer, false);
+      singer = null;
+      labelShown = false;
+      scene.hideLabel();
     },
   };
 }
