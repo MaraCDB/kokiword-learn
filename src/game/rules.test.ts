@@ -11,6 +11,11 @@ describe('PARCO_RULES', () => {
     expect(PARCO_RULES.tapClips('cow', 'de')).toEqual(['sound/cow', 'name/de/cow']);
   });
 
+  it('throws on a character that is not an animal', () => {
+    expect(() => PARCO_RULES.entryClips('n7')).toThrow('Not an animal: n7');
+    expect(() => PARCO_RULES.tapClips('n7', 'it')).toThrow('Not an animal: n7');
+  });
+
   it('has no limit on the scene', () => {
     expect(PARCO_RULES.maxOnStage).toBeNull();
   });

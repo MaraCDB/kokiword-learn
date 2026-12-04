@@ -1,4 +1,5 @@
 import type { ClipId } from '../audio/clips';
+import { isAnimalId } from '../content/animals';
 import type { CharacterId } from '../content/characters';
 import type { LanguageCode } from '../content/languages';
 
@@ -9,10 +10,17 @@ export interface SuitcaseRules {
   maxOnStage: number | null;
 }
 
+function animalSoundClip(character: CharacterId): ClipId {
+  if (!isAnimalId(character)) {
+    throw new Error(`Not an animal: ${character}`);
+  }
+  return `sound/${character}`;
+}
+
 export const PARCO_RULES: SuitcaseRules = {
-  entryClips: (character) => [`sound/${character}` as ClipId],
+  entryClips: (character) => [animalSoundClip(character)],
   entrySinger: true,
-  tapClips: (character, language) => [`sound/${character}` as ClipId, `name/${language}/${character}`],
+  tapClips: (character, language) => [animalSoundClip(character), `name/${language}/${character}`],
   maxOnStage: null,
 };
 
