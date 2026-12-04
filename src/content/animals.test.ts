@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANIMAL_IDS, ANIMAL_NAMES, ANIMAL_ROMAJI, animalLabel } from './animals';
+import { ANIMAL_IDS, ANIMAL_NAMES, ANIMAL_ROMAJI, animalLabel, isAnimalId } from './animals';
 import { LANGUAGE_CODES } from './languages';
 
 describe('animalLabel', () => {
@@ -29,5 +29,12 @@ describe('animalLabel', () => {
       { figure: null, word: 'うま', reading: 'uma' },
       { figure: null, word: 'とり', reading: 'tori' },
     ]);
+  });
+});
+
+describe('isAnimalId', () => {
+  it('accepts every animal and nothing else', () => {
+    expect(ANIMAL_IDS.every(isAnimalId)).toBe(true);
+    expect(['n1', 'fish', ''].some(isAnimalId)).toBe(false);
   });
 });

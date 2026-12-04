@@ -86,12 +86,12 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
         hideLabel();
         const from = rails.iconRect(animal);
         rails.markPlaced(animal);
-        await scene.showAnimal(animal, from);
+        await scene.showCharacter(animal, from);
       } else if (effect.type === 'retreat') {
         const animal = asAnimal(effect.character);
         if (!animal) continue;
         stopPlayback();
-        await scene.hideAnimal(animal, rails.iconRect(animal));
+        await scene.hideCharacter(animal, rails.iconRect(animal));
         if (!state.placed.includes(animal)) rails.markUnplaced(animal);
       } else if (turn === latestTurn) {
         startPlay(effect.clips, asAnimal(effect.singer));

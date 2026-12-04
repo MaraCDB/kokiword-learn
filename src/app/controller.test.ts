@@ -19,13 +19,13 @@ function createHarness() {
   const exits = new Map<AnimalId, ReturnType<typeof deferred<void>>>();
   const plays: ReturnType<typeof deferred<PlayResult>>[] = [];
   const scene = {
-    showAnimal: vi.fn((animal: AnimalId) => {
+    showCharacter: vi.fn((animal: AnimalId) => {
       calls.push(`leap:${animal}`);
       const leap = deferred<void>();
       leaps.set(animal, leap);
       return leap.promise;
     }),
-    hideAnimal: vi.fn((animal: AnimalId) => {
+    hideCharacter: vi.fn((animal: AnimalId) => {
       calls.push(`exit:${animal}`);
       const exit = deferred<void>();
       exits.set(animal, exit);
@@ -73,7 +73,7 @@ describe('createController', () => {
   it('awaits the leap before playing the animal sound', async () => {
     const { controller, scene, rails, iconRect, calls, leaps } = createHarness();
     controller.handle({ type: 'tapIcon', character: 'cat' });
-    expect(scene.showAnimal).toHaveBeenCalledWith('cat', iconRect);
+    expect(scene.showCharacter).toHaveBeenCalledWith('cat', iconRect);
     expect(rails.markPlaced).toHaveBeenCalledWith('cat');
     expect(calls).toEqual(['leap:cat']);
     leaps.get('cat')?.resolve();
@@ -122,7 +122,7 @@ describe('createController', () => {
       calls.length = 0;
       controller.handle({ type: 'tapIcon', character: 'cat' });
       expect(calls).toEqual(['stop', 'sing:cat:false', 'label:hide', 'exit:cat']);
-      expect(scene.hideAnimal).toHaveBeenCalledWith('cat', iconRect);
+      expect(scene.hideCharacter).toHaveBeenCalledWith('cat', iconRect);
       expect(rails.markUnplaced).not.toHaveBeenCalled();
       exits.get('cat')?.resolve();
       await flushMicrotasks();

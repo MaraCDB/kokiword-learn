@@ -4,6 +4,11 @@ import type { LanguageCode } from './languages';
 export const NUMBER_IDS = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10'] as const;
 export type NumberId = (typeof NUMBER_IDS)[number];
 
+/** Whether the given id names one of the numbers. */
+export function isNumberId(value: string): value is NumberId {
+  return NUMBER_IDS.some((number) => number === value);
+}
+
 export interface Tint {
   h: number;
   s: number;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGE_CODES } from './languages';
-import { NUMBER_IDS, NUMBER_NAMES, NUMBER_ROMAJI, NUMBER_TINTS, digitColor, numberLabel, numberValue } from './numbers';
+import { NUMBER_IDS, NUMBER_NAMES, NUMBER_ROMAJI, NUMBER_TINTS, digitColor, isNumberId, numberLabel, numberValue } from './numbers';
 
 describe('numberValue', () => {
   it('reads the value out of the id', () => {
@@ -59,5 +59,12 @@ describe('digitColor', () => {
     for (const id of NUMBER_IDS) {
       expect(digitColor(id)).toMatch(/^hsl\(\d+, \d+%, (\d|[1-4]\d|50)%\)$/);
     }
+  });
+});
+
+describe('isNumberId', () => {
+  it('accepts every number and nothing else', () => {
+    expect(NUMBER_IDS.every(isNumberId)).toBe(true);
+    expect(['cat', 'n0', 'n11', ''].some(isNumberId)).toBe(false);
   });
 });

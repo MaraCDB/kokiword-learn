@@ -51,6 +51,25 @@
   transition: opacity 0.12s;
 }
 
+.kw-cast,
+.kw-cast-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kw-cast {
+  isolation: isolate;
+}
+
+.kw-row-slide {
+  transition:
+    left 0.5s ease,
+    top 0.5s ease,
+    width 0.5s ease,
+    height 0.5s ease;
+}
+
 .kw-prop {
   transform-origin: 50% 100%;
 }
@@ -88,6 +107,10 @@
   pointer-events: none;
   transform-origin: 50% 0;
   animation: kw-label-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.kw-name-figure {
+  font-size: calc(4.4cqw * 1.7);
 }
 
 .kw-name-word {

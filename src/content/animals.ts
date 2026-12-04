@@ -4,6 +4,11 @@ import type { LanguageCode } from './languages';
 export const ANIMAL_IDS = ['cat', 'dog', 'cow', 'horse', 'bird'] as const;
 export type AnimalId = (typeof ANIMAL_IDS)[number];
 
+/** Whether the given id names one of the animals. */
+export function isAnimalId(value: string): value is AnimalId {
+  return ANIMAL_IDS.some((animal) => animal === value);
+}
+
 export const ANIMAL_SOURCE_NAMES: Record<AnimalId, string> = {
   cat: 'gatto',
   dog: 'cane',
