@@ -10,11 +10,11 @@ export interface SoundCredit {
 
 export const SOUND_CREDITS: Record<AnimalId, SoundCredit> = {
   cat: {
-    title: 'Meow normalized',
-    author: 'Dcrosby',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-    url: 'https://commons.wikimedia.org/wiki/File:Meow_normalized.opus',
+    title: 'Felis silvestris catus',
+    author: 'Jeanot',
+    license: 'CC BY-SA 2.5',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.5/',
+    url: 'https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus.ogg',
   },
   dog: {
     title: 'Barking of a dog',
