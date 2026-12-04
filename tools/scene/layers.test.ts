@@ -21,6 +21,8 @@ describe('roleForName', () => {
     expect(roleForName('terreno')).toEqual({ role: 'ground' });
     expect(roleForName('valigia')).toEqual({ role: 'suitcase' });
     expect(roleForName('erba')).toEqual({ role: 'front' });
+    expect(roleForName('palco')).toEqual({ role: 'ground' });
+    expect(roleForName('sipario')).toEqual({ role: 'front' });
   });
 
   it('maps any other name to prop', () => {
@@ -71,22 +73,40 @@ describe('staleSceneOutputs', () => {
   const manifestFiles = ['scene/fondale.webp', 'scene/terreno.webp', 'animals/cat.webp'];
 
   it('returns scene images that no manifest layer uses', () => {
-    expect(staleSceneOutputs(['fondale.webp', 'palma.webp', 'terreno.webp', 'retired.WEBP'], manifestFiles)).toEqual([
+    expect(staleSceneOutputs(['fondale.webp', 'palma.webp', 'terreno.webp', 'retired.WEBP'], manifestFiles, 'scene/')).toEqual([
       'palma.webp',
       'retired.WEBP',
     ]);
   });
 
   it('keeps the window masks and other non-webp files', () => {
-    expect(staleSceneOutputs(['window-lid.png', 'window-base.png', 'notes.txt'], manifestFiles)).toEqual([]);
+    expect(staleSceneOutputs(['window-lid.png', 'window-base.png', 'notes.txt'], manifestFiles, 'scene/')).toEqual([]);
   });
 
   it('matches names case-insensitively, so a file kept under another case is not removed', () => {
-    expect(staleSceneOutputs(['Fondale.webp', 'TERRENO.WEBP'], manifestFiles)).toEqual([]);
-    expect(staleSceneOutputs(['fondale.webp'], ['scene/Fondale.webp'])).toEqual([]);
+    expect(staleSceneOutputs(['Fondale.webp', 'TERRENO.WEBP'], manifestFiles, 'scene/')).toEqual([]);
+    expect(staleSceneOutputs(['fondale.webp'], ['scene/Fondale.webp'], 'scene/')).toEqual([]);
   });
 
   it('does not match animal files by bare name', () => {
-    expect(staleSceneOutputs(['cat.webp'], manifestFiles)).toEqual(['cat.webp']);
+    expect(staleSceneOutputs(['cat.webp'], manifestFiles, 'scene/')).toEqual(['cat.webp']);
+  });
+});
+
+describe('staleSceneOutputs with a suitcase folder prefix', () => {
+  const teatroFiles = ['scene/teatro/fondale.webp', 'scene/teatro/palco.webp', 'scene/fondale.webp'];
+
+  it('compares file names relative to the prefix', () => {
+    expect(staleSceneOutputs(['fondale.webp', 'old.webp', 'PALCO.webp'], teatroFiles, 'scene/teatro/')).toEqual([
+      'old.webp',
+    ]);
+  });
+
+  it('never returns folders or masks', () => {
+    expect(staleSceneOutputs(['teatro', 'window-lid.png'], teatroFiles, 'scene/')).toEqual([]);
+  });
+
+  it('treats the Parco files as unused when the prefix is the teatro folder', () => {
+    expect(staleSceneOutputs(['fondale.webp'], ['scene/fondale.webp'], 'scene/teatro/')).toEqual(['fondale.webp']);
   });
 });

@@ -1,0 +1,79 @@
+{
+  "canvas": 1024,
+  "windows": {
+    "lid": {
+      "left": 149,
+      "top": 144,
+      "width": 729,
+      "height": 396
+    },
+    "base": {
+      "left": 111,
+      "top": 573,
+      "width": 814,
+      "height": 110
+    }
+  },
+  "masks": {
+    "lid": "scene/teatro/window-lid.png",
+    "base": "scene/teatro/window-base.png"
+  },
+  "layers": [
+    {
+      "id": "fondale",
+      "order": 1,
+      "role": "backdrop",
+      "file": "scene/teatro/fondale.webp",
+      "box": {
+        "left": 125,
+        "top": 120,
+        "width": 777,
+        "height": 444
+      },
+      "depth": 0.2,
+      "maxShift": 24
+    },
+    {
+      "id": "palco",
+      "order": 2,
+      "role": "ground",
+      "file": "scene/teatro/palco.webp",
+      "box": {
+        "left": 87,
+        "top": 549,
+        "width": 862,
+        "height": 158
+      },
+      "depth": 0.47,
+      "maxShift": 24
+    },
+    {
+      "id": "valigia",
+      "order": 3,
+      "role": "suitcase",
+      "file": "scene/teatro/valigia.webp",
+      "box": {
+        "left": 80,
+        "top": 86,
+        "width": 867,
+        "height": 822
+      },
+      "depth": 0.73,
+      "maxShift": null
+    },
+    {
+      "id": "sipario",
+      "order": 4,
+      "role": "front",
+      "file": "scene/teatro/sipario.webp",
+      "box": {
+        "left": 149,
+        "top": 144,
+        "width": 729,
+        "height": 309
+      },
+      "depth": 1,
+      "maxShift": null
+    }
+  ]
+}

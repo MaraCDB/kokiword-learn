@@ -5,13 +5,14 @@ import type { LayerRole } from '../../src/scene/manifest';
 const LAYER_FILE_PATTERN = /^(\d+)_(.+)\.png$/;
 const BACK_DEPTH = 0.2;
 const FRONT_DEPTH = 1;
-const SCENE_FILE_PREFIX = 'scene/';
 
 const ROLE_BY_NAME: Record<string, LayerRole> = {
   fondale: 'backdrop',
   terreno: 'ground',
   valigia: 'suitcase',
   erba: 'front',
+  palco: 'ground',
+  sipario: 'front',
 };
 
 const ANIMAL_BY_SOURCE_NAME = new Map<string, AnimalId>(ANIMAL_IDS.map((id) => [ANIMAL_SOURCE_NAMES[id], id]));
@@ -67,13 +68,13 @@ export function maxShiftFor(layerBox: Box, window: Box): number {
 }
 
 /**
- * Generated scene images (`.webp`) in the output folder that no manifest layer uses any more.
+ * Generated scene images (`.webp`) in the output folder that no manifest layer under `prefix` uses any more.
  * Other files, such as the window mask PNGs, are never returned.
  */
-export function staleSceneOutputs(existingFiles: readonly string[], manifestFiles: readonly string[]): string[] {
+export function staleSceneOutputs(existingFiles: readonly string[], manifestFiles: readonly string[], prefix: string): string[] {
   const usedNames = new Set(
     manifestFiles.flatMap((file) =>
-      file.startsWith(SCENE_FILE_PREFIX) ? [file.slice(SCENE_FILE_PREFIX.length).toLowerCase()] : [],
+      file.startsWith(prefix) ? [file.slice(prefix.length).toLowerCase()] : [],
     ),
   );
   return existingFiles.filter((fileName) => {

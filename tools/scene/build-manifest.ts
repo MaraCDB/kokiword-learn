@@ -4,6 +4,7 @@ import { ANIMAL_IDS, type AnimalId } from '../../src/content/animals';
 import animalCrops from '../../src/scene/animal-crops.json' with { type: 'json' };
 import type { Box } from '../../src/scene/box';
 import type { SceneLayer, SceneManifest } from '../../src/scene/manifest';
+import windowsTeatro from '../../src/scene/windows-teatro.json' with { type: 'json' };
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { alphaBounds } from '../images/keying';
 import { fromRgba, readRgba, writeImage } from '../images/sharp-io';
@@ -12,10 +13,41 @@ import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName, st
 const CANVAS_SIZE = 1024;
 const WEBP_QUALITY = 85;
 const BOX_DECIMALS = 100;
-const SCENE_OUTPUT = resolve('public/assets/scene');
 
-const layersFolder = process.argv[2];
-if (!layersFolder) throw new Error('Usage: npm run scene:build -- <layers folder>');
+interface SuitcaseTarget {
+  windows: SceneManifest['windows'];
+  masks: SceneManifest['masks'];
+  filePrefix: string;
+  output: string;
+  manifestFile: string;
+  needsAnimals: boolean;
+}
+
+const TARGETS: Record<string, SuitcaseTarget> = {
+  parco: {
+    windows,
+    masks: { lid: 'scene/window-lid.png', base: 'scene/window-base.png' },
+    filePrefix: 'scene/',
+    output: resolve('public/assets/scene'),
+    manifestFile: resolve('src/scene/parco.json'),
+    needsAnimals: true,
+  },
+  teatro: {
+    windows: windowsTeatro,
+    masks: { lid: 'scene/teatro/window-lid.png', base: 'scene/teatro/window-base.png' },
+    filePrefix: 'scene/teatro/',
+    output: resolve('public/assets/scene/teatro'),
+    manifestFile: resolve('src/scene/teatro.json'),
+    needsAnimals: false,
+  },
+};
+
+const USAGE = 'Usage: npm run scene:build -- <layers folder> [--suitcase parco|teatro]';
+const [layersFolder, ...options] = process.argv.slice(2);
+if (!layersFolder) throw new Error(USAGE);
+const suitcaseName = options[0] === '--suitcase' ? options[1] : 'parco';
+const target = TARGETS[suitcaseName ?? ''];
+if (!target) throw new Error(USAGE);
 
 const roundBox = (box: Box): Box => ({
   left: Math.round(box.left * BOX_DECIMALS) / BOX_DECIMALS,
@@ -44,6 +76,7 @@ for (const { fileName, parsed } of parsedFiles) {
   const { role, animal } = roleForName(name);
   const depth = Math.round(depthFor(order - 1, lastOrder) * BOX_DECIMALS) / BOX_DECIMALS;
 
+  if (animal && !target.needsAnimals) throw new Error(`${fileName} is an animal layer, not allowed for ${suitcaseName}`);
   if (animal) {
     const { crop, still } = animalCrops[animal];
     layers.push({
@@ -59,13 +92,13 @@ for (const { fileName, parsed } of parsedFiles) {
     continue;
   }
 
-  await writeImage(fromRgba(image).extract(bounds).webp({ quality: WEBP_QUALITY }), join(SCENE_OUTPUT, `${name}.webp`));
-  const window = role === 'backdrop' ? windows.lid : role === 'ground' ? windows.base : null;
+  await writeImage(fromRgba(image).extract(bounds).webp({ quality: WEBP_QUALITY }), join(target.output, `${name}.webp`));
+  const window = role === 'backdrop' ? target.windows.lid : role === 'ground' ? target.windows.base : null;
   layers.push({
     id: name,
     order,
     role,
-    file: `scene/${name}.webp`,
+    file: `${target.filePrefix}${name}.webp`,
     box: bounds,
     depth,
     maxShift: window ? maxShiftFor(bounds, window) : null,
@@ -74,18 +107,18 @@ for (const { fileName, parsed } of parsedFiles) {
 
 const presentAnimals = new Set<AnimalId>(layers.flatMap((layer) => (layer.animal ? [layer.animal] : [])));
 const missingAnimals = ANIMAL_IDS.filter((id) => !presentAnimals.has(id));
-if (missingAnimals.length > 0) throw new Error(`Missing animal layers: ${missingAnimals.join(', ')}`);
+if (target.needsAnimals && missingAnimals.length > 0) throw new Error(`Missing animal layers: ${missingAnimals.join(', ')}`);
 
-const manifest: SceneManifest = { canvas: CANVAS_SIZE, windows, layers };
-const manifestFile = resolve('src/scene/parco.json');
-await writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`Wrote ${manifestFile} (${layers.length} layers)`);
+const manifest: SceneManifest = { canvas: CANVAS_SIZE, windows: target.windows, masks: target.masks, layers };
+await writeFile(target.manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(`Wrote ${target.manifestFile} (${layers.length} layers)`);
 
 const staleOutputs = staleSceneOutputs(
-  await readdir(SCENE_OUTPUT),
+  await readdir(target.output),
   layers.map((layer) => layer.file),
+  target.filePrefix,
 );
 for (const fileName of staleOutputs) {
-  await rm(join(SCENE_OUTPUT, fileName));
-  console.log(`Removed stale ${join(SCENE_OUTPUT, fileName)}`);
+  await rm(join(target.output, fileName));
+  console.log(`Removed stale ${join(target.output, fileName)}`);
 }

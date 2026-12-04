@@ -17,5 +17,6 @@ export interface SceneLayer {
 export interface SceneManifest {
   canvas: 1024;
   windows: { lid: Box; base: Box };
+  masks: { lid: string; base: string };
   layers: SceneLayer[];
 }

@@ -9,6 +9,7 @@ const BOX = { left: 100, top: 200, width: 256, height: 256 };
 const MANIFEST: SceneManifest = {
   canvas: 1024,
   windows: { lid: BOX, base: BOX },
+  masks: { lid: 'scene/window-lid.png', base: 'scene/window-base.png' },
   layers: [
     { id: 'fondale', order: 1, role: 'backdrop', file: 'scene/fondale.webp', box: BOX, depth: 0.2, maxShift: 24 },
     { id: 'cat', order: 2, role: 'animal', file: 'animals/cat.webp', box: BOX, depth: 0.5, maxShift: null, animal: 'cat' },
@@ -237,6 +238,7 @@ describe('createSceneView', () => {
     const WINDOWED_MANIFEST: SceneManifest = {
       canvas: 1024,
       windows: { lid: BOX, base: BOX },
+      masks: { lid: 'scene/window-lid.png', base: 'scene/window-base.png' },
       layers: [
         { id: 'fondale', order: 1, role: 'backdrop', file: 'scene/fondale.webp', box: BOX, depth: 0.2, maxShift: 24 },
         { id: 'terreno', order: 2, role: 'ground', file: 'scene/terreno.webp', box: BOX, depth: 0.31, maxShift: 1 },

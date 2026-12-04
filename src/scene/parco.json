@@ -14,6 +14,10 @@
       "height": 110
     }
   },
+  "masks": {
+    "lid": "scene/window-lid.png",
+    "base": "scene/window-base.png"
+  },
   "layers": [
     {
       "id": "fondale",
