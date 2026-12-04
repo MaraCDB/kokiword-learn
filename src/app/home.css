@@ -60,7 +60,7 @@
 }
 
 .kw-slot {
-  flex: 0 0 38%;
+  flex: 0 0 38cqw;
   display: flex;
   justify-content: center;
   scroll-snap-align: center;
