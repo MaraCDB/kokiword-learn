@@ -186,18 +186,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
     return container;
   }
 
-  let castLayerPending = rowPlacement !== null;
-  function appendCastLayer(): void {
-    if (castLayerPending) {
-      castLayerPending = false;
-      stage.append(createCastLayer());
-    }
-  }
-
   for (const layer of manifest.layers) {
-    if (layer.role === 'front') {
-      appendCastLayer();
-    }
     if (layer.role === 'backdrop') {
       stage.append(createWindowLayer(layer, manifest.masks.lid));
     } else if (layer.role === 'ground') {
@@ -213,7 +202,9 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
       stage.append(element);
     }
   }
-  appendCastLayer();
+  if (rowPlacement) {
+    stage.append(createCastLayer());
+  }
 
   const nameLabel = document.createElement('div');
   nameLabel.className = 'kw-name-label';
