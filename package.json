@@ -16,7 +16,6 @@
     "voices:split": "tsx tools/audio/split-voices.ts",
     "images:prepare": "tsx tools/images/cut-animals.ts && tsx tools/images/cut-flags.ts && tsx tools/images/cut-closed-suitcase.ts && tsx tools/images/prepare-static.ts",
     "images:numbers": "tsx tools/images/make-numbers.ts",
-    "images:teatro-placeholder": "tsx tools/images/make-teatro-placeholder.ts",
     "scene:placeholder": "tsx tools/scene/make-placeholder-layers.ts",
     "scene:parco": "tsx tools/scene/make-parco-layers.ts",
     "scene:teatro": "tsx tools/scene/make-teatro-layers.ts",

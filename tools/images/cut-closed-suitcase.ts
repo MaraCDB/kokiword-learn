@@ -10,35 +10,55 @@ const SHADE_MAX_CHROMA = 16;
 const SHADE_MAX_STEP = 4;
 const WEBP_QUALITY = 85;
 const FAVICON_SIZE = 64;
+const SUITCASE_OPTION = '--suitcase';
+const USAGE = 'Usage: tsx tools/images/cut-closed-suitcase.ts [--suitcase teatro <closed suitcase png with transparent background>]';
 
-const suitcase = await readRgba(kokiPath('valigia_palco_chiusa.jpg'));
-const isBackground = (pixel: number) => {
-  const red = suitcase.rgba[pixel * 4];
-  const green = suitcase.rgba[pixel * 4 + 1];
-  const blue = suitcase.rgba[pixel * 4 + 2];
-  return (
-    red >= BACKGROUND_THRESHOLD &&
-    green >= BACKGROUND_THRESHOLD &&
-    blue >= BACKGROUND_THRESHOLD &&
-    Math.max(red, green, blue) - Math.min(red, green, blue) < MAX_CHROMA
+async function cutParcoSuitcase(): Promise<void> {
+  const suitcase = await readRgba(kokiPath('valigia_palco_chiusa.jpg'));
+  const isBackground = (pixel: number) => {
+    const red = suitcase.rgba[pixel * 4];
+    const green = suitcase.rgba[pixel * 4 + 1];
+    const blue = suitcase.rgba[pixel * 4 + 2];
+    return (
+      red >= BACKGROUND_THRESHOLD &&
+      green >= BACKGROUND_THRESHOLD &&
+      blue >= BACKGROUND_THRESHOLD &&
+      Math.max(red, green, blue) - Math.min(red, green, blue) < MAX_CHROMA
+    );
+  };
+  const background = floodFromEdges(suitcase.width, suitcase.height, isBackground);
+  growThroughSmoothShade(background, suitcase.rgba, suitcase.width, suitcase.height, {
+    minChannel: SHADE_MIN_CHANNEL,
+    maxChroma: SHADE_MAX_CHROMA,
+    maxStep: SHADE_MAX_STEP,
+  });
+  background.forEach((isReached, pixel) => {
+    if (isReached) suitcase.rgba[pixel * 4 + 3] = 0;
+  });
+  await writeImage(
+    fromRgba(suitcase).trim().webp({ quality: WEBP_QUALITY }),
+    resolve('public/assets/suitcase-closed.webp'),
   );
-};
-const background = floodFromEdges(suitcase.width, suitcase.height, isBackground);
-growThroughSmoothShade(background, suitcase.rgba, suitcase.width, suitcase.height, {
-  minChannel: SHADE_MIN_CHANNEL,
-  maxChroma: SHADE_MAX_CHROMA,
-  maxStep: SHADE_MAX_STEP,
-});
-background.forEach((isReached, pixel) => {
-  if (isReached) suitcase.rgba[pixel * 4 + 3] = 0;
-});
-await writeImage(
-  fromRgba(suitcase).trim().webp({ quality: WEBP_QUALITY }),
-  resolve('public/assets/suitcase-closed.webp'),
-);
-await writeImage(
-  sharp(resolve('public/assets/suitcase-closed.webp'))
-    .resize(FAVICON_SIZE, FAVICON_SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png(),
-  resolve('public/favicon.png'),
-);
+  await writeImage(
+    sharp(resolve('public/assets/suitcase-closed.webp'))
+      .resize(FAVICON_SIZE, FAVICON_SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png(),
+    resolve('public/favicon.png'),
+  );
+}
+
+async function cutTeatroSuitcase(closedSuitcaseFile: string): Promise<void> {
+  await writeImage(
+    sharp(resolve(closedSuitcaseFile)).trim().webp({ quality: WEBP_QUALITY }),
+    resolve('public/assets/suitcases/teatro-closed.webp'),
+  );
+}
+
+const suitcaseOptionAt = process.argv.indexOf(SUITCASE_OPTION);
+if (suitcaseOptionAt < 0) {
+  await cutParcoSuitcase();
+} else {
+  const [suitcaseName, closedSuitcaseFile] = process.argv.slice(suitcaseOptionAt + 1);
+  if (suitcaseName !== 'teatro' || !closedSuitcaseFile) throw new Error(USAGE);
+  await cutTeatroSuitcase(closedSuitcaseFile);
+}

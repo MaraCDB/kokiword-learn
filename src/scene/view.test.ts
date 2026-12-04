@@ -511,10 +511,10 @@ describe('row placement', () => {
     vi.unstubAllGlobals();
   });
 
-  it('puts the cast above the ground and the suitcase and below the front layers', () => {
+  it('puts the cast above the ground and the suitcase, below the name label', () => {
     const { element } = createSceneView(TEATRO_MANIFEST, '/', TEATRO_CAST);
     const order = [...element.children].map((child) => (child as HTMLElement).dataset.layerId ?? child.className);
-    expect(order).toEqual(['fondale', 'palco', 'valigia', 'kw-cast', 'sipario', 'kw-name-label']);
+    expect(order).toEqual(['fondale', 'palco', 'valigia', 'kw-cast', 'kw-name-label']);
   });
 
   it('creates one hidden wrapper per character with its still and singing pose', () => {

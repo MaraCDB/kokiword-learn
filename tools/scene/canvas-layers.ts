@@ -50,6 +50,30 @@ export async function coverWindow(source: sharp.Sharp, window: Box, file: string
 }
 
 /**
+ * `window` scaled by `factor` around its centre, in whole pixels.
+ */
+export function overscanBox(window: Box, factor: number): Box {
+  const width = Math.round(window.width * factor);
+  const height = Math.round(window.height * factor);
+  return {
+    left: Math.round(window.left + (window.width - width) / 2),
+    top: Math.round(window.top + (window.height - height) / 2),
+    width,
+    height,
+  };
+}
+
+/**
+ * Cuts `window` out of `painting`, scales it by `factor` around the window centre and writes it as a canvas layer,
+ * so the painting can slide inside the window without showing its edge.
+ */
+export async function overscanWindow(painting: sharp.Sharp, window: Box, factor: number, file: string): Promise<void> {
+  const box = overscanBox(window, factor);
+  const scaled = await painting.extract(window).resize(box.width, box.height, { fit: 'fill' }).png().toBuffer();
+  await placeOnCanvas(scaled, box.left, box.top, file);
+}
+
+/**
  * Top-left canvas position of the animal at `index`: centred in its even slot across the base,
  * paws on the paw line of its row.
  */

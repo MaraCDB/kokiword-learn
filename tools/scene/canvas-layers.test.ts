@@ -8,7 +8,24 @@ import {
   animalPosition,
   animalRowAt,
   layerFileName,
+  overscanBox,
 } from './canvas-layers';
+
+describe('overscanBox', () => {
+  it('scales the window around its centre to whole pixels', () => {
+    expect(overscanBox({ left: 100, top: 50, width: 200, height: 100 }, 1.1)).toEqual({
+      left: 90,
+      top: 45,
+      width: 220,
+      height: 110,
+    });
+  });
+
+  it('keeps the window as it is with factor 1', () => {
+    const window = { left: 111, top: 573, width: 814, height: 110 };
+    expect(overscanBox(window, 1)).toEqual(window);
+  });
+});
 
 describe('animalPosition', () => {
   it('sizes animals to 15% of the canvas with paws at 85% of the base height', () => {

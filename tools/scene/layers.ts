@@ -12,7 +12,6 @@ const ROLE_BY_NAME: Record<string, LayerRole> = {
   valigia: 'suitcase',
   erba: 'front',
   palco: 'ground',
-  sipario: 'front',
 };
 
 const ANIMAL_BY_SOURCE_NAME = new Map<string, AnimalId>(ANIMAL_IDS.map((id) => [ANIMAL_SOURCE_NAMES[id], id]));

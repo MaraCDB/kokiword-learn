@@ -22,7 +22,6 @@ describe('roleForName', () => {
     expect(roleForName('valigia')).toEqual({ role: 'suitcase' });
     expect(roleForName('erba')).toEqual({ role: 'front' });
     expect(roleForName('palco')).toEqual({ role: 'ground' });
-    expect(roleForName('sipario')).toEqual({ role: 'front' });
   });
 
   it('maps any other name to prop', () => {
