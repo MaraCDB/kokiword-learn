@@ -87,7 +87,8 @@ describe('createSceneView', () => {
     const cat = animalElement(view.element, 'cat');
     cat.click();
     expect(handler).not.toHaveBeenCalled();
-    cat.hidden = false;
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    void view.showAnimal('cat', FROM_RECT);
     cat.click();
     expect(handler).toHaveBeenCalledExactlyOnceWith('cat');
   });
@@ -122,6 +123,83 @@ describe('createSceneView', () => {
       expect(cat.style.left).toBe(`${(BOX.left / 1024) * 100}%`);
       expect(cat.style.zIndex).toBe('');
       expect(frames).toHaveLength(0);
+    });
+
+    it('leaps back to the icon in reverse, hides the animal and ignores taps while it leaves', async () => {
+      const view = createSceneView(MANIFEST, '/');
+      const handler = vi.fn();
+      view.onAnimalTap(handler);
+      const cat = animalElement(view.element, 'cat');
+      const entering = view.showAnimal('cat', FROM_RECT);
+      runFrame(0);
+      runFrame(750);
+      await entering;
+      cat.click();
+      expect(handler).toHaveBeenCalledTimes(1);
+      let done = false;
+      const leaving = view.hideAnimal('cat', FROM_RECT).then(() => {
+        done = true;
+      });
+      runFrame(2000);
+      expect(cat.hidden).toBe(false);
+      cat.click();
+      expect(handler).toHaveBeenCalledTimes(1);
+      runFrame(2375);
+      await Promise.resolve();
+      expect(done).toBe(false);
+      runFrame(2750);
+      await leaving;
+      expect(cat.hidden).toBe(true);
+      expect(cat.style.zIndex).toBe('');
+      expect(cat.style.transform).toBe('');
+      expect(cat.style.left).toBe('-10000%');
+      cat.click();
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaps in again after leaving', async () => {
+      const view = createSceneView(MANIFEST, '/');
+      const cat = animalElement(view.element, 'cat');
+      const entering = view.showAnimal('cat', FROM_RECT);
+      runFrame(0);
+      runFrame(750);
+      await entering;
+      const leaving = view.hideAnimal('cat', FROM_RECT);
+      runFrame(0);
+      runFrame(750);
+      await leaving;
+      expect(cat.hidden).toBe(true);
+      const returning = view.showAnimal('cat', FROM_RECT);
+      expect(cat.hidden).toBe(false);
+      runFrame(0);
+      runFrame(750);
+      await returning;
+      expect(cat.hidden).toBe(false);
+      expect(cat.style.left).toBe(`${(BOX.left / 1024) * 100}%`);
+    });
+
+    it('waits for the entry leap to finish before leaving', async () => {
+      const view = createSceneView(MANIFEST, '/');
+      const cat = animalElement(view.element, 'cat');
+      const entering = view.showAnimal('cat', FROM_RECT);
+      const leaving = view.hideAnimal('cat', FROM_RECT);
+      expect(frames).toHaveLength(1);
+      runFrame(0);
+      runFrame(750);
+      await entering;
+      expect(cat.hidden).toBe(false);
+      expect(frames).toHaveLength(1);
+      runFrame(800);
+      runFrame(1550);
+      await leaving;
+      expect(cat.hidden).toBe(true);
+    });
+
+    it('ignores hideAnimal for an animal that is not on the scene', async () => {
+      const view = createSceneView(MANIFEST, '/');
+      await view.hideAnimal('cat', FROM_RECT);
+      expect(frames).toHaveLength(0);
+      expect(animalElement(view.element, 'cat').hidden).toBe(true);
     });
 
     it('does not leap twice for the same animal', async () => {

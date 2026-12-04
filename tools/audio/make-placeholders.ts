@@ -11,6 +11,7 @@ const WELCOME_FREQUENCY_HZ = 523;
 const ANIMAL_FREQUENCY_HZ: Record<AnimalId, number> = { cat: 880, dog: 220, cow: 110, horse: 330, bird: 1320 };
 
 function placeholderSpec(id: ClipId): { frequencyHz: number; seconds: number } {
+  if (id === 'pop') return { frequencyHz: 660, seconds: 0.12 };
   if (id.startsWith('welcome/')) return { frequencyHz: WELCOME_FREQUENCY_HZ, seconds: 0.6 };
   const animal = id.slice(id.lastIndexOf('/') + 1) as AnimalId;
   return { frequencyHz: ANIMAL_FREQUENCY_HZ[animal], seconds: id.startsWith('sound/') ? 0.5 : 0.3 };

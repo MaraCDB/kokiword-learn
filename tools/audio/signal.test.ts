@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFades, normalizePeak, splitBySilence, trimSilence, widenSegments } from './signal';
+import { applyFades, normalizePeak, splitBySilence, synthesizePop, trimSilence, widenSegments } from './signal';
 
 const SAMPLE_RATE = 44100;
 
@@ -107,5 +107,16 @@ describe('applyFades', () => {
     expect(Math.abs(faded[0])).toBe(0);
     expect(Math.abs(faded[faded.length - 1])).toBe(0);
     expect(input[input.length - 1]).not.toBe(0);
+  });
+});
+
+describe('synthesizePop', () => {
+  it('lasts about 120 ms, stays within range and starts and ends silent', () => {
+    const pop = synthesizePop(SAMPLE_RATE);
+    expect(pop.length).toBe(Math.round(0.12 * SAMPLE_RATE));
+    expect(pop.every((sample) => Math.abs(sample) <= 1)).toBe(true);
+    expect(pop.some((sample) => Math.abs(sample) > 0.2)).toBe(true);
+    expect(Math.abs(pop[0])).toBe(0);
+    expect(Math.abs(pop[pop.length - 1])).toBeLessThan(0.001);
   });
 });

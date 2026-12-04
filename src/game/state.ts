@@ -14,6 +14,7 @@ export type GameEvent =
 
 export type Effect =
   | { type: 'leap'; animal: AnimalId }
+  | { type: 'retreat'; animal: AnimalId }
   | { type: 'play'; clips: ClipId[]; singer: AnimalId | null };
 
 /** Returns the starting state: Italian, no animal on the scene. */
@@ -30,7 +31,12 @@ export function reduce(state: GameState, event: GameEvent): { state: GameState; 
   switch (event.type) {
     case 'tapIcon': {
       if (state.placed.has(event.animal)) {
-        return { state, effects: [soundAndName(state, event.animal)] };
+        const placed = new Set(state.placed);
+        placed.delete(event.animal);
+        return {
+          state: { ...state, placed },
+          effects: [{ type: 'retreat', animal: event.animal }, { type: 'play', clips: ['pop'], singer: null }],
+        };
       }
       return {
         state: { ...state, placed: new Set(state.placed).add(event.animal) },

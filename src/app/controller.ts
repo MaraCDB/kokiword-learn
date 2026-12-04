@@ -9,6 +9,7 @@ const LABEL_LINGER_MS = 1500;
 export interface Rails {
   setLanguage(code: LanguageCode): void;
   markPlaced(animal: AnimalId): void;
+  markUnplaced(animal: AnimalId): void;
   iconRect(animal: AnimalId): DOMRect;
 }
 
@@ -17,6 +18,7 @@ export interface Rails {
  * singing pose in sync with the sequence that is currently playing.
  * A newer tap supersedes the sound still waiting behind an earlier leap.
  * The written name shows while an animal's name plays and hides shortly after it ends.
+ * An animal sent back to its icon silences all playback at once and a pop plays when it arrives.
  */
 export function createController(deps: { scene: SceneView; audio: AudioPlayer; rails: Rails }): {
   handle(event: GameEvent): void;
@@ -62,6 +64,14 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
     });
   }
 
+  function stopPlayback(): void {
+    playId++;
+    audio.stop();
+    if (singer) scene.setSinging(singer, false);
+    singer = null;
+    hideLabel();
+  }
+
   async function run(effects: Effect[], turn: number): Promise<void> {
     for (const effect of effects) {
       if (effect.type === 'leap') {
@@ -69,6 +79,10 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
         const from = rails.iconRect(effect.animal);
         rails.markPlaced(effect.animal);
         await scene.showAnimal(effect.animal, from);
+      } else if (effect.type === 'retreat') {
+        stopPlayback();
+        await scene.hideAnimal(effect.animal, rails.iconRect(effect.animal));
+        if (!state.placed.has(effect.animal)) rails.markUnplaced(effect.animal);
       } else if (turn === latestTurn) {
         startPlay(effect.clips, effect.singer);
       }

@@ -15,6 +15,7 @@ function deferred<T>() {
 function createHarness() {
   const calls: string[] = [];
   const leaps = new Map<AnimalId, ReturnType<typeof deferred<void>>>();
+  const exits = new Map<AnimalId, ReturnType<typeof deferred<void>>>();
   const plays: ReturnType<typeof deferred<PlayResult>>[] = [];
   const scene = {
     showAnimal: vi.fn((animal: AnimalId) => {
@@ -22,6 +23,12 @@ function createHarness() {
       const leap = deferred<void>();
       leaps.set(animal, leap);
       return leap.promise;
+    }),
+    hideAnimal: vi.fn((animal: AnimalId) => {
+      calls.push(`exit:${animal}`);
+      const exit = deferred<void>();
+      exits.set(animal, exit);
+      return exit.promise;
     }),
     setSinging: vi.fn((animal: AnimalId, singing: boolean) => {
       calls.push(`sing:${animal}:${singing}`);
@@ -36,7 +43,9 @@ function createHarness() {
   const audio = {
     unlock: vi.fn(),
     preload: vi.fn(),
-    stop: vi.fn(),
+    stop: vi.fn(() => {
+      calls.push('stop');
+    }),
     play: vi.fn((clips: readonly string[]) => {
       calls.push(`play:${clips.join('+')}`);
       const playing = deferred<PlayResult>();
@@ -48,10 +57,11 @@ function createHarness() {
   const rails = {
     setLanguage: vi.fn(),
     markPlaced: vi.fn(),
+    markUnplaced: vi.fn(),
     iconRect: vi.fn(() => iconRect),
   };
   const controller = createController({ scene, audio, rails });
-  return { controller, scene, audio, rails, iconRect, calls, leaps, plays };
+  return { controller, scene, audio, rails, iconRect, calls, leaps, exits, plays };
 }
 
 async function flushMicrotasks(): Promise<void> {
@@ -91,15 +101,93 @@ describe('createController', () => {
     expect(calls.at(-1)).toBe('sing:dog:false');
   });
 
-  it('does not leap a second time while the animal is leaping', async () => {
-    const { controller, scene, calls, leaps, plays } = createHarness();
-    controller.handle({ type: 'tapIcon', animal: 'cat' });
-    controller.handle({ type: 'tapIcon', animal: 'cat' });
-    expect(scene.showAnimal).toHaveBeenCalledTimes(1);
-    expect(calls).toEqual(['leap:cat', 'sing:cat:true', 'label:cat:gatto', 'play:sound/cat+name/it/cat']);
-    leaps.get('cat')?.resolve();
-    await flushMicrotasks();
-    expect(plays).toHaveLength(1);
+  describe('sending an animal back to its icon', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function placeCat() {
+      const harness = createHarness();
+      harness.controller.handle({ type: 'tapIcon', animal: 'cat' });
+      harness.leaps.get('cat')?.resolve();
+      await flushMicrotasks();
+      harness.calls.length = 0;
+      return harness;
+    }
+
+    it('silences a singing animal at once, leaps back, restores the icon and then pops', async () => {
+      const { controller, scene, rails, iconRect, calls, exits, plays } = await placeCat();
+      controller.handle({ type: 'tapAnimal', animal: 'cat' });
+      calls.length = 0;
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      expect(calls).toEqual(['stop', 'sing:cat:false', 'label:hide', 'exit:cat']);
+      expect(scene.hideAnimal).toHaveBeenCalledWith('cat', iconRect);
+      expect(rails.markUnplaced).not.toHaveBeenCalled();
+      exits.get('cat')?.resolve();
+      await flushMicrotasks();
+      expect(rails.markUnplaced).toHaveBeenCalledWith('cat');
+      expect(calls.at(-1)).toBe('play:pop');
+      plays[0].resolve('interrupted');
+      await flushMicrotasks();
+      expect(calls).not.toContain('sing:cat:true');
+    });
+
+    it('does not let the interrupted playback bring the label or pose back', async () => {
+      vi.useFakeTimers();
+      const { controller, scene, exits, plays } = await placeCat();
+      controller.handle({ type: 'tapAnimal', animal: 'cat' });
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      plays[0].resolve('interrupted');
+      await flushMicrotasks();
+      vi.advanceTimersByTime(5000);
+      expect(scene.hideLabel).toHaveBeenCalledTimes(1);
+      exits.get('cat')?.resolve();
+    });
+
+    it('silences another animal that is speaking', async () => {
+      const { controller, calls } = await placeCat();
+      controller.handle({ type: 'tapAnimal', animal: 'dog' });
+      calls.length = 0;
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      expect(calls).toEqual(['stop', 'sing:dog:false', 'label:hide', 'exit:cat']);
+    });
+
+    it('brings the animal back like the first time when the icon is tapped again', async () => {
+      const { controller, rails, calls, leaps, exits } = await placeCat();
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      exits.get('cat')?.resolve();
+      await flushMicrotasks();
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      expect(rails.markPlaced).toHaveBeenCalledTimes(2);
+      leaps.get('cat')?.resolve();
+      await flushMicrotasks();
+      expect(calls.slice(-2)).toEqual(['sing:cat:true', 'play:sound/cat']);
+    });
+
+    it('keeps the icon placed and skips the pop when the icon is tapped again during the exit leap', async () => {
+      const { controller, rails, calls, leaps, exits } = await placeCat();
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      exits.get('cat')?.resolve();
+      await flushMicrotasks();
+      expect(rails.markUnplaced).not.toHaveBeenCalled();
+      expect(calls).not.toContain('play:pop');
+      leaps.get('cat')?.resolve();
+      await flushMicrotasks();
+      expect(calls.at(-1)).toBe('play:sound/cat');
+    });
+
+    it('sends back an animal that is still leaping in and drops its sound', async () => {
+      const { controller, rails, calls, leaps, exits } = createHarness();
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      controller.handle({ type: 'tapIcon', animal: 'cat' });
+      expect(calls).toEqual(['leap:cat', 'stop', 'exit:cat']);
+      leaps.get('cat')?.resolve();
+      exits.get('cat')?.resolve();
+      await flushMicrotasks();
+      expect(rails.markUnplaced).toHaveBeenCalledWith('cat');
+      expect(calls).toEqual(['leap:cat', 'stop', 'exit:cat', 'play:pop']);
+    });
   });
 
   it('switches language and plays the welcome', () => {
@@ -143,13 +231,13 @@ describe('createController written name', () => {
     expect(calls).toContain('label:cat:ねこ/neko');
   });
 
-  it('shows the name when the icon of a placed animal is tapped, not on the first leap', async () => {
+  it('shows the name when a placed animal is tapped, not on the first leap', async () => {
     const { controller, calls, leaps } = createHarness();
     controller.handle({ type: 'tapIcon', animal: 'cow' });
     leaps.get('cow')?.resolve();
     await flushMicrotasks();
     expect(calls.some((call) => call.startsWith('label:'))).toBe(false);
-    controller.handle({ type: 'tapIcon', animal: 'cow' });
+    controller.handle({ type: 'tapAnimal', animal: 'cow' });
     expect(calls.slice(-2)).toEqual(['label:cow:mucca', 'play:sound/cow+name/it/cow']);
   });
 

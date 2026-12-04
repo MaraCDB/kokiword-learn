@@ -19,10 +19,23 @@ describe('reduce', () => {
     ]);
   });
 
-  it('does not leap again when the icon is tapped during the leap', () => {
-    const afterFirstTap = reduce(initialState(), { type: 'tapIcon', animal: 'cat' }).state;
-    const { effects } = reduce(afterFirstTap, { type: 'tapIcon', animal: 'cat' });
-    expect(effects).toEqual([{ type: 'play', clips: ['sound/cat', 'name/it/cat'], singer: 'cat' }]);
+  it('sends a placed animal back and plays the pop when its icon is tapped again', () => {
+    const withCat = reduce(initialState(), { type: 'tapIcon', animal: 'cat' }).state;
+    const { state, effects } = reduce(withCat, { type: 'tapIcon', animal: 'cat' });
+    expect(state.placed.has('cat')).toBe(false);
+    expect(effects).toEqual([
+      { type: 'retreat', animal: 'cat' },
+      { type: 'play', clips: ['pop'], singer: null },
+    ]);
+  });
+
+  it('brings the animal back after it was sent away and keeps the others placed', () => {
+    const both = reduce(reduce(initialState(), { type: 'tapIcon', animal: 'cat' }).state, { type: 'tapIcon', animal: 'dog' }).state;
+    const withoutCat = reduce(both, { type: 'tapIcon', animal: 'cat' }).state;
+    expect([...withoutCat.placed]).toEqual(['dog']);
+    const { state, effects } = reduce(withoutCat, { type: 'tapIcon', animal: 'cat' });
+    expect(state.placed.has('cat')).toBe(true);
+    expect(effects[0]).toEqual({ type: 'leap', animal: 'cat' });
   });
 
   it('plays the sound and the name in the chosen language when an animal is tapped', () => {
@@ -42,6 +55,7 @@ describe('reduce', () => {
     const withCat = reduce(original, { type: 'tapIcon', animal: 'cat' }).state;
     const snapshot = [...withCat.placed];
     reduce(withCat, { type: 'tapIcon', animal: 'dog' });
+    reduce(withCat, { type: 'tapIcon', animal: 'cat' });
     reduce(withCat, { type: 'tapFlag', language: 'de' });
     expect([...original.placed]).toEqual([]);
     expect([...withCat.placed]).toEqual(snapshot);

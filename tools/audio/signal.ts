@@ -79,3 +79,28 @@ export function applyFades(samples: Float32Array, sampleRate: number, fadeMs = 2
   }
   return faded;
 }
+
+/**
+ * Synthesizes a soft bubble pop: a short sine whose pitch glides upward, with a quick
+ * fade-in and an exponential decay, plus a quiet octave for warmth.
+ */
+export function synthesizePop(sampleRate: number, seconds = 0.12): Float32Array {
+  const samples = new Float32Array(Math.round(seconds * sampleRate));
+  const startHz = 280;
+  const endHz = 760;
+  const glideSeconds = 0.07;
+  const attackSeconds = 0.004;
+  const decaySeconds = 0.03;
+  const tailSeconds = 0.02;
+  let phase = 0;
+  for (let index = 0; index < samples.length; index++) {
+    const time = index / sampleRate;
+    const glide = Math.min(time / glideSeconds, 1);
+    phase += (2 * Math.PI * (startHz + (endHz - startHz) * glide)) / sampleRate;
+    const attack = Math.min(time / attackSeconds, 1);
+    const tail = Math.min((seconds - time) / tailSeconds, 1);
+    const envelope = attack * tail * Math.exp(-time / decaySeconds);
+    samples[index] = 0.6 * envelope * (Math.sin(phase) + 0.25 * Math.sin(2 * phase));
+  }
+  return samples;
+}

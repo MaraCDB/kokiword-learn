@@ -10,6 +10,7 @@ export interface SceneView {
   element: HTMLElement;
   revealProps(): Promise<void>;
   showAnimal(animal: AnimalId, from: DOMRect): Promise<void>;
+  hideAnimal(animal: AnimalId, to: DOMRect): Promise<void>;
   setSinging(animal: AnimalId, singing: boolean): void;
   showLabel(animal: AnimalId, label: AnimalLabel): void;
   hideLabel(): void;
@@ -20,7 +21,8 @@ interface AnimalParts {
   wrapper: HTMLElement;
   singingPose: HTMLImageElement;
   box: Box;
-  leaping: Promise<void> | null;
+  present: boolean;
+  motion: Promise<void> | null;
 }
 
 interface ParallaxTarget {
@@ -115,11 +117,11 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
     wrapper.hidden = true;
     wrapper.append(singingPose);
     wrapper.addEventListener('click', () => {
-      if (!wrapper.hidden) {
+      if (!wrapper.hidden && animals.get(animal)?.present) {
         tapHandler(animal);
       }
     });
-    animals.set(animal, { wrapper, singingPose, box: layer.box, leaping: null });
+    animals.set(animal, { wrapper, singingPose, box: layer.box, present: false, motion: null });
     return wrapper;
   }
 
@@ -168,11 +170,11 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
     });
   }
 
-  function leap(parts: AnimalParts, from: DOMRect): Promise<void> {
+  function leap(parts: AnimalParts, rail: DOMRect, outward: boolean): Promise<void> {
     const stageBounds = stage.getBoundingClientRect();
     const start: Point = {
-      x: ((from.left - stageBounds.left) / (stageBounds.width || 1)) * 100,
-      y: ((from.top - stageBounds.top) / (stageBounds.height || 1)) * 100,
+      x: ((rail.left - stageBounds.left) / (stageBounds.width || 1)) * 100,
+      y: ((rail.top - stageBounds.top) / (stageBounds.height || 1)) * 100,
     };
     const end: Point = { x: (parts.box.left / canvas) * 100, y: (parts.box.top / canvas) * 100 };
     const { wrapper } = parts;
@@ -183,7 +185,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
       const step = (now: number): void => {
         startTime ??= now;
         const progress = Math.min((now - startTime) / LEAP_DURATION_MS, 1);
-        const position = leapPosition(progress, start, end);
+        const position = leapPosition(outward ? 1 - progress : progress, start, end);
         wrapper.style.left = `${position.x}%`;
         wrapper.style.top = `${position.y}%`;
         wrapper.style.transform = `scale(${position.scale})`;
@@ -193,10 +195,20 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
         }
         wrapper.style.transform = '';
         wrapper.style.zIndex = '';
+        wrapper.hidden = outward;
         resolve();
       };
       requestAnimationFrame(step);
     });
+  }
+
+  function enqueue(parts: AnimalParts, move: () => Promise<void>): Promise<void> {
+    const queued = parts.motion ? parts.motion.then(move) : move();
+    parts.motion = queued;
+    void queued.then(() => {
+      if (parts.motion === queued) parts.motion = null;
+    });
+    return queued;
   }
 
   return {
@@ -216,8 +228,22 @@ export function createSceneView(manifest: SceneManifest, assetBase: string): Sce
       if (!parts) {
         return Promise.resolve();
       }
-      parts.leaping ??= leap(parts, from);
-      return parts.leaping;
+      if (!parts.present) {
+        parts.present = true;
+        return enqueue(parts, () => leap(parts, from, false));
+      }
+      return parts.motion ?? Promise.resolve();
+    },
+    hideAnimal(animal, to) {
+      const parts = animals.get(animal);
+      if (!parts) {
+        return Promise.resolve();
+      }
+      if (parts.present) {
+        parts.present = false;
+        return enqueue(parts, () => leap(parts, to, true));
+      }
+      return parts.motion ?? Promise.resolve();
     },
     setSinging(animal, singing) {
       const parts = animals.get(animal);

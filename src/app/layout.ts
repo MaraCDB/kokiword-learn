@@ -123,6 +123,9 @@ function createRails(onEvent: (event: GameEvent) => void): {
     markPlaced(animal) {
       icons.get(animal)?.classList.add('kw-icon-placed');
     },
+    markUnplaced(animal) {
+      icons.get(animal)?.classList.remove('kw-icon-placed');
+    },
     iconRect(animal) {
       return (icons.get(animal) as HTMLElement).getBoundingClientRect();
     },
