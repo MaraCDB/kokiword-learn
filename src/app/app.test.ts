@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioPlayer } from '../audio/player';
 import { ANIMAL_IDS, ANIMAL_NAMES } from '../content/animals';
 import { SOUND_CREDITS } from '../content/credits';
+import type { SuitcaseId } from '../suitcases/types';
 import { mountApp } from './app';
 
 function createAudio(): AudioPlayer {
@@ -13,15 +14,47 @@ function createAudio(): AudioPlayer {
   };
 }
 
+function mount(audio = createAudio()) {
+  const root = document.createElement('div');
+  mountApp(root, audio);
+  return { root, audio };
+}
+
+function openFromHome(root: HTMLElement, id: SuitcaseId): void {
+  root.querySelector<HTMLElement>(`.kw-case[data-suitcase="${id}"]`)?.click();
+}
+
+function goBack(): void {
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+}
+
 describe('mountApp', () => {
-  it('marks the root and builds flags, icons, suitcase and credits', () => {
-    const root = document.createElement('div');
-    mountApp(root, createAudio());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    history.replaceState(null, '');
+    vi.spyOn(history, 'back').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('marks the root and shows the home with the carousel and the rotate notice', () => {
+    const { root } = mount();
     expect(root.classList.contains('kw-app')).toBe(true);
+    expect(root.querySelectorAll('.kw-case')).toHaveLength(2);
+    expect(root.querySelectorAll('.kw-welcome')).toHaveLength(6);
+    expect(root.querySelector('.kw-frame')).toBeNull();
+    expect(root.querySelector('.kw-rotate-text')?.textContent).toBe('Gira il telefono');
+  });
+
+  it('builds flags, icons, suitcase and credits when the parco is opened', () => {
+    const { root } = mount();
+    openFromHome(root, 'parco');
     expect(root.querySelectorAll('.kw-flag')).toHaveLength(6);
     expect(root.querySelectorAll('.kw-icon')).toHaveLength(5);
     expect(root.querySelector('.kw-closed')).not.toBeNull();
-    expect(root.querySelector('.kw-rotate-text')?.textContent).toBe('Gira il telefono');
     const credits = root.querySelector('.kw-credits')?.textContent ?? '';
     expect(credits).toContain('Crediti');
     expect(credits).toContain('Voci: Google (Chrome)');
@@ -35,22 +68,100 @@ describe('mountApp', () => {
     }
   });
 
-  it('unlocks the audio synchronously on the first tap on the suitcase', () => {
-    const root = document.createElement('div');
-    const audio = createAudio();
-    mountApp(root, audio);
-    root.querySelector<HTMLElement>('.kw-closed')?.click();
+  it('unlocks the audio synchronously on the first tap on the home', () => {
+    const { root, audio } = mount();
+    openFromHome(root, 'parco');
     expect(audio.unlock).toHaveBeenCalledTimes(1);
   });
 
   it('selects Italian at start and moves the selection on a flag tap', () => {
-    const root = document.createElement('div');
-    const audio = createAudio();
-    mountApp(root, audio);
+    const { root, audio } = mount();
+    openFromHome(root, 'parco');
     const flags = root.querySelectorAll<HTMLElement>('.kw-flag');
     expect(root.querySelector('.kw-flag-selected')).toBe(flags[0]);
     flags[4].click();
     expect(root.querySelector('.kw-flag-selected')).toBe(flags[4]);
     expect(audio.play).toHaveBeenCalledWith(['welcome/de']);
+  });
+
+  it('opens the teatro with 10 digits, one more history entry and the home hidden', () => {
+    const { root } = mount();
+    const historyLength = history.length;
+    openFromHome(root, 'teatro');
+    expect(root.querySelectorAll('.kw-icon')).toHaveLength(10);
+    expect(history.length).toBe(historyLength + 1);
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(true);
+  });
+
+  it('closes the suitcase on the home button and Back, keeps the language for the next suitcase', async () => {
+    const { root } = mount();
+    openFromHome(root, 'teatro');
+    await vi.advanceTimersByTimeAsync(1600);
+    root.querySelectorAll<HTMLElement>('.kw-flag')[5].click();
+    root.querySelector<HTMLElement>('.kw-icon')?.click();
+    expect(root.querySelectorAll('.kw-icon-placed')).toHaveLength(1);
+    root.querySelector<HTMLElement>('.kw-home-button')?.click();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    goBack();
+    expect(root.querySelector('.kw-frame')).toBeNull();
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(false);
+
+    openFromHome(root, 'parco');
+    const flags = root.querySelectorAll<HTMLElement>('.kw-flag');
+    expect(root.querySelector('.kw-flag-selected')).toBe(flags[5]);
+    expect(root.querySelectorAll('.kw-icon-placed')).toHaveLength(0);
+  });
+
+  it('closes during the opening without errors and stops the sound', async () => {
+    const { root, audio } = mount();
+    openFromHome(root, 'parco');
+    await vi.advanceTimersByTimeAsync(600);
+    goBack();
+    expect(root.querySelector('.kw-frame')).toBeNull();
+    expect(audio.stop).toHaveBeenCalled();
+    await expect(vi.runAllTimersAsync()).resolves.toBeDefined();
+  });
+
+  it('keeps a single rotate notice across opening, closing and reopening, also on the home', () => {
+    const { root } = mount();
+    expect(root.querySelectorAll('.kw-rotate')).toHaveLength(1);
+    openFromHome(root, 'parco');
+    expect(root.querySelectorAll('.kw-rotate')).toHaveLength(1);
+    goBack();
+    expect(root.querySelectorAll('.kw-rotate')).toHaveLength(1);
+    openFromHome(root, 'parco');
+    expect(root.querySelectorAll('.kw-rotate')).toHaveLength(1);
+  });
+
+  it('ignores a second open while a suitcase is open', () => {
+    const { root } = mount();
+    const historyLength = history.length;
+    openFromHome(root, 'parco');
+    openFromHome(root, 'teatro');
+    expect(root.querySelectorAll('.kw-frame')).toHaveLength(1);
+    expect(history.length).toBe(historyLength + 1);
+  });
+
+  it('steps back once when mounted on a suitcase entry and keeps the home on the popstate that follows', () => {
+    history.replaceState({ kw: 'suitcase' }, '');
+    const replaceState = vi.spyOn(history, 'replaceState');
+    const { root } = mount();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    expect(replaceState).not.toHaveBeenCalled();
+    goBack();
+    expect(root.querySelector('.kw-frame')).toBeNull();
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(false);
+  });
+
+  it('does not step back when mounted on a normal entry', () => {
+    mount();
+    expect(history.back).not.toHaveBeenCalled();
+  });
+
+  it('keeps the home on a popstate towards a suitcase entry when no suitcase is open', () => {
+    const { root } = mount();
+    window.dispatchEvent(new PopStateEvent('popstate', { state: { kw: 'suitcase' } }));
+    expect(root.querySelector('.kw-frame')).toBeNull();
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(false);
   });
 });

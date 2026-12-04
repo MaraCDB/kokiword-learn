@@ -6,15 +6,6 @@ import type { GameEvent } from '../game/state';
 import type { SuitcaseContent } from '../suitcases/types';
 import type { Rails } from './controller';
 
-const WELCOME_SPOTS: readonly (readonly [number, number])[] = [
-  [5, 8],
-  [70, 6],
-  [2, 62],
-  [30, 22],
-  [36, 4],
-  [83, 66],
-];
-
 export interface Layout {
   frame: HTMLElement;
   stage: HTMLElement;
@@ -41,23 +32,8 @@ function image(url: string): HTMLImageElement {
   return created;
 }
 
-function createWelcomes(): HTMLElement {
-  const layer = element('div', 'kw-welcomes');
-  LANGUAGE_CODES.forEach((code, index) => {
-    const language = LANGUAGES[code];
-    const label = element('span', 'kw-welcome', language.welcome);
-    label.style.color = language.color;
-    label.style.left = `${WELCOME_SPOTS[index][0]}%`;
-    label.style.top = `${WELCOME_SPOTS[index][1]}%`;
-    label.style.setProperty('--dx', `${(index % 2 ? -1 : 1) * (2 + index)}cqw`);
-    label.style.setProperty('--dy', `${((index % 3) - 1) * 3}cqw`);
-    label.style.setProperty('--duration', `${3 + index * 0.45}s`);
-    layer.append(label);
-  });
-  return layer;
-}
-
-function createRotateNotice(): HTMLElement {
+/** Builds the notice that asks to turn the phone to landscape, shown only on touch devices held in portrait. */
+export function createRotateNotice(): HTMLElement {
   const notice = element('div', 'kw-rotate');
   notice.append(element('div', 'kw-phone'), element('p', 'kw-rotate-text', 'Gira il telefono'));
   return notice;
@@ -173,13 +149,12 @@ function createRails(
       return icon.getBoundingClientRect();
     },
   };
-  rails.setLanguage('it');
   return { left, right, rails };
 }
 
 /**
  * Builds the 16:9 frame with the home button and flag rail, the stage holding the scene and the
- * closed suitcase of the given content, the character rail, the portrait notice and the credits.
+ * closed suitcase of the given content, the character rail and the credits.
  */
 export function createLayout(
   root: HTMLElement,
@@ -190,15 +165,13 @@ export function createLayout(
 ): Layout {
   const { left, right, rails } = createRails(content, onEvent, onHome);
   const stage = element('div', 'kw-stage');
-  const closed = element('button', 'kw-closed');
-  closed.type = 'button';
-  closed.setAttribute('aria-label', 'Apri la valigia');
+  const closed = element('div', 'kw-closed');
   closed.append(image(`${import.meta.env.BASE_URL}assets/${content.closedImage}`));
   stage.append(sceneElement, closed);
 
   const credits = createCredits();
   const frame = element('div', 'kw-frame');
-  frame.append(createWelcomes(), left, stage, right, credits.button, credits.dialog);
-  root.append(frame, createRotateNotice());
+  frame.append(left, stage, right, credits.button, credits.dialog);
+  root.append(frame);
   return { frame, stage, closed, rails };
 }

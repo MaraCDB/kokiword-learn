@@ -1,50 +1,62 @@
 import type { AudioPlayer } from '../audio/player';
-import { createSceneView } from '../scene/view';
+import type { LanguageCode } from '../content/languages';
 import { SUITCASES } from '../suitcases';
-import '../scene/scene.css';
+import type { SuitcaseId } from '../suitcases/types';
 import './app.css';
-import { createController } from './controller';
 import { requestLandscape } from './device';
-import { createIntro } from './intro';
-import { createLayout } from './layout';
+import { createHome } from './home';
+import { createRotateNotice } from './layout';
+import { openSuitcase } from './session';
 
-function loadParco() {
-  const parco = SUITCASES.find((suitcase) => suitcase.id === 'parco');
-  if (!parco) {
-    throw new Error('The parco suitcase is missing');
-  }
-  return parco;
+const SUITCASE_STATE = { kw: 'suitcase' };
+
+function isSuitcaseState(state: unknown): boolean {
+  return typeof state === 'object' && state !== null && 'kw' in state && state.kw === SUITCASE_STATE.kw;
 }
 
-/** Builds the whole game inside the given root and starts waiting for the first tap on the suitcase. */
+/**
+ * Builds the app inside the given root: the home with its suitcase carousel and, when a suitcase is
+ * opened, its game. The browser Back button and the home button close the open suitcase and show the
+ * home again. A page reloaded on a suitcase entry steps back once, so Back never lands on an inert entry.
+ */
 export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
   root.classList.add('kw-app');
-  const content = loadParco();
-  const scene = createSceneView(content.manifest, import.meta.env.BASE_URL, content.cast);
-  const layout = createLayout(
-    root,
-    scene.element,
-    content,
-    (event) => controller.handle(event),
-    () => {},
-  );
-  const controller = createController({
-    scene,
-    audio,
-    rails: layout.rails,
-    content,
-    language: 'it',
-    onLanguage: () => {},
-  });
-  scene.onCharacterTap((character) => controller.handle({ type: 'tapCharacter', character }));
-  void createIntro({
-    closed: layout.closed,
-    stage: layout.stage,
-    frame: layout.frame,
-    scene,
+  const assetBase = import.meta.env.BASE_URL;
+  let language: LanguageCode = 'it';
+  let session: ReturnType<typeof openSuitcase> | null = null;
+
+  function open(id: SuitcaseId): void {
+    const content = SUITCASES.find((suitcase) => suitcase.id === id);
+    if (session || !content) return;
+    history.pushState(SUITCASE_STATE, '');
+    home.hide();
+    session = openSuitcase(root, content, {
+      audio,
+      assetBase,
+      language,
+      onLanguage: (code) => {
+        language = code;
+      },
+      onHome: () => history.back(),
+    });
+  }
+
+  const home = createHome({
+    suitcases: SUITCASES,
+    assetBase,
+    onOpen: open,
     onFirstTap: () => {
       audio.unlock();
       void requestLandscape(document, screen);
     },
-  }).start();
+  });
+  root.append(home.element, createRotateNotice());
+  window.addEventListener('popstate', () => {
+    if (!session) return;
+    session.close();
+    session = null;
+    home.show();
+  });
+  home.show();
+  if (isSuitcaseState(history.state)) history.back();
 }
