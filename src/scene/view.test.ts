@@ -299,6 +299,13 @@ describe('createSceneView', () => {
       await vi.advanceTimersByTimeAsync(700);
       await expect(revealed).resolves.toBeUndefined();
     });
+
+    it('settles the pending reveal when the view is disposed', async () => {
+      const view = createSceneView(MANIFEST, '/', PARCO_CAST);
+      const revealed = view.revealProps();
+      view.dispose();
+      await expect(revealed).resolves.toBeUndefined();
+    });
   });
 
   describe('parallax', () => {
@@ -597,6 +604,16 @@ describe('row placement', () => {
     expect(visibleCastMembers(view.element)).toEqual(['n2', 'n3']);
     expectInSlot(view.element, 'n2', ['n2', 'n3']);
     expectInSlot(view.element, 'n3', ['n2', 'n3']);
+  });
+
+  it('hides the name label when the row slides after a character has left', async () => {
+    const view = createSceneView(TEATRO_MANIFEST, '/', TEATRO_CAST);
+    await finishLeap(view.showCharacter('n1', FROM_RECT));
+    await finishLeap(view.showCharacter('n2', FROM_RECT));
+    view.showLabel('n2', { figure: '2', word: 'due', reading: null });
+    expect(nameLabel(view.element).hidden).toBe(false);
+    await finishLeap(view.hideCharacter('n1', FROM_RECT));
+    expect(nameLabel(view.element).hidden).toBe(true);
   });
 
   it('reports taps on visible cast members only', async () => {

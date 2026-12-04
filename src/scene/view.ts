@@ -119,6 +119,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
   const groundLayer = manifest.layers.find((layer) => layer.role === 'ground');
   let tapHandler: (character: CharacterId) => void = () => {};
   let propsReveal: Promise<void> | null = null;
+  let settlePropsReveal: (() => void) | null = null;
   let orientationListener: ((event: DeviceOrientationEvent) => void) | null = null;
 
   function createLayerElement(layer: SceneLayer, parentDepth = 0): HTMLElement {
@@ -239,6 +240,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
 
   function relayout(newcomer?: CharacterId): void {
     if (!rowPlacement) return;
+    nameLabel.hidden = true;
     for (const [character, slot] of rowPlacement.layout([...laidOut])) {
       const parts = characters.get(character);
       if (!parts) continue;
@@ -301,6 +303,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
     element: stage,
     revealProps() {
       propsReveal ??= new Promise((resolve) => {
+        settlePropsReveal = resolve;
         props.forEach((prop, index) => {
           propTimers.push(setTimeout(() => prop.classList.add('kw-prop-up'), index * PROP_STAGGER_MS));
         });
@@ -374,6 +377,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
       }
       propTimers.forEach(clearTimeout);
       propTimers.length = 0;
+      settlePropsReveal?.();
     },
   };
 }
