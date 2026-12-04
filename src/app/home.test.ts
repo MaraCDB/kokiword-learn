@@ -76,6 +76,31 @@ describe('createHome', () => {
     expect(onFirstTap).toHaveBeenCalledTimes(1);
   });
 
+  it('calls onFirstTap again on the touchend after a pointer tap, then stops', () => {
+    const { home, track, cases, onFirstTap } = mountHome();
+    cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
+    track.dispatchEvent(pointerEvent('pointerup', 100, 'touch'));
+    expect(onFirstTap).toHaveBeenCalledTimes(1);
+    cases[0].dispatchEvent(new Event('touchend', { bubbles: true }));
+    expect(onFirstTap).toHaveBeenCalledTimes(2);
+    cases[0].dispatchEvent(new Event('touchend', { bubbles: true }));
+    home.element.click();
+    cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
+    track.dispatchEvent(pointerEvent('pointerup', 100, 'touch'));
+    expect(onFirstTap).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps calling onFirstTap on pointer taps until a click or touchend confirms the gesture', () => {
+    const { track, cases, onFirstTap } = mountHome();
+    for (let tap = 0; tap < 2; tap++) {
+      cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
+      track.dispatchEvent(pointerEvent('pointerup', 100, 'touch'));
+    }
+    expect(onFirstTap).toHaveBeenCalledTimes(2);
+    cases[0].click();
+    expect(onFirstTap).toHaveBeenCalledTimes(3);
+  });
+
   it('does nothing when the pointer moved more than the slop', () => {
     const { track, cases, onOpen, scrollTo } = mountHome();
     cases[0].dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));

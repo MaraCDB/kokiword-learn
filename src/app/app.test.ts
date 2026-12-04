@@ -74,6 +74,18 @@ describe('mountApp', () => {
     expect(audio.unlock).toHaveBeenCalledTimes(1);
   });
 
+  it('unlocks the audio again on the touchend that follows a tap which opened the suitcase', () => {
+    const { root, audio } = mount();
+    const suitcase = root.querySelector<HTMLElement>('.kw-case[data-suitcase="parco"]');
+    const track = root.querySelector<HTMLElement>('.kw-track');
+    suitcase?.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch', pointerId: 1 }));
+    track?.dispatchEvent(Object.assign(new MouseEvent('pointerup', { bubbles: true }), { pointerType: 'touch', pointerId: 1 }));
+    expect(root.querySelector('.kw-frame')).not.toBeNull();
+    expect(audio.unlock).toHaveBeenCalledTimes(1);
+    suitcase?.dispatchEvent(new Event('touchend', { bubbles: true }));
+    expect(audio.unlock).toHaveBeenCalledTimes(2);
+  });
+
   it('selects Italian at start and moves the selection on a flag tap', () => {
     const { root, audio } = mount();
     openFromHome(root, 'parco');

@@ -66,8 +66,9 @@ function centerOf(rect: DOMRect): number {
 /**
  * Builds the home: floating welcomes, a snapping carousel with one closed suitcase per content and
  * one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
- * the centre. A mouse drags the carousel, a finger scrolls it natively. The first tap or click anywhere
- * calls `onFirstTap` once. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
+ * the centre. A mouse drags the carousel, a finger scrolls it natively. `onFirstTap` runs on a tap on a suitcase
+ * and again on the first click or touchend, which iOS always accepts as a gesture (touchend still arrives after the home
+ * is hidden); it must be idempotent. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
  */
 export function createHome(deps: {
   suitcases: readonly SuitcaseContent[];
@@ -99,16 +100,16 @@ export function createHome(deps: {
   }
   element.append(createWelcomes(), track, dots);
 
-  let firstTapDone = false;
+  let gestureConfirmed = false;
   let savedScroll = 0;
   let pressStartX: number | null = null;
   let pressStartScroll = 0;
   let pressedCase: HTMLElement | null = null;
   let dragging = false;
 
-  function notifyFirstTap(): void {
-    if (firstTapDone) return;
-    firstTapDone = true;
+  function notifyFirstTap(confirmedByGesture: boolean): void {
+    if (gestureConfirmed) return;
+    gestureConfirmed = confirmedByGesture;
     onFirstTap();
   }
 
@@ -166,7 +167,7 @@ export function createHome(deps: {
     const isTap = pressStartX !== null && Math.abs(event.clientX - pressStartX) <= TAP_SLOP_PX;
     endPress();
     if (tapped && isTap) {
-      notifyFirstTap();
+      notifyFirstTap(false);
       activate(tapped);
     }
   });
@@ -177,7 +178,8 @@ export function createHome(deps: {
       if (event.detail === 0 && id) onOpen(id);
     });
   }
-  element.addEventListener('click', notifyFirstTap);
+  element.addEventListener('click', () => notifyFirstTap(true));
+  element.addEventListener('touchend', () => notifyFirstTap(true));
   track.addEventListener('scroll', update);
   window.addEventListener('resize', update);
 
