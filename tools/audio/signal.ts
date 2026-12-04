@@ -104,3 +104,33 @@ export function synthesizePop(sampleRate: number, seconds = 0.35): Float32Array 
   }
   return samples;
 }
+
+const CLACK_SECONDS = 0.16;
+const CLACK_ATTACK_SECONDS = 0.0003;
+const CLACK_HITS = [
+  { startSeconds: 0, amplitude: 0.9, smoothing: 0.5, decaySeconds: 0.006 },
+  { startSeconds: 0.09, amplitude: 0.8, smoothing: 0.3, decaySeconds: 0.006 },
+];
+
+/**
+ * Synthesizes a wooden clack: two hits of low-passed noise with an exponential decay,
+ * the first at 0 ms and the second, duller and lower, at 90 ms. The noise is seeded, so the result is always the same.
+ */
+export function synthesizeClack(sampleRate: number): Float32Array {
+  const samples = new Float32Array(Math.round(CLACK_SECONDS * sampleRate));
+  let seed = 12345;
+  const nextNoise = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return (seed / 0xffffffff) * 2 - 1;
+  };
+  for (const { startSeconds, amplitude, smoothing, decaySeconds } of CLACK_HITS) {
+    let filtered = 0;
+    for (let index = Math.round(startSeconds * sampleRate); index < samples.length; index++) {
+      const time = index / sampleRate - startSeconds;
+      filtered += smoothing * (nextNoise() - filtered);
+      const attack = Math.min(time / CLACK_ATTACK_SECONDS, 1);
+      samples[index] += amplitude * attack * Math.exp(-time / decaySeconds) * filtered;
+    }
+  }
+  return samples;
+}

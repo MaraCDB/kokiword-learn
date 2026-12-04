@@ -1,5 +1,5 @@
 import { LANGUAGES, LANGUAGE_CODES, type LanguageCode } from '../src/content/languages';
-import { buildScript, pickGoogleVoice } from './voices';
+import { buildScript, pickGoogleVoice, type VoiceSet } from './voices';
 
 const SPEECH_RATE = 0.9;
 const PAUSE_BETWEEN_PHRASES_MS = 1200;
@@ -12,7 +12,6 @@ interface DisplayMediaOptionsWithSystemAudio extends DisplayMediaStreamOptions {
 }
 
 const statusElement = document.querySelector<HTMLElement>('#status')!;
-const languagesElement = document.querySelector<HTMLElement>('#languages')!;
 const buttons: HTMLButtonElement[] = [];
 
 function showStatus(message: string): void {
@@ -64,7 +63,7 @@ function download(blob: Blob, fileName: string): void {
   URL.revokeObjectURL(link.href);
 }
 
-async function recordLanguage(code: LanguageCode): Promise<void> {
+async function recordLanguage(code: LanguageCode, set: VoiceSet): Promise<void> {
   const options: DisplayMediaOptionsWithSystemAudio = { video: true, audio: true, systemAudio: 'include' };
   const displayStream = await navigator.mediaDevices.getDisplayMedia(options);
   try {
@@ -83,21 +82,22 @@ async function recordLanguage(code: LanguageCode): Promise<void> {
     recorder.ondataavailable = (event) => chunks.push(event.data);
     recorder.start();
     showStatus(`Registrazione ${LANGUAGES[code].label} in corso...`);
-    for (const phrase of buildScript(code)) {
+    for (const phrase of buildScript(code, set)) {
       await speak(phrase, voice);
       await waitFor(PAUSE_BETWEEN_PHRASES_MS);
     }
-    download(await stopRecording(recorder, chunks), `voices-${code}.webm`);
-    showStatus(`Fatto: voices-${code}.webm scaricato.`);
+    const fileName = set === 'numbers' ? `voices-numbers-${code}.webm` : `voices-${code}.webm`;
+    download(await stopRecording(recorder, chunks), fileName);
+    showStatus(`Fatto: ${fileName} scaricato.`);
   } finally {
     displayStream.getTracks().forEach((track) => track.stop());
   }
 }
 
-async function handleClick(code: LanguageCode): Promise<void> {
+async function handleClick(code: LanguageCode, set: VoiceSet): Promise<void> {
   buttons.forEach((button) => (button.disabled = true));
   try {
-    await recordLanguage(code);
+    await recordLanguage(code, set);
   } catch (error) {
     showStatus(`Errore: ${error instanceof Error ? error.message : String(error)}`);
   } finally {
@@ -105,10 +105,13 @@ async function handleClick(code: LanguageCode): Promise<void> {
   }
 }
 
-for (const code of LANGUAGE_CODES) {
-  const button = document.createElement('button');
-  button.textContent = LANGUAGES[code].label;
-  button.addEventListener('click', () => void handleClick(code));
-  buttons.push(button);
-  languagesElement.append(button);
+for (const set of ['animals', 'numbers'] as const) {
+  const setElement = document.querySelector<HTMLElement>(`#languages-${set}`)!;
+  for (const code of LANGUAGE_CODES) {
+    const button = document.createElement('button');
+    button.textContent = LANGUAGES[code].label;
+    button.addEventListener('click', () => void handleClick(code, set));
+    buttons.push(button);
+    setElement.append(button);
+  }
 }

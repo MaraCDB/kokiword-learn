@@ -29,4 +29,20 @@ describe('buildScript', () => {
   it('lists the welcome and then the five names in animal order', () => {
     expect(buildScript('ja')).toEqual(['ようこそ!', 'ねこ', 'いぬ', 'うし', 'うま', 'とり']);
   });
+
+  it('lists the ten number names in order for the numbers set', () => {
+    expect(buildScript('ja', 'numbers')).toEqual([
+      'いち',
+      'に',
+      'さん',
+      'よん',
+      'ご',
+      'ろく',
+      'なな',
+      'はち',
+      'きゅう',
+      'じゅう',
+    ]);
+    expect(buildScript('de', 'numbers')[4]).toBe('fünf');
+  });
 });

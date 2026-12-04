@@ -1,6 +1,7 @@
 import { ANIMAL_IDS, type AnimalId } from '../content/animals';
 import type { CharacterId } from '../content/characters';
 import { LANGUAGE_CODES, type LanguageCode } from '../content/languages';
+import { NUMBER_IDS } from '../content/numbers';
 
 export type ClipId =
   | `sound/${AnimalId}`
@@ -16,6 +17,10 @@ export const ALL_CLIP_IDS: readonly ClipId[] = [
   ),
   ...LANGUAGE_CODES.map((language): ClipId => `welcome/${language}`),
   'pop',
+  ...LANGUAGE_CODES.flatMap((language) =>
+    NUMBER_IDS.map((number): ClipId => `name/${language}/${number}`),
+  ),
+  'clack',
 ];
 
 /** Builds the URL of a clip's MP3 file under the given base path (which ends with a slash). */

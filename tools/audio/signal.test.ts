@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFades, normalizePeak, splitBySilence, synthesizePop, trimSilence, widenSegments } from './signal';
+import { applyFades, normalizePeak, splitBySilence, synthesizeClack, synthesizePop, trimSilence, widenSegments } from './signal';
 
 const SAMPLE_RATE = 44100;
 
@@ -118,5 +118,29 @@ describe('synthesizePop', () => {
     expect(pop.some((sample) => Math.abs(sample) > 0.2)).toBe(true);
     expect(Math.abs(pop[0])).toBe(0);
     expect(Math.abs(pop[pop.length - 1])).toBeLessThan(0.001);
+  });
+});
+
+describe('synthesizeClack', () => {
+  function rms(samples: Float32Array, fromMs: number, toMs: number): number {
+    const window = samples.slice(Math.round((fromMs * SAMPLE_RATE) / 1000), Math.round((toMs * SAMPLE_RATE) / 1000));
+    return Math.sqrt(window.reduce((sum, sample) => sum + sample * sample, 0) / window.length);
+  }
+
+  it('lasts 160 ms and stays within range', () => {
+    const clack = synthesizeClack(SAMPLE_RATE);
+    expect(clack.length).toBe(Math.round(0.16 * SAMPLE_RATE));
+    expect(clack.every((sample) => Math.abs(sample) <= 1)).toBe(true);
+  });
+
+  it('has two hits, at 0 ms and at 90 ms, with silence between them', () => {
+    const clack = synthesizeClack(SAMPLE_RATE);
+    expect(rms(clack, 0, 15)).toBeGreaterThan(0.05);
+    expect(rms(clack, 90, 105)).toBeGreaterThan(0.05);
+    expect(rms(clack, 30, 80)).toBeLessThan(0.01);
+  });
+
+  it('is identical on every run', () => {
+    expect(synthesizeClack(SAMPLE_RATE)).toEqual(synthesizeClack(SAMPLE_RATE));
   });
 });

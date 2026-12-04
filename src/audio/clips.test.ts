@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CLIP_IDS, clipUrl } from './clips';
 
 describe('clips', () => {
-  it('lists 42 clips without duplicates', () => {
-    expect(ALL_CLIP_IDS).toHaveLength(42);
-    expect(new Set(ALL_CLIP_IDS).size).toBe(42);
+  it('lists 103 clips without duplicates', () => {
+    expect(ALL_CLIP_IDS).toHaveLength(103);
+    expect(new Set(ALL_CLIP_IDS).size).toBe(103);
+  });
+
+  it('includes the clack and the number names', () => {
+    expect(ALL_CLIP_IDS).toContain('clack');
+    expect(ALL_CLIP_IDS).toContain('name/ja/n10');
   });
 
   it('includes the pop and builds its url', () => {
