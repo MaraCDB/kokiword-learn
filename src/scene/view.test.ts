@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalId } from '../content/animals';
 import parcoJson from './parco.json';
-import type { SceneLayer, SceneManifest } from './manifest';
+import teatroJson from './teatro.json';
+import type { LayerRole, SceneLayer, SceneManifest } from './manifest';
 import { createSceneView } from './view';
 
 const BOX = { left: 100, top: 200, width: 256, height: 256 };
@@ -32,6 +33,19 @@ function nameLabel(root: HTMLElement): HTMLElement {
     throw new Error('missing name label');
   }
   return label;
+}
+
+const LAYER_ROLES: readonly string[] = ['backdrop', 'ground', 'suitcase', 'prop', 'animal', 'front'];
+
+function isLayerRole(value: string): value is LayerRole {
+  return LAYER_ROLES.includes(value);
+}
+
+function toSceneLayer(layer: (typeof teatroJson.layers)[number]): SceneLayer {
+  if (!isLayerRole(layer.role)) {
+    throw new Error(`unknown layer role ${layer.role}`);
+  }
+  return { ...layer, role: layer.role };
 }
 
 function animalElement(root: HTMLElement, animal: AnimalId): HTMLElement {
@@ -402,6 +416,12 @@ describe('createSceneView', () => {
   it('accepts the real manifest', () => {
     const layers = parcoJson.layers as SceneLayer[];
     const manifest: SceneManifest = { ...parcoJson, canvas: 1024, layers };
+    expect(layerIds(createSceneView(manifest, '/').element)).toEqual(manifest.layers.map((layer) => layer.id));
+  });
+
+  it('accepts the teatro manifest', () => {
+    const layers = teatroJson.layers.map(toSceneLayer);
+    const manifest: SceneManifest = { ...teatroJson, canvas: 1024, layers };
     expect(layerIds(createSceneView(manifest, '/').element)).toEqual(manifest.layers.map((layer) => layer.id));
   });
 });
