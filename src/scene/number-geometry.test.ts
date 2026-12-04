@@ -58,6 +58,16 @@ describe('numberPieces', () => {
   });
 });
 
+describe('arm height', () => {
+  const ARM_ROWS_FROM_BOTTOM: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 1, 7: 2, 8: 2, 9: 2, 10: 2 };
+
+  it.each(VALUES)('hangs both arms of %i at the same row counted from the bottom', (value) => {
+    const { bodyBottom } = numberGeometry(value);
+    const arms = numberPieces(value, false).filter((piece) => piece.piece === 'arm');
+    arms.forEach((arm) => expect(bodyBottom + 0.08 - arm.top).toBeCloseTo(ARM_ROWS_FROM_BOTTOM[value], 6));
+  });
+});
+
 describe('numberCanvasSize', () => {
   it('rounds the geometry to whole pixels', () => {
     expect(numberCanvasSize(10, 128)).toEqual({ width: 316, height: 767 });

@@ -5,6 +5,7 @@ export const LEG_HEIGHT = 0.9;
 export const PEG_HEIGHT = 0.145;
 
 const MAX_COLUMN_HEIGHT = 5;
+const MAX_ARM_ROWS = 2;
 const LEG_LEFT_WIDTH = (137 * LEG_HEIGHT) / 615;
 const LEG_RIGHT_WIDTH = (140 * LEG_HEIGHT) / 615;
 const LEG_OVERLAP = 0.05;
@@ -56,12 +57,13 @@ export function numberPieces(value: number, talking: boolean): PiecePlacement[] 
   const legTop = bodyBottom - LEG_OVERLAP;
   const leftLegCenter = ARM_OUT + 0.5 - (columns === 1 ? LEG_SPREAD : 0);
   const rightLegCenter = ARM_OUT + (columns === 1 ? 0.5 + LEG_SPREAD : 1.5);
-  const shortColumnHeight = rest || tall;
+  const armRowsFromBottom = rest ? Math.min(rest, MAX_ARM_ROWS) : Math.min(Math.max(tall - 1, 1), MAX_ARM_ROWS);
+  const armTop = bodyBottom - armRowsFromBottom + ARM_DROP;
   const pieces: PiecePlacement[] = [
     { piece: 'legL', left: leftLegCenter - LEG_LEFT_WIDTH / 2, top: legTop, width: LEG_LEFT_WIDTH, height: LEG_HEIGHT, mirrored: false },
     { piece: 'legR', left: rightLegCenter - LEG_RIGHT_WIDTH / 2, top: legTop, width: LEG_RIGHT_WIDTH, height: LEG_HEIGHT, mirrored: false },
-    { piece: 'arm', left: 0, top: bodyBottom - Math.min(tall, 2) + ARM_DROP, width: ARM_WIDTH, height: ARM_HEIGHT, mirrored: false },
-    { piece: 'arm', left: columns + 2 * ARM_OUT - ARM_WIDTH, top: bodyBottom - Math.min(shortColumnHeight, 2) + ARM_DROP, width: ARM_WIDTH, height: ARM_HEIGHT, mirrored: true },
+    { piece: 'arm', left: 0, top: armTop, width: ARM_WIDTH, height: ARM_HEIGHT, mirrored: false },
+    { piece: 'arm', left: columns + 2 * ARM_OUT - ARM_WIDTH, top: armTop, width: ARM_WIDTH, height: ARM_HEIGHT, mirrored: true },
   ];
   [tall, rest].forEach((height, column) => {
     const left = ARM_OUT + column;
