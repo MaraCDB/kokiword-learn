@@ -1,7 +1,13 @@
 import { ANIMAL_IDS, type AnimalId } from '../content/animals';
+import type { CharacterId } from '../content/characters';
 import { LANGUAGE_CODES, type LanguageCode } from '../content/languages';
 
-export type ClipId = `sound/${AnimalId}` | `name/${LanguageCode}/${AnimalId}` | `welcome/${LanguageCode}` | 'pop';
+export type ClipId =
+  | `sound/${AnimalId}`
+  | `name/${LanguageCode}/${CharacterId}`
+  | `welcome/${LanguageCode}`
+  | 'pop'
+  | 'clack';
 
 export const ALL_CLIP_IDS: readonly ClipId[] = [
   ...ANIMAL_IDS.map((animal): ClipId => `sound/${animal}`),

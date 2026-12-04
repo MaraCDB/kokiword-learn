@@ -1,4 +1,5 @@
-import type { AnimalId, AnimalLabel } from '../content/animals';
+import type { AnimalId } from '../content/animals';
+import type { CharacterLabel } from '../content/characters';
 import animalCrops from './animal-crops.json';
 import type { Box } from './box';
 import { labelAnchor, labelCenterX } from './label';
@@ -12,7 +13,7 @@ export interface SceneView {
   showAnimal(animal: AnimalId, from: DOMRect): Promise<void>;
   hideAnimal(animal: AnimalId, to: DOMRect): Promise<void>;
   setSinging(animal: AnimalId, singing: boolean): void;
-  showLabel(animal: AnimalId, label: AnimalLabel): void;
+  showLabel(animal: AnimalId, label: CharacterLabel): void;
   hideLabel(): void;
   onAnimalTap(handler: (animal: AnimalId) => void): void;
 }

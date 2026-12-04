@@ -371,7 +371,7 @@ describe('createSceneView', () => {
 
     it('writes the word without a reading and places it under the visible animal', () => {
       const view = createSceneView(MANIFEST, '/');
-      view.showLabel('cat', { word: 'gatto', reading: null });
+      view.showLabel('cat', { figure: null, word: 'gatto', reading: null });
       const label = nameLabel(view.element);
       expect(label.hidden).toBe(false);
       expect(label.querySelector('.kw-name-word')?.textContent).toBe('gatto');
@@ -382,7 +382,7 @@ describe('createSceneView', () => {
 
     it('writes the romaji reading on a second line', () => {
       const view = createSceneView(MANIFEST, '/');
-      view.showLabel('cat', { word: 'ねこ', reading: 'neko' });
+      view.showLabel('cat', { figure: null, word: 'ねこ', reading: 'neko' });
       const reading = nameLabel(view.element).querySelector<HTMLElement>('.kw-name-reading');
       expect(nameLabel(view.element).querySelector('.kw-name-word')?.textContent).toBe('ねこ');
       expect(reading?.hidden).toBe(false);
@@ -391,7 +391,7 @@ describe('createSceneView', () => {
 
     it('hides the label', () => {
       const view = createSceneView(MANIFEST, '/');
-      view.showLabel('cat', { word: 'gatto', reading: null });
+      view.showLabel('cat', { figure: null, word: 'gatto', reading: null });
       view.hideLabel();
       expect(nameLabel(view.element).hidden).toBe(true);
     });

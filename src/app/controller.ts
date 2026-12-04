@@ -1,10 +1,16 @@
-import { animalLabel, type AnimalId } from '../content/animals';
+import { ANIMAL_IDS, animalLabel, type AnimalId } from '../content/animals';
+import type { CharacterId } from '../content/characters';
 import type { LanguageCode } from '../content/languages';
 import type { AudioPlayer } from '../audio/player';
+import { PARCO_RULES } from '../game/rules';
 import { initialState, reduce, type Effect, type GameEvent } from '../game/state';
 import type { SceneView } from '../scene/view';
 
 const LABEL_LINGER_MS = 1500;
+
+function asAnimal(character: CharacterId | null): AnimalId | null {
+  return ANIMAL_IDS.find((animal) => animal === character) ?? null;
+}
 
 export interface Rails {
   setLanguage(code: LanguageCode): void;
@@ -75,23 +81,27 @@ export function createController(deps: { scene: SceneView; audio: AudioPlayer; r
   async function run(effects: Effect[], turn: number): Promise<void> {
     for (const effect of effects) {
       if (effect.type === 'leap') {
+        const animal = asAnimal(effect.character);
+        if (!animal) continue;
         hideLabel();
-        const from = rails.iconRect(effect.animal);
-        rails.markPlaced(effect.animal);
-        await scene.showAnimal(effect.animal, from);
+        const from = rails.iconRect(animal);
+        rails.markPlaced(animal);
+        await scene.showAnimal(animal, from);
       } else if (effect.type === 'retreat') {
+        const animal = asAnimal(effect.character);
+        if (!animal) continue;
         stopPlayback();
-        await scene.hideAnimal(effect.animal, rails.iconRect(effect.animal));
-        if (!state.placed.has(effect.animal)) rails.markUnplaced(effect.animal);
+        await scene.hideAnimal(animal, rails.iconRect(animal));
+        if (!state.placed.includes(animal)) rails.markUnplaced(animal);
       } else if (turn === latestTurn) {
-        startPlay(effect.clips, effect.singer);
+        startPlay(effect.clips, asAnimal(effect.singer));
       }
     }
   }
 
   return {
     handle(event) {
-      const result = reduce(state, event);
+      const result = reduce(state, event, PARCO_RULES);
       state = result.state;
       if (event.type === 'tapFlag') rails.setLanguage(event.language);
       void run(result.effects, ++latestTurn);

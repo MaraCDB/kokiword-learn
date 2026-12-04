@@ -111,7 +111,7 @@ function createRails(onEvent: (event: GameEvent) => void): {
     icon.type = 'button';
     icon.setAttribute('aria-label', ANIMAL_NAMES[animal].it);
     icon.append(image(`${import.meta.env.BASE_URL}assets/animals/${animal}.webp`));
-    icon.addEventListener('click', () => onEvent({ type: 'tapIcon', animal }));
+    icon.addEventListener('click', () => onEvent({ type: 'tapIcon', character: animal }));
     icons.set(animal, icon);
     right.append(icon);
   }

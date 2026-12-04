@@ -1,3 +1,4 @@
+import type { CharacterLabel } from './characters';
 import type { LanguageCode } from './languages';
 
 export const ANIMAL_IDS = ['cat', 'dog', 'cow', 'horse', 'bird'] as const;
@@ -27,12 +28,7 @@ export const ANIMAL_ROMAJI: Record<AnimalId, string> = {
   bird: 'tori',
 };
 
-export interface AnimalLabel {
-  word: string;
-  reading: string | null;
-}
-
 /** Written name of an animal in a language; Japanese also carries the romaji reading. */
-export function animalLabel(animal: AnimalId, language: LanguageCode): AnimalLabel {
-  return { word: ANIMAL_NAMES[animal][language], reading: language === 'ja' ? ANIMAL_ROMAJI[animal] : null };
+export function animalLabel(animal: AnimalId, language: LanguageCode): CharacterLabel {
+  return { figure: null, word: ANIMAL_NAMES[animal][language], reading: language === 'ja' ? ANIMAL_ROMAJI[animal] : null };
 }

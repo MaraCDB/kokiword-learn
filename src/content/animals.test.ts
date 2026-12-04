@@ -23,11 +23,11 @@ describe('animalLabel', () => {
 
   it('keeps the hiragana and uses the agreed romaji', () => {
     expect(ANIMAL_IDS.map((animal) => animalLabel(animal, 'ja'))).toEqual([
-      { word: 'ねこ', reading: 'neko' },
-      { word: 'いぬ', reading: 'inu' },
-      { word: 'うし', reading: 'ushi' },
-      { word: 'うま', reading: 'uma' },
-      { word: 'とり', reading: 'tori' },
+      { figure: null, word: 'ねこ', reading: 'neko' },
+      { figure: null, word: 'いぬ', reading: 'inu' },
+      { figure: null, word: 'うし', reading: 'ushi' },
+      { figure: null, word: 'うま', reading: 'uma' },
+      { figure: null, word: 'とり', reading: 'tori' },
     ]);
   });
 });

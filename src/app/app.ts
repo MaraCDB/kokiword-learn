@@ -22,7 +22,7 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
   const scene = createSceneView(loadManifest(), import.meta.env.BASE_URL);
   const layout = createLayout(root, scene.element, (event) => controller.handle(event));
   const controller = createController({ scene, audio, rails: layout.rails });
-  scene.onAnimalTap((animal) => controller.handle({ type: 'tapAnimal', animal }));
+  scene.onAnimalTap((animal) => controller.handle({ type: 'tapCharacter', character: animal }));
   void createIntro({
     closed: layout.closed,
     stage: layout.stage,
