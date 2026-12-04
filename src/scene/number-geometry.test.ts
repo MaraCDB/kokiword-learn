@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARM_OUT, numberGeometry, numberPieces } from './number-geometry';
+import { ARM_OUT, CUBE_PX, numberCanvasSize, numberGeometry, numberPieces } from './number-geometry';
 
 const VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -55,5 +55,12 @@ describe('numberPieces', () => {
     const names = numberPieces(7, false).map((piece) => piece.piece);
     expect(names.slice(0, 2)).toEqual(['legL', 'legR']);
     expect(names[names.length - 1]).toBe('peg');
+  });
+});
+
+describe('numberCanvasSize', () => {
+  it('rounds the geometry to whole pixels', () => {
+    expect(numberCanvasSize(10, 128)).toEqual({ width: 316, height: 767 });
+    expect(numberCanvasSize(1, CUBE_PX)).toEqual({ width: 188, height: 255 });
   });
 });

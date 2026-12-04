@@ -79,3 +79,11 @@ export function numberPieces(value: number, talking: boolean): PiecePlacement[] 
   });
   return pieces;
 }
+
+export const CUBE_PX = 128;
+
+/** Pixel size of a number character image when one cube side measures `cubePx` pixels. */
+export function numberCanvasSize(value: number, cubePx: number): { width: number; height: number } {
+  const { width, height } = numberGeometry(value);
+  return { width: Math.round(width * cubePx), height: Math.round(height * cubePx) };
+}
