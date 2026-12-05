@@ -1,6 +1,7 @@
 import type { ClipId } from '../audio/clips';
 import { isAnimalId } from '../content/animals';
-import type { CharacterId } from '../content/characters';
+import type { CharacterId, SceneAnimalId } from '../content/characters';
+import { isForestAnimalId } from '../content/forest-animals';
 import type { LanguageCode } from '../content/languages';
 
 export interface SuitcaseRules {
@@ -10,19 +11,28 @@ export interface SuitcaseRules {
   maxOnStage: number | null;
 }
 
-function animalSoundClip(character: CharacterId): ClipId {
-  if (!isAnimalId(character)) {
-    throw new Error(`Not an animal: ${character}`);
+function singingAnimalRules<Animal extends SceneAnimalId>(
+  isMember: (character: string) => character is Animal,
+  notMemberMessage: string,
+): SuitcaseRules {
+  function soundClip(character: CharacterId): ClipId {
+    if (!isMember(character)) {
+      throw new Error(`${notMemberMessage}: ${character}`);
+    }
+    return `sound/${character}`;
   }
-  return `sound/${character}`;
+
+  return {
+    entryClips: (character) => [soundClip(character)],
+    entrySinger: true,
+    tapClips: (character, language) => [soundClip(character), `name/${language}/${character}`],
+    maxOnStage: null,
+  };
 }
 
-export const PARCO_RULES: SuitcaseRules = {
-  entryClips: (character) => [animalSoundClip(character)],
-  entrySinger: true,
-  tapClips: (character, language) => [animalSoundClip(character), `name/${language}/${character}`],
-  maxOnStage: null,
-};
+export const PARCO_RULES = singingAnimalRules(isAnimalId, 'Not an animal');
+
+export const BOSCO_RULES = singingAnimalRules(isForestAnimalId, 'Not a forest animal');
 
 export const TEATRO_RULES: SuitcaseRules = {
   entryClips: () => ['clack'],

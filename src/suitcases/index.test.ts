@@ -1,12 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from '../content/animals';
+import { FOREST_ANIMAL_IDS } from '../content/forest-animals';
 import { NUMBER_IDS, digitColor } from '../content/numbers';
+import { BOSCO } from './bosco';
 import { SUITCASES } from './index';
 
 describe('SUITCASES', () => {
-  it('lists the parco and the teatro in that order', () => {
-    expect(SUITCASES.map((suitcase) => suitcase.id)).toEqual(['parco', 'teatro']);
-    expect(SUITCASES.map((suitcase) => suitcase.name)).toEqual(['Parco', 'Teatro']);
+  it('lists the parco, the teatro and the bosco in that order', () => {
+    expect(SUITCASES.map((suitcase) => suitcase.id)).toEqual(['parco', 'teatro', 'bosco']);
+    expect(SUITCASES.map((suitcase) => suitcase.name)).toEqual(['Parco', 'Teatro', 'Bosco']);
+  });
+
+  it('casts the forest animals in the bosco', () => {
+    expect(BOSCO.cast.characters).toEqual(FOREST_ANIMAL_IDS);
+    expect(BOSCO.cast.placement.kind).toBe('fixed');
+    expect(BOSCO.cast.stillFile('owl')).toBe('animals/owl.webp');
+  });
+
+  it('gives the bosco image icons, Italian aria names and labels with the Japanese reading', () => {
+    expect(BOSCO.icon('frog')).toEqual({ kind: 'image', file: 'animals/frog.webp' });
+    expect(BOSCO.ariaName('wolf')).toBe('lupo');
+    expect(BOSCO.label('cricket', 'ja').reading).toBe('kōrogi');
+    expect(() => BOSCO.icon('cat')).toThrow('Not a forest animal: cat');
+  });
+
+  it('places every forest animal exactly once in the bosco manifest', () => {
+    const placedAnimals = BOSCO.manifest.layers.flatMap((layer) => (layer.animal ? [layer.animal] : []));
+    expect([...placedAnimals].sort()).toEqual([...FOREST_ANIMAL_IDS].sort());
   });
 
   it('casts the animals in the parco and the numbers in the teatro', () => {
@@ -71,6 +91,10 @@ describe('SUITCASES', () => {
   });
 
   it('closes each suitcase with its own image', () => {
-    expect(SUITCASES.map((suitcase) => suitcase.closedImage)).toEqual(['suitcase-closed.webp', 'suitcases/teatro-closed.webp']);
+    expect(SUITCASES.map((suitcase) => suitcase.closedImage)).toEqual([
+      'suitcase-closed.webp',
+      'suitcases/teatro-closed.webp',
+      'suitcases/bosco-closed.webp',
+    ]);
   });
 });

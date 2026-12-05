@@ -4,7 +4,7 @@ import type { SuitcaseRules } from '../game/rules';
 import type { SceneManifest } from '../scene/manifest';
 import type { SceneCast } from '../scene/view';
 
-export type SuitcaseId = 'parco' | 'teatro';
+export type SuitcaseId = 'parco' | 'teatro' | 'bosco';
 
 export type RailIcon = { kind: 'image'; file: string } | { kind: 'digit'; text: string; color: string };
 

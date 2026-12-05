@@ -43,7 +43,7 @@ describe('mountApp', () => {
   it('marks the root and shows the home with the carousel and the rotate notice', () => {
     const { root } = mount();
     expect(root.classList.contains('kw-app')).toBe(true);
-    expect(root.querySelectorAll('.kw-case')).toHaveLength(2);
+    expect(root.querySelectorAll('.kw-case')).toHaveLength(3);
     expect(root.querySelectorAll('.kw-welcome')).toHaveLength(6);
     expect(root.querySelector('.kw-frame')).toBeNull();
     expect(root.querySelector('.kw-rotate-text')?.textContent).toBe('Gira il telefono');
@@ -106,6 +106,16 @@ describe('mountApp', () => {
     expect(root.querySelectorAll('.kw-icon')).toHaveLength(10);
     expect(history.length).toBe(historyLength + 1);
     expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(true);
+  });
+
+  it('opens the bosco with 5 icons and plays the owl sound on the owl icon', async () => {
+    const { root, audio } = mount();
+    openFromHome(root, 'bosco');
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(root.querySelectorAll('.kw-icon')).toHaveLength(5);
+    root.querySelector<HTMLElement>('.kw-icon')?.click();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(audio.play).toHaveBeenLastCalledWith(['sound/owl']);
   });
 
   it('closes the suitcase on the home button and Back, keeps the language for the next suitcase', async () => {
