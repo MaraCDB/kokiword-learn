@@ -18,3 +18,8 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
   de: { code: 'de', speechLang: 'de-DE', label: 'Deutsch', spokenName: 'Deutsch', welcome: 'Willkommen!', color: '#4f8a5b' },
   ja: { code: 'ja', speechLang: 'ja-JP', label: '日本語', spokenName: 'にほんご', welcome: 'ようこそ!', color: '#c0466e' },
 };
+
+/** Whether the given code names one of the supported languages. */
+export function isLanguageCode(value: string): value is LanguageCode {
+  return LANGUAGE_CODES.some((code) => code === value);
+}

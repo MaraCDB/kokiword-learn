@@ -9,10 +9,10 @@ export type VoiceSet = (typeof VOICE_SETS)[number];
 /**
  * Returns the Google voice whose language matches `speechLang` exactly, or null when none exists.
  */
-export function pickGoogleVoice(
-  voices: readonly SpeechSynthesisVoice[],
+export function pickGoogleVoice<Voice extends { name: string; lang: string }>(
+  voices: readonly Voice[],
   speechLang: string,
-): SpeechSynthesisVoice | null {
+): Voice | null {
   return voices.find((voice) => voice.name.includes('Google') && voice.lang === speechLang) ?? null;
 }
 

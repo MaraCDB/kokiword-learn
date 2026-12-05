@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CLIP_IDS, clipUrl } from './clips';
 
 describe('clips', () => {
-  it('lists 103 clips without duplicates', () => {
-    expect(ALL_CLIP_IDS).toHaveLength(103);
-    expect(new Set(ALL_CLIP_IDS).size).toBe(103);
+  it('lists 144 clips without duplicates', () => {
+    expect(ALL_CLIP_IDS).toHaveLength(144);
+    expect(new Set(ALL_CLIP_IDS).size).toBe(144);
+  });
+
+  it('includes the language names and the forest clips', () => {
+    expect(ALL_CLIP_IDS).toContain('language/ja');
+    expect(ALL_CLIP_IDS).toContain('sound/snake');
+    expect(ALL_CLIP_IDS).toContain('name/fr/cricket');
   });
 
   it('includes the clack and the number names', () => {
