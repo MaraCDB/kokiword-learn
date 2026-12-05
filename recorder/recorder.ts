@@ -1,5 +1,5 @@
 import { LANGUAGES, LANGUAGE_CODES, type LanguageCode } from '../src/content/languages';
-import { buildScript, pickGoogleVoice, type VoiceSet } from './voices';
+import { VOICE_SETS, buildScript, pickGoogleVoice, recordingFileName, type VoiceSet } from './voices';
 
 const SPEECH_RATE = 0.9;
 const PAUSE_BETWEEN_PHRASES_MS = 1200;
@@ -86,7 +86,7 @@ async function recordLanguage(code: LanguageCode, set: VoiceSet): Promise<void> 
       await speak(phrase, voice);
       await waitFor(PAUSE_BETWEEN_PHRASES_MS);
     }
-    const fileName = set === 'numbers' ? `voices-numbers-${code}.webm` : `voices-${code}.webm`;
+    const fileName = recordingFileName(set, code);
     download(await stopRecording(recorder, chunks), fileName);
     showStatus(`Fatto: ${fileName} scaricato.`);
   } finally {
@@ -105,7 +105,7 @@ async function handleClick(code: LanguageCode, set: VoiceSet): Promise<void> {
   }
 }
 
-for (const set of ['animals', 'numbers'] as const) {
+for (const set of VOICE_SETS) {
   const setElement = document.querySelector<HTMLElement>(`#languages-${set}`)!;
   for (const code of LANGUAGE_CODES) {
     const button = document.createElement('button');

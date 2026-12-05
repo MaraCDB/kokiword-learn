@@ -1,8 +1,10 @@
 import { ANIMAL_IDS, ANIMAL_NAMES } from '../src/content/animals';
+import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_NAMES } from '../src/content/forest-animals';
 import { LANGUAGES, type LanguageCode } from '../src/content/languages';
 import { NUMBER_IDS, NUMBER_NAMES } from '../src/content/numbers';
 
-export type VoiceSet = 'animals' | 'numbers';
+export const VOICE_SETS = ['animals', 'numbers', 'forest'] as const;
+export type VoiceSet = (typeof VOICE_SETS)[number];
 
 /**
  * Returns the Google voice whose language matches `speechLang` exactly, or null when none exists.
@@ -16,9 +18,18 @@ export function pickGoogleVoice(
 
 /**
  * Returns the phrases to record for a language. The animals set is the welcome, then the animal names in ANIMAL_IDS order;
- * the numbers set is the number names from one to ten.
+ * the numbers set is the number names from one to ten; the forest set is the language's own name, then the forest
+ * animal names in FOREST_ANIMAL_IDS order.
  */
 export function buildScript(language: LanguageCode, set: VoiceSet = 'animals'): string[] {
   if (set === 'numbers') return NUMBER_IDS.map((numberId) => NUMBER_NAMES[numberId][language]);
+  if (set === 'forest') {
+    return [LANGUAGES[language].spokenName, ...FOREST_ANIMAL_IDS.map((animalId) => FOREST_ANIMAL_NAMES[animalId][language])];
+  }
   return [LANGUAGES[language].welcome, ...ANIMAL_IDS.map((animalId) => ANIMAL_NAMES[animalId][language])];
+}
+
+/** Name of the downloaded recording of a voice set in a language. */
+export function recordingFileName(set: VoiceSet, language: LanguageCode): string {
+  return set === 'animals' ? `voices-${language}.webm` : `voices-${set}-${language}.webm`;
 }

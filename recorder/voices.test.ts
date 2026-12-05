@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildScript, pickGoogleVoice } from './voices';
+import { buildScript, pickGoogleVoice, recordingFileName } from './voices';
 
 function voice(name: string, lang: string): SpeechSynthesisVoice {
   return { name, lang } as SpeechSynthesisVoice;
@@ -44,5 +44,18 @@ describe('buildScript', () => {
       'じゅう',
     ]);
     expect(buildScript('de', 'numbers')[4]).toBe('fünf');
+  });
+
+  it('lists the language name and then the five forest animals for the forest set', () => {
+    expect(buildScript('ja', 'forest')).toEqual(['にほんご', 'ふくろう', 'おおかみ', 'かえる', 'こおろぎ', 'へび']);
+    expect(buildScript('it', 'forest')).toEqual(['italiano', 'gufo', 'lupo', 'rana', 'grillo', 'serpente']);
+  });
+});
+
+describe('recordingFileName', () => {
+  it('keeps the existing names and adds the set to the new ones', () => {
+    expect(recordingFileName('animals', 'fr')).toBe('voices-fr.webm');
+    expect(recordingFileName('numbers', 'fr')).toBe('voices-numbers-fr.webm');
+    expect(recordingFileName('forest', 'fr')).toBe('voices-forest-fr.webm');
   });
 });
