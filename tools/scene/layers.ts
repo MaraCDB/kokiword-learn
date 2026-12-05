@@ -1,4 +1,6 @@
-import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
+import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES } from '../../src/content/animals';
+import type { SceneAnimalId } from '../../src/content/characters';
+import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES } from '../../src/content/forest-animals';
 import type { Box } from '../../src/scene/box';
 import type { LayerRole } from '../../src/scene/manifest';
 
@@ -14,7 +16,10 @@ const ROLE_BY_NAME: Record<string, LayerRole> = {
   palco: 'ground',
 };
 
-const ANIMAL_BY_SOURCE_NAME = new Map<string, AnimalId>(ANIMAL_IDS.map((id) => [ANIMAL_SOURCE_NAMES[id], id]));
+const ANIMAL_BY_SOURCE_NAME = new Map<string, SceneAnimalId>([
+  ...ANIMAL_IDS.map((id): [string, SceneAnimalId] => [ANIMAL_SOURCE_NAMES[id], id]),
+  ...FOREST_ANIMAL_IDS.map((id): [string, SceneAnimalId] => [FOREST_ANIMAL_SOURCE_NAMES[id], id]),
+]);
 
 /**
  * Splits a layer file name of the form `NN_name.png` into its stacking order and name, or returns null.
@@ -27,10 +32,22 @@ export function parseLayerFileName(fileName: string): { order: number; name: str
 /**
  * Maps a layer name to its scene role; animal names also return the animal id.
  */
-export function roleForName(name: string): { role: LayerRole; animal?: AnimalId } {
+export function roleForName(name: string): { role: LayerRole; animal?: SceneAnimalId } {
   const animal = ANIMAL_BY_SOURCE_NAME.get(name);
   if (animal) return { role: 'animal', animal };
   return { role: ROLE_BY_NAME[name] ?? 'prop' };
+}
+
+/**
+ * Throws when an animal layer belongs to an animal the suitcase does not allow, or when one of its animals has no layer.
+ */
+export function checkAnimalLayers(foundAnimals: readonly SceneAnimalId[], allowedAnimals: readonly SceneAnimalId[]): void {
+  const foreignAnimals = foundAnimals.filter((animal) => !allowedAnimals.includes(animal));
+  if (foreignAnimals.length > 0) {
+    throw new Error(`Animal layers not allowed in this suitcase: ${foreignAnimals.join(', ')}`);
+  }
+  const missingAnimals = allowedAnimals.filter((animal) => !foundAnimals.includes(animal));
+  if (missingAnimals.length > 0) throw new Error(`Missing animal layers: ${missingAnimals.join(', ')}`);
 }
 
 /**

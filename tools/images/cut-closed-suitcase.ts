@@ -11,7 +11,9 @@ const SHADE_MAX_STEP = 4;
 const WEBP_QUALITY = 85;
 const FAVICON_SIZE = 64;
 const SUITCASE_OPTION = '--suitcase';
-const USAGE = 'Usage: tsx tools/images/cut-closed-suitcase.ts [--suitcase teatro <closed suitcase png with transparent background>]';
+const PAINTED_CLOSED_SUITCASES = ['teatro', 'bosco'];
+const USAGE =
+  'Usage: tsx tools/images/cut-closed-suitcase.ts [--suitcase teatro|bosco <closed suitcase png with transparent background>]';
 
 async function cutParcoSuitcase(): Promise<void> {
   const suitcase = await readRgba(kokiPath('valigia_palco_chiusa.jpg'));
@@ -47,10 +49,10 @@ async function cutParcoSuitcase(): Promise<void> {
   );
 }
 
-async function cutTeatroSuitcase(closedSuitcaseFile: string): Promise<void> {
+async function cutPaintedClosedSuitcase(suitcaseName: string, closedSuitcaseFile: string): Promise<void> {
   await writeImage(
     sharp(resolve(closedSuitcaseFile)).trim().webp({ quality: WEBP_QUALITY }),
-    resolve('public/assets/suitcases/teatro-closed.webp'),
+    resolve(`public/assets/suitcases/${suitcaseName}-closed.webp`),
   );
 }
 
@@ -59,6 +61,6 @@ if (suitcaseOptionAt < 0) {
   await cutParcoSuitcase();
 } else {
   const [suitcaseName, closedSuitcaseFile] = process.argv.slice(suitcaseOptionAt + 1);
-  if (suitcaseName !== 'teatro' || !closedSuitcaseFile) throw new Error(USAGE);
-  await cutTeatroSuitcase(closedSuitcaseFile);
+  if (!suitcaseName || !PAINTED_CLOSED_SUITCASES.includes(suitcaseName) || !closedSuitcaseFile) throw new Error(USAGE);
+  await cutPaintedClosedSuitcase(suitcaseName, closedSuitcaseFile);
 }

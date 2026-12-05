@@ -1,5 +1,4 @@
-import type { AnimalId } from '../content/animals';
-import type { CharacterId, CharacterLabel } from '../content/characters';
+import type { CharacterId, CharacterLabel, SceneAnimalId } from '../content/characters';
 import type { Box } from './box';
 import { labelAnchor, labelCenterX, type AnimalCrop } from './label';
 import type { SceneLayer, SceneManifest } from './manifest';
@@ -156,7 +155,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
     characters.set(character, { wrapper, singingPose, box, present: false, motion: null, restingZIndex: '' });
   }
 
-  function createAnimalLayer(layer: SceneLayer, animal: AnimalId): HTMLElement {
+  function createAnimalLayer(layer: SceneLayer, animal: SceneAnimalId): HTMLElement {
     const wrapper = createLayerElement(layer);
     registerCharacter(wrapper, animal, layer.box);
     return wrapper;

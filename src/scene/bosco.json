@@ -1,0 +1,140 @@
+{
+  "canvas": 1024,
+  "windows": {
+    "lid": {
+      "left": 143,
+      "top": 160,
+      "width": 751,
+      "height": 388
+    },
+    "base": {
+      "left": 108,
+      "top": 553,
+      "width": 823,
+      "height": 175
+    }
+  },
+  "masks": {
+    "lid": "scene/bosco/window-lid.png",
+    "base": "scene/bosco/window-base.png"
+  },
+  "layers": [
+    {
+      "id": "fondale",
+      "order": 1,
+      "role": "backdrop",
+      "file": "scene/bosco/fondale.webp",
+      "box": {
+        "left": 121,
+        "top": 149,
+        "width": 796,
+        "height": 411
+      },
+      "depth": 0.2,
+      "maxShift": 11
+    },
+    {
+      "id": "terreno",
+      "order": 2,
+      "role": "ground",
+      "file": "scene/bosco/terreno.webp",
+      "box": {
+        "left": 84,
+        "top": 548,
+        "width": 872,
+        "height": 186
+      },
+      "depth": 0.31,
+      "maxShift": 5
+    },
+    {
+      "id": "valigia",
+      "order": 3,
+      "role": "suitcase",
+      "file": "scene/bosco/valigia.webp",
+      "box": {
+        "left": 81,
+        "top": 85,
+        "width": 880,
+        "height": 829
+      },
+      "depth": 0.43,
+      "maxShift": null
+    },
+    {
+      "id": "wolf",
+      "order": 4,
+      "role": "animal",
+      "file": "animals/wolf.webp",
+      "box": {
+        "left": 288.17,
+        "top": 488.43,
+        "width": 115.3,
+        "height": 140.08
+      },
+      "depth": 0.54,
+      "maxShift": null,
+      "animal": "wolf"
+    },
+    {
+      "id": "cricket",
+      "order": 5,
+      "role": "animal",
+      "file": "animals/cricket.webp",
+      "box": {
+        "left": 603.42,
+        "top": 489.4,
+        "width": 150.18,
+        "height": 139.19
+      },
+      "depth": 0.66,
+      "maxShift": null,
+      "animal": "cricket"
+    },
+    {
+      "id": "owl",
+      "order": 6,
+      "role": "animal",
+      "file": "animals/owl.webp",
+      "box": {
+        "left": 124.55,
+        "top": 546.55,
+        "width": 147.04,
+        "height": 157.19
+      },
+      "depth": 0.77,
+      "maxShift": null,
+      "animal": "owl"
+    },
+    {
+      "id": "frog",
+      "order": 7,
+      "role": "animal",
+      "file": "animals/frog.webp",
+      "box": {
+        "left": 437.09,
+        "top": 536,
+        "width": 173.92,
+        "height": 167.78
+      },
+      "depth": 0.89,
+      "maxShift": null,
+      "animal": "frog"
+    },
+    {
+      "id": "snake",
+      "order": 8,
+      "role": "animal",
+      "file": "animals/snake.webp",
+      "box": {
+        "left": 784.23,
+        "top": 546.01,
+        "width": 134.4,
+        "height": 157.61
+      },
+      "depth": 1,
+      "maxShift": null,
+      "animal": "snake"
+    }
+  ]
+}

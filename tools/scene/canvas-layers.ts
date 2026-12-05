@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
+import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES, type ForestAnimalId } from '../../src/content/forest-animals';
 import type { Box } from '../../src/scene/box';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { kokiPath, writeImage } from '../images/sharp-io';
@@ -20,10 +21,15 @@ export const BACK_PAW_LINE = Math.round(windows.base.top + windows.base.height *
 
 export type AnimalRow = 'front' | 'back';
 
-const ROW_LAYOUT: Record<AnimalRow, { height: number; pawLine: number }> = {
-  front: { height: ANIMAL_HEIGHT, pawLine: PAW_LINE },
-  back: { height: BACK_ANIMAL_HEIGHT, pawLine: BACK_PAW_LINE },
-};
+/**
+ * Animal height and paw line of each row on `base`: front paws at 85% of the base height, back paws at 42%.
+ */
+export function rowLayoutFor(base: Box): Record<AnimalRow, { height: number; pawLine: number }> {
+  return {
+    front: { height: ANIMAL_HEIGHT, pawLine: Math.round(base.top + base.height * PAW_LINE_FRACTION) },
+    back: { height: BACK_ANIMAL_HEIGHT, pawLine: Math.round(base.top + base.height * BACK_PAW_LINE_FRACTION) },
+  };
+}
 
 /**
  * Transparent square canvas the size of the scene.
@@ -74,18 +80,20 @@ export async function overscanWindow(painting: sharp.Sharp, window: Box, factor:
 }
 
 /**
- * Top-left canvas position of the animal at `index`: centred in its even slot across the base,
- * paws on the paw line of its row.
+ * Top-left canvas position of the animal at `index`: centred in its slot among `slotCount` even slots across `base`
+ * (the park base by default), paws on the paw line of its row.
  */
 export function animalPosition(
   index: number,
   animalWidth: number,
   row: AnimalRow = 'front',
+  base: Box = windows.base,
+  slotCount: number = ANIMAL_IDS.length,
 ): { left: number; top: number } {
-  const slotWidth = windows.base.width / ANIMAL_IDS.length;
-  const { height, pawLine } = ROW_LAYOUT[row];
+  const slotWidth = base.width / slotCount;
+  const { height, pawLine } = rowLayoutFor(base)[row];
   return {
-    left: Math.round(windows.base.left + slotWidth * (index + 0.5) - animalWidth / 2),
+    left: Math.round(base.left + slotWidth * (index + 0.5) - animalWidth / 2),
     top: pawLine - height,
   };
 }
@@ -108,11 +116,41 @@ export function layerFileName(position: number, name: string): string {
  * Writes the layer of one animal at its slot and row, and returns the canvas box it covers.
  */
 export async function writeAnimalLayer(animalId: AnimalId, row: AnimalRow, file: string): Promise<Box> {
-  const { data: animal, info } = await sharp(kokiPath('animali', 'ritagli', `${ANIMAL_SOURCE_NAMES[animalId]}.png`))
-    .resize({ height: ROW_LAYOUT[row].height })
+  return writeCutOutLayer(
+    kokiPath('animali', 'ritagli', `${ANIMAL_SOURCE_NAMES[animalId]}.png`),
+    ANIMAL_IDS.indexOf(animalId),
+    row,
+    file,
+  );
+}
+
+/**
+ * Writes the layer of one forest animal at its slot and row on `base`, and returns the canvas box it covers.
+ */
+export async function writeForestAnimalLayer(animalId: ForestAnimalId, row: AnimalRow, file: string, base: Box): Promise<Box> {
+  return writeCutOutLayer(
+    kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`),
+    FOREST_ANIMAL_IDS.indexOf(animalId),
+    row,
+    file,
+    base,
+    FOREST_ANIMAL_IDS.length,
+  );
+}
+
+async function writeCutOutLayer(
+  cutOutFile: string,
+  slotIndex: number,
+  row: AnimalRow,
+  file: string,
+  base: Box = windows.base,
+  slotCount: number = ANIMAL_IDS.length,
+): Promise<Box> {
+  const { data: animal, info } = await sharp(cutOutFile)
+    .resize({ height: rowLayoutFor(base)[row].height })
     .png()
     .toBuffer({ resolveWithObject: true });
-  const { left, top } = animalPosition(ANIMAL_IDS.indexOf(animalId), info.width, row);
+  const { left, top } = animalPosition(slotIndex, info.width, row, base, slotCount);
   await placeOnCanvas(animal, left, top, file);
   return { left, top, width: info.width, height: info.height };
 }

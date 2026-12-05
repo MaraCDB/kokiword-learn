@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName, staleSceneOutputs } from './layers';
+import { ANIMAL_IDS } from '../../src/content/animals';
+import { FOREST_ANIMAL_IDS } from '../../src/content/forest-animals';
+import {
+  checkAnimalLayers,
+  depthFor,
+  maxShiftFor,
+  parseLayerFileName,
+  placeAnimal,
+  roleForName,
+  staleSceneOutputs,
+} from './layers';
 
 describe('parseLayerFileName', () => {
   it('reads order and name', () => {
@@ -26,6 +36,36 @@ describe('roleForName', () => {
 
   it('maps any other name to prop', () => {
     expect(roleForName('albero')).toEqual({ role: 'prop' });
+  });
+
+  it('maps forest animal names to their id and keeps park names', () => {
+    expect(roleForName('gufo')).toEqual({ role: 'animal', animal: 'owl' });
+    expect(roleForName('serpente')).toEqual({ role: 'animal', animal: 'snake' });
+    expect(roleForName('gatto')).toEqual({ role: 'animal', animal: 'cat' });
+  });
+});
+
+describe('checkAnimalLayers', () => {
+  it('rejects a park animal in the forest', () => {
+    expect(() => checkAnimalLayers(['cat', ...FOREST_ANIMAL_IDS], FOREST_ANIMAL_IDS)).toThrow(
+      'Animal layers not allowed in this suitcase: cat',
+    );
+  });
+
+  it('rejects any animal where no animal is allowed', () => {
+    expect(() => checkAnimalLayers(['owl'], [])).toThrow('Animal layers not allowed in this suitcase: owl');
+  });
+
+  it('reports the missing animals', () => {
+    expect(() => checkAnimalLayers(['owl', 'frog', 'snake'], FOREST_ANIMAL_IDS)).toThrow(
+      'Missing animal layers: wolf, cricket',
+    );
+  });
+
+  it('accepts exactly the animals of the suitcase', () => {
+    expect(() => checkAnimalLayers([...FOREST_ANIMAL_IDS].reverse(), FOREST_ANIMAL_IDS)).not.toThrow();
+    expect(() => checkAnimalLayers(ANIMAL_IDS, ANIMAL_IDS)).not.toThrow();
+    expect(() => checkAnimalLayers([], [])).not.toThrow();
   });
 });
 

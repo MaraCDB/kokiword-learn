@@ -9,6 +9,7 @@ import {
   animalRowAt,
   layerFileName,
   overscanBox,
+  rowLayoutFor,
 } from './canvas-layers';
 
 describe('overscanBox', () => {
@@ -54,6 +55,33 @@ describe('animalPosition', () => {
     expect(animalPosition(1, 100, 'back')).toEqual({
       left: animalPosition(1, 100).left,
       top: BACK_PAW_LINE - BACK_ANIMAL_HEIGHT,
+    });
+  });
+
+  it('defaults to the park base and the park slot count', () => {
+    expect(animalPosition(2, 100)).toEqual(animalPosition(2, 100, 'front', windows.base, 5));
+    expect(animalPosition(3, 80, 'back')).toEqual(animalPosition(3, 80, 'back', windows.base, 5));
+  });
+
+  it('places animals on another base', () => {
+    const base = { left: 100, top: 500, width: 500, height: 200 };
+    expect(animalPosition(0, 60, 'front', base, 5)).toEqual({ left: 120, top: 670 - ANIMAL_HEIGHT });
+    expect(animalPosition(1, 60, 'back', base, 5)).toEqual({ left: 220, top: 584 - BACK_ANIMAL_HEIGHT });
+  });
+});
+
+describe('rowLayoutFor', () => {
+  it('gives the park rows on the park base', () => {
+    expect(rowLayoutFor(windows.base)).toEqual({
+      front: { height: ANIMAL_HEIGHT, pawLine: PAW_LINE },
+      back: { height: BACK_ANIMAL_HEIGHT, pawLine: BACK_PAW_LINE },
+    });
+  });
+
+  it('puts the paw lines at 85% and 42% of another base', () => {
+    expect(rowLayoutFor({ left: 100, top: 500, width: 500, height: 200 })).toEqual({
+      front: { height: ANIMAL_HEIGHT, pawLine: 670 },
+      back: { height: BACK_ANIMAL_HEIGHT, pawLine: 584 },
     });
   });
 });

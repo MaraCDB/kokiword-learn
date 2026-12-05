@@ -1,4 +1,4 @@
-import type { AnimalId } from '../content/animals';
+import type { SceneAnimalId } from '../content/characters';
 import type { Box } from './box';
 
 export type LayerRole = 'backdrop' | 'ground' | 'suitcase' | 'prop' | 'animal' | 'front';
@@ -11,7 +11,7 @@ export interface SceneLayer {
   box: Box;
   depth: number;
   maxShift: number | null;
-  animal?: AnimalId;
+  animal?: SceneAnimalId;
 }
 
 export interface SceneManifest {

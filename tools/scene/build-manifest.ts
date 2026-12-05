@@ -1,14 +1,27 @@
 import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { ANIMAL_IDS, type AnimalId } from '../../src/content/animals';
+import { ANIMAL_IDS, isAnimalId } from '../../src/content/animals';
+import type { SceneAnimalId } from '../../src/content/characters';
+import { FOREST_ANIMAL_IDS, isForestAnimalId } from '../../src/content/forest-animals';
 import animalCrops from '../../src/scene/animal-crops.json' with { type: 'json' };
 import type { Box } from '../../src/scene/box';
+import forestAnimalCrops from '../../src/scene/forest-animal-crops.json' with { type: 'json' };
+import type { AnimalCrop } from '../../src/scene/label';
 import type { SceneLayer, SceneManifest } from '../../src/scene/manifest';
+import windowsBosco from '../../src/scene/windows-bosco.json' with { type: 'json' };
 import windowsTeatro from '../../src/scene/windows-teatro.json' with { type: 'json' };
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { alphaBounds } from '../images/keying';
 import { fromRgba, readRgba, writeImage } from '../images/sharp-io';
-import { depthFor, maxShiftFor, parseLayerFileName, placeAnimal, roleForName, staleSceneOutputs } from './layers';
+import {
+  checkAnimalLayers,
+  depthFor,
+  maxShiftFor,
+  parseLayerFileName,
+  placeAnimal,
+  roleForName,
+  staleSceneOutputs,
+} from './layers';
 
 const CANVAS_SIZE = 1024;
 const WEBP_QUALITY = 85;
@@ -20,7 +33,22 @@ interface SuitcaseTarget {
   filePrefix: string;
   output: string;
   manifestFile: string;
-  needsAnimals: boolean;
+  animals: readonly SceneAnimalId[];
+  crop(animal: SceneAnimalId): AnimalCrop;
+}
+
+function cropOf<Id extends SceneAnimalId>(
+  crops: Record<Id, AnimalCrop>,
+  isOwnAnimal: (animal: string) => animal is Id,
+): (animal: SceneAnimalId) => AnimalCrop {
+  return (animal) => {
+    if (!isOwnAnimal(animal)) throw new Error(`No crop for ${animal} in this suitcase`);
+    return crops[animal];
+  };
+}
+
+function noCrop(animal: SceneAnimalId): AnimalCrop {
+  throw new Error(`No crop for ${animal} in this suitcase`);
 }
 
 const TARGETS: Record<string, SuitcaseTarget> = {
@@ -30,7 +58,8 @@ const TARGETS: Record<string, SuitcaseTarget> = {
     filePrefix: 'scene/',
     output: resolve('public/assets/scene'),
     manifestFile: resolve('src/scene/parco.json'),
-    needsAnimals: true,
+    animals: ANIMAL_IDS,
+    crop: cropOf(animalCrops, isAnimalId),
   },
   teatro: {
     windows: windowsTeatro,
@@ -38,11 +67,21 @@ const TARGETS: Record<string, SuitcaseTarget> = {
     filePrefix: 'scene/teatro/',
     output: resolve('public/assets/scene/teatro'),
     manifestFile: resolve('src/scene/teatro.json'),
-    needsAnimals: false,
+    animals: [],
+    crop: noCrop,
+  },
+  bosco: {
+    windows: windowsBosco,
+    masks: { lid: 'scene/bosco/window-lid.png', base: 'scene/bosco/window-base.png' },
+    filePrefix: 'scene/bosco/',
+    output: resolve('public/assets/scene/bosco'),
+    manifestFile: resolve('src/scene/bosco.json'),
+    animals: FOREST_ANIMAL_IDS,
+    crop: cropOf(forestAnimalCrops, isForestAnimalId),
   },
 };
 
-const USAGE = 'Usage: npm run scene:build -- <layers folder> [--suitcase parco|teatro]';
+const USAGE = 'Usage: npm run scene:build -- <layers folder> [--suitcase parco|teatro|bosco]';
 const [layersFolder, ...options] = process.argv.slice(2);
 if (!layersFolder) throw new Error(USAGE);
 if (options.length > 0 && options[0] !== '--suitcase') throw new Error(USAGE);
@@ -63,6 +102,10 @@ const parsedFiles = pngNames
   .sort((a, b) => (a.parsed?.order ?? 0) - (b.parsed?.order ?? 0) || a.fileName.localeCompare(b.fileName));
 const invalidFile = parsedFiles.find((entry) => !entry.parsed);
 if (invalidFile) throw new Error(`Layer file name does not follow NN_name.png: ${invalidFile.fileName}`);
+checkAnimalLayers(
+  parsedFiles.flatMap(({ parsed }) => roleForName(parsed!.name).animal ?? []),
+  target.animals,
+);
 
 const layers: SceneLayer[] = [];
 const lastOrder = parsedFiles.at(-1)?.parsed?.order ?? 0;
@@ -77,9 +120,8 @@ for (const { fileName, parsed } of parsedFiles) {
   const { role, animal } = roleForName(name);
   const depth = Math.round(depthFor(order - 1, lastOrder) * BOX_DECIMALS) / BOX_DECIMALS;
 
-  if (animal && !target.needsAnimals) throw new Error(`${fileName} is an animal layer, not allowed for ${suitcaseName}`);
   if (animal) {
-    const { crop, still } = animalCrops[animal];
+    const { crop, still } = target.crop(animal);
     layers.push({
       id: animal,
       order,
@@ -105,10 +147,6 @@ for (const { fileName, parsed } of parsedFiles) {
     maxShift: window ? maxShiftFor(bounds, window) : null,
   });
 }
-
-const presentAnimals = new Set<AnimalId>(layers.flatMap((layer) => (layer.animal ? [layer.animal] : [])));
-const missingAnimals = ANIMAL_IDS.filter((id) => !presentAnimals.has(id));
-if (target.needsAnimals && missingAnimals.length > 0) throw new Error(`Missing animal layers: ${missingAnimals.join(', ')}`);
 
 const manifest: SceneManifest = { canvas: CANVAS_SIZE, windows: target.windows, masks: target.masks, layers };
 await writeFile(target.manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);

@@ -1,4 +1,4 @@
-import { isAnimalId } from '../content/animals';
+import { isSceneAnimalId } from '../content/characters';
 import type { Box } from '../scene/box';
 import type { LayerRole, SceneLayer, SceneManifest } from '../scene/manifest';
 
@@ -31,7 +31,7 @@ function toSceneLayer({ role, animal, ...layer }: SceneManifestJson['layers'][nu
   if (animal === undefined) {
     return { ...layer, role };
   }
-  if (!isAnimalId(animal)) {
+  if (!isSceneAnimalId(animal)) {
     throw new Error(`Unknown animal ${animal}`);
   }
   return { ...layer, role, animal };
