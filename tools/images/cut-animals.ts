@@ -1,6 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
+import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_FILES, FOREST_ANIMAL_SOURCE_NAMES } from '../../src/content/forest-animals';
 import type { Box } from '../../src/scene/box';
 import { blendRgbaByMask, featheredBoxMask, unionMasks, type FeatheredBox } from './compose-pose';
 import { alphaBounds, estimateBackground, expandBox, keyMagenta, unionBox } from './keying';
@@ -19,14 +21,6 @@ const CAT_SING_HEAD_BOXES: FeatheredBox[] = [
 interface AnimalCrop {
   crop: { width: number; height: number };
   still: Box;
-}
-
-function sourceFiles(animalId: AnimalId): { still: string; sing: string } {
-  if (animalId === 'cat') {
-    return { still: kokiPath('animali', 'gatto1.jpg'), sing: kokiPath('animali', 'gatto2.jpg') };
-  }
-  const sourceName = ANIMAL_SOURCE_NAMES[animalId];
-  return { still: kokiPath('animali', `${sourceName}.jpg`), sing: kokiPath('animali', `${sourceName}2.jpg`) };
 }
 
 async function readKeyed(file: string) {
@@ -51,33 +45,72 @@ function composeCatSing(still: RawImage, sing: RawImage, crop: Box): Uint8Array 
   return blendRgbaByMask(still.rgba, sing.rgba, unionMasks(masks));
 }
 
-const crops = {} as Record<AnimalId, AnimalCrop>;
+type KeyedPose = Awaited<ReturnType<typeof readKeyed>>;
 
-for (const animalId of ANIMAL_IDS) {
-  const files = sourceFiles(animalId);
-  const still = await readKeyed(files.still);
-  const sing = await readKeyed(files.sing);
+interface AnimalCutSpec {
+  id: string;
+  stillFile: string;
+  singFile: string;
+  cutOutFile: string;
+  adjustSing?: (still: KeyedPose, sing: KeyedPose, crop: Box) => void;
+}
+
+async function cutAnimal(spec: AnimalCutSpec): Promise<AnimalCrop> {
+  const still = await readKeyed(spec.stillFile);
+  const sing = await readKeyed(spec.singFile);
   const crop = expandBox(unionBox(still.bounds, sing.bounds), CROP_MARGIN_PX, still.image.width, still.image.height);
-  if (animalId === 'cat') {
-    if (still.image.width !== sing.image.width || still.image.height !== sing.image.height) throw new Error('Cat poses differ in size');
-    sing.image.rgba = composeCatSing(still.image, sing.image, crop);
-  }
+  spec.adjustSing?.(still, sing, crop);
   const resize = { width: LONG_SIDE_PX, height: LONG_SIDE_PX, fit: 'inside' as const };
 
   for (const [pose, keyed] of [['', still], ['-sing', sing]] as const) {
     await writeImage(
       fromRgba(keyed.image).extract(crop).resize(resize).webp({ quality: WEBP_QUALITY }),
-      resolve('public/assets/animals', `${animalId}${pose}.webp`),
+      resolve('public/assets/animals', `${spec.id}${pose}.webp`),
     );
   }
-  await writeImage(
-    fromRgba(still.image).extract(still.bounds).png(),
-    kokiPath('animali', 'ritagli', `${ANIMAL_SOURCE_NAMES[animalId]}.png`),
-  );
-  crops[animalId] = {
+  await writeImage(fromRgba(still.image).extract(still.bounds).png(), spec.cutOutFile);
+  return {
     crop: { width: crop.width, height: crop.height },
     still: { ...still.bounds, left: still.bounds.left - crop.left, top: still.bounds.top - crop.top },
   };
 }
 
-await writeFile(resolve('src/scene/animal-crops.json'), `${JSON.stringify(crops, null, 2)}\n`);
+function cutCatSing(still: KeyedPose, sing: KeyedPose, crop: Box): void {
+  if (still.image.width !== sing.image.width || still.image.height !== sing.image.height) throw new Error('Cat poses differ in size');
+  sing.image.rgba = composeCatSing(still.image, sing.image, crop);
+}
+
+function parkSpec(animalId: AnimalId): AnimalCutSpec {
+  const sourceName = ANIMAL_SOURCE_NAMES[animalId];
+  return {
+    id: animalId,
+    stillFile: kokiPath('animali', 'parco', animalId === 'cat' ? 'gatto1.jpg' : `${sourceName}.jpg`),
+    singFile: kokiPath('animali', 'parco', animalId === 'cat' ? 'gatto2.jpg' : `${sourceName}2.jpg`),
+    cutOutFile: kokiPath('animali', 'ritagli', `${sourceName}.png`),
+    adjustSing: animalId === 'cat' ? cutCatSing : undefined,
+  };
+}
+
+const { values } = parseArgs({ options: { set: { type: 'string', default: 'park' } } });
+
+if (values.set !== 'park' && values.set !== 'forest') {
+  console.error('Usage: cut-animals [--set park|forest]');
+  process.exit(1);
+}
+
+const specs =
+  values.set === 'forest'
+    ? FOREST_ANIMAL_IDS.map((animalId): AnimalCutSpec => ({
+        id: animalId,
+        stillFile: kokiPath('animali', 'bosco', FOREST_ANIMAL_SOURCE_FILES[animalId].still),
+        singFile: kokiPath('animali', 'bosco', FOREST_ANIMAL_SOURCE_FILES[animalId].sing),
+        cutOutFile: kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`),
+      }))
+    : ANIMAL_IDS.map(parkSpec);
+const cropsFile = values.set === 'forest' ? 'src/scene/forest-animal-crops.json' : 'src/scene/animal-crops.json';
+
+const crops: Record<string, AnimalCrop> = {};
+for (const spec of specs) crops[spec.id] = await cutAnimal(spec);
+
+await writeFile(resolve(cropsFile), `${JSON.stringify(crops, null, 2)}
+`);

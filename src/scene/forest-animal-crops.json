@@ -1,0 +1,62 @@
+{
+  "owl": {
+    "crop": {
+      "width": 811,
+      "height": 867
+    },
+    "still": {
+      "left": 8,
+      "top": 8,
+      "width": 706,
+      "height": 851
+    }
+  },
+  "wolf": {
+    "crop": {
+      "width": 628,
+      "height": 763
+    },
+    "still": {
+      "left": 108,
+      "top": 14,
+      "width": 512,
+      "height": 741
+    }
+  },
+  "frog": {
+    "crop": {
+      "width": 623,
+      "height": 601
+    },
+    "still": {
+      "left": 57,
+      "top": 43,
+      "width": 480,
+      "height": 550
+    }
+  },
+  "cricket": {
+    "crop": {
+      "width": 752,
+      "height": 697
+    },
+    "still": {
+      "left": 68,
+      "top": 8,
+      "width": 676,
+      "height": 681
+    }
+  },
+  "snake": {
+    "crop": {
+      "width": 608,
+      "height": 713
+    },
+    "still": {
+      "left": 8,
+      "top": 9,
+      "width": 570,
+      "height": 696
+    }
+  }
+}
