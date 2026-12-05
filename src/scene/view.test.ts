@@ -150,6 +150,25 @@ describe('createSceneView', () => {
     expect(pose?.style.opacity).toBe('0');
   });
 
+  it('marks the character as singing only while singing so the still pose can hide', () => {
+    const view = createSceneView(MANIFEST, '/', PARCO_CAST);
+    const cat = animalElement(view.element, 'cat');
+    expect(cat.classList.contains('kw-singing')).toBe(false);
+    view.setSinging('cat', true);
+    expect(cat.classList.contains('kw-singing')).toBe(true);
+    view.setSinging('cat', false);
+    expect(cat.classList.contains('kw-singing')).toBe(false);
+  });
+
+  it('marks teatro number characters as singing through the same view', () => {
+    const view = createSceneView(TEATRO_MANIFEST, '/', TEATRO_CAST);
+    const number = castMember(view.element, 'n3');
+    view.setSinging('n3', true);
+    expect(number.classList.contains('kw-singing')).toBe(true);
+    view.setSinging('n3', false);
+    expect(number.classList.contains('kw-singing')).toBe(false);
+  });
+
   it('reports taps only for visible animals', () => {
     const view = createSceneView(MANIFEST, '/', PARCO_CAST);
     const handler = vi.fn();

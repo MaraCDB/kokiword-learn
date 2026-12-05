@@ -344,6 +344,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
     setSinging(character, singing) {
       const parts = characters.get(character);
       if (parts) {
+        parts.wrapper.classList.toggle('kw-singing', singing);
         parts.singingPose.style.opacity = singing ? '1' : '0';
       }
     },

@@ -51,6 +51,11 @@
   transition: opacity 0.12s;
 }
 
+.kw-animal.kw-singing > img:not(.kw-singing-pose) {
+  opacity: 0;
+  transition: opacity 0s 0.12s;
+}
+
 .kw-cast,
 .kw-cast-stage {
   position: absolute;
