@@ -57,10 +57,10 @@ describe('reduce with the Parco rules', () => {
     expect(effects).toEqual([{ type: 'play', clips: ['sound/dog', 'name/fr/dog'], singer: 'dog' }]);
   });
 
-  it('changes language and plays the welcome when a flag is tapped', () => {
+  it('changes language and plays the language name when a flag is tapped', () => {
     const { state, effects } = reduce(initialState(), { type: 'tapFlag', language: 'ja' }, PARCO_RULES);
     expect(state.language).toBe('ja');
-    expect(effects).toEqual([{ type: 'play', clips: ['welcome/ja'], singer: null }]);
+    expect(effects).toEqual([{ type: 'play', clips: ['language/ja'], singer: null }]);
   });
 
   it('does not mutate the incoming state', () => {

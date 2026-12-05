@@ -14,6 +14,7 @@
 .kw-welcomes {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -27,6 +28,20 @@
   font-size: 2.9cqw;
   text-transform: uppercase;
   animation: kw-drift var(--duration) ease-in-out infinite alternate;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.kw-welcome--hop {
+  animation:
+    kw-drift var(--duration) ease-in-out infinite alternate,
+    kw-welcome-hop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes kw-welcome-hop {
+  50% {
+    translate: 0 -1.6cqw;
+  }
 }
 
 @keyframes kw-drift {

@@ -1,4 +1,4 @@
-import { LANGUAGE_CODES, LANGUAGES } from '../content/languages';
+import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from '../content/languages';
 import type { SuitcaseContent, SuitcaseId } from '../suitcases/types';
 import './home.css';
 
@@ -11,10 +11,10 @@ const OPACITY_DROP = 0.9;
 const WELCOME_SPOTS: readonly (readonly [number, number])[] = [
   [5, 8],
   [70, 6],
-  [2, 62],
+  [2, 72],
   [30, 22],
   [36, 4],
-  [83, 66],
+  [83, 72],
 ];
 
 /**
@@ -26,7 +26,7 @@ export function carouselStyle(distance: number, trackWidth: number): { scale: nu
   return { scale: 1 - ratio * SCALE_DROP, opacity: 1 - ratio * OPACITY_DROP };
 }
 
-function createWelcomes(): HTMLElement {
+function createWelcomes(onWelcome: (language: LanguageCode) => void): HTMLElement {
   const layer = document.createElement('div');
   layer.className = 'kw-welcomes';
   LANGUAGE_CODES.forEach((code, index) => {
@@ -34,12 +34,18 @@ function createWelcomes(): HTMLElement {
     const label = document.createElement('span');
     label.className = 'kw-welcome';
     label.textContent = language.welcome;
+    label.dataset.language = code;
     label.style.color = language.color;
     label.style.left = `${WELCOME_SPOTS[index][0]}%`;
     label.style.top = `${WELCOME_SPOTS[index][1]}%`;
     label.style.setProperty('--dx', `${(index % 2 ? -1 : 1) * (2 + index)}cqw`);
     label.style.setProperty('--dy', `${((index % 3) - 1) * 3}cqw`);
     label.style.setProperty('--duration', `${3 + index * 0.45}s`);
+    label.addEventListener('click', () => {
+      onWelcome(code);
+      label.classList.add('kw-welcome--hop');
+    });
+    label.addEventListener('animationend', () => label.classList.remove('kw-welcome--hop'));
     layer.append(label);
   });
   return layer;
@@ -64,8 +70,8 @@ function centerOf(rect: DOMRect): number {
 }
 
 /**
- * Builds the home: floating welcomes, a snapping carousel with one closed suitcase per content and
- * one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
+ * Builds the home: floating welcomes (a tap on one calls `onWelcome` with its language and makes it hop),
+ * a snapping carousel with one closed suitcase per content and one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
  * the centre. A mouse drags the carousel, a finger scrolls it natively. `onFirstTap` runs on a tap on a suitcase
  * and again on the first click or on the first touchend that stayed within `TAP_SLOP_PX` of its touchstart, so a swipe
  * does not count (touchend still arrives after the home is hidden); it must be idempotent. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
@@ -75,8 +81,9 @@ export function createHome(deps: {
   assetBase: string;
   onOpen(id: SuitcaseId): void;
   onFirstTap(): void;
+  onWelcome(language: LanguageCode): void;
 }): { element: HTMLElement; show(): void; hide(): void } {
-  const { suitcases, assetBase, onOpen, onFirstTap } = deps;
+  const { suitcases, assetBase, onOpen, onFirstTap, onWelcome } = deps;
   const element = document.createElement('section');
   element.className = 'kw-home';
   const track = document.createElement('div');
@@ -98,7 +105,7 @@ export function createHome(deps: {
     dots.append(dot);
     dotElements.push(dot);
   }
-  element.append(createWelcomes(), track, dots);
+  element.append(createWelcomes(onWelcome), track, dots);
 
   let gestureConfirmed = false;
   let savedScroll = 0;

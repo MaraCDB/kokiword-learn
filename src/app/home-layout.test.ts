@@ -9,4 +9,12 @@ describe('home carousel layout', () => {
     const slotRule = css.match(/\.kw-slot\s*\{[^}]*\}/)?.[0] ?? '';
     expect(slotRule).toMatch(/flex:\s*0 0 38cqw/);
   });
+
+  it('lets the welcome bubbles take taps above the carousel', () => {
+    const bubbleRule = css.match(/\.kw-welcome\s*\{[^}]*\}/)?.[0] ?? '';
+    const layerRule = css.match(/\.kw-welcomes\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(bubbleRule).toMatch(/pointer-events:\s*auto/);
+    expect(layerRule).toMatch(/pointer-events:\s*none/);
+    expect(layerRule).toMatch(/z-index:\s*1/);
+  });
 });

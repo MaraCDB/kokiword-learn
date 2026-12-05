@@ -57,7 +57,7 @@ export function reduce(state: GameState, event: GameEvent, rules: SuitcaseRules)
     case 'tapFlag':
       return {
         state: { ...state, language: event.language },
-        effects: [{ type: 'play', clips: [`welcome/${event.language}`], singer: null }],
+        effects: [{ type: 'play', clips: [`language/${event.language}`], singer: null }],
       };
   }
 }

@@ -96,7 +96,18 @@ describe('mountApp', () => {
     expect(root.querySelector('.kw-flag-selected')).toBe(flags[0]);
     flags[4].click();
     expect(root.querySelector('.kw-flag-selected')).toBe(flags[4]);
-    expect(audio.play).toHaveBeenCalledWith(['welcome/de']);
+    expect(audio.play).toHaveBeenCalledWith(['language/de']);
+  });
+
+  it('plays the welcome of a tapped bubble after unlocking the audio and keeps the game language', () => {
+    const { root, audio } = mount();
+    root.querySelector<HTMLElement>('.kw-welcome[data-language="fr"]')?.click();
+    expect(audio.play).toHaveBeenCalledWith(['welcome/fr']);
+    const unlockOrder = vi.mocked(audio.unlock).mock.invocationCallOrder[0];
+    const playOrder = vi.mocked(audio.play).mock.invocationCallOrder[0];
+    expect(unlockOrder).toBeLessThan(playOrder);
+    openFromHome(root, 'parco');
+    expect(root.querySelector('.kw-flag-selected')).toBe(root.querySelectorAll('.kw-flag')[0]);
   });
 
   it('opens the teatro with 10 digits, one more history entry and the home hidden', () => {

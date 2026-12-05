@@ -195,11 +195,20 @@ describe('createController', () => {
     });
   });
 
-  it('switches language and plays the welcome', () => {
+  it('switches language and plays the language name', () => {
     const { controller, rails, audio } = createHarness();
     controller.handle({ type: 'tapFlag', language: 'de' });
     expect(rails.setLanguage).toHaveBeenCalledWith('de');
-    expect(audio.play).toHaveBeenCalledWith(['welcome/de']);
+    expect(audio.play).toHaveBeenCalledWith(['language/de']);
+  });
+
+  it('plays only the last tapped flag language name after three quick flag taps', () => {
+    const { controller, audio, rails } = createHarness();
+    controller.handle({ type: 'tapFlag', language: 'it' });
+    controller.handle({ type: 'tapFlag', language: 'fr' });
+    controller.handle({ type: 'tapFlag', language: 'ja' });
+    expect(vi.mocked(audio.play).mock.calls.at(-1)).toEqual([['language/ja']]);
+    expect(rails.setLanguage).toHaveBeenLastCalledWith('ja');
   });
 
   it('uses the chosen language for the animal name', () => {
@@ -213,7 +222,7 @@ describe('createController', () => {
     const { controller, calls } = createHarness();
     controller.handle({ type: 'tapCharacter', character: 'cat' });
     controller.handle({ type: 'tapFlag', language: 'en' });
-    expect(calls.slice(-3)).toEqual(['sing:cat:false', 'label:hide', 'play:welcome/en']);
+    expect(calls.slice(-3)).toEqual(['sing:cat:false', 'label:hide', 'play:language/en']);
   });
 });
 

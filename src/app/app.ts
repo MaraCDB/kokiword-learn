@@ -54,6 +54,10 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
       audio.unlock();
       void requestLandscape(document, screen);
     },
+    onWelcome: (welcomeLanguage) => {
+      audio.unlock();
+      void audio.play([`welcome/${welcomeLanguage}`]);
+    },
   });
   root.append(home.element, createRotateNotice());
   window.addEventListener('popstate', () => {

@@ -18,7 +18,8 @@ function rectAround(center: number): DOMRect {
 function mountHome() {
   const onOpen = vi.fn();
   const onFirstTap = vi.fn();
-  const home = createHome({ suitcases: SUITCASES, assetBase: '/base/', onOpen, onFirstTap });
+  const onWelcome = vi.fn();
+  const home = createHome({ suitcases: SUITCASES, assetBase: '/base/', onOpen, onFirstTap, onWelcome });
   document.body.append(home.element);
   const track = home.element.querySelector<HTMLElement>('.kw-track');
   const cases = [...home.element.querySelectorAll<HTMLElement>('.kw-case')];
@@ -32,7 +33,7 @@ function mountHome() {
     });
   };
   placeCenteredOn(0);
-  return { home, track, cases, onOpen, onFirstTap, scrollTo, placeCenteredOn };
+  return { home, track, cases, onOpen, onFirstTap, onWelcome, scrollTo, placeCenteredOn };
 }
 
 describe('carouselStyle', () => {
@@ -194,5 +195,17 @@ describe('createHome', () => {
     home.show();
     expect(home.element.hidden).toBe(false);
     expect(track.scrollLeft).toBe(120);
+  });
+
+  it('tells the tapped welcome language without opening a suitcase, and hops until the animation ends', () => {
+    const { home, onWelcome, onOpen } = mountHome();
+    const bubble = home.element.querySelector<HTMLElement>('.kw-welcome[data-language="es"]');
+    bubble?.click();
+    expect(onWelcome).toHaveBeenCalledTimes(1);
+    expect(onWelcome).toHaveBeenCalledWith('es');
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(bubble?.classList.contains('kw-welcome--hop')).toBe(true);
+    bubble?.dispatchEvent(new Event('animationend'));
+    expect(bubble?.classList.contains('kw-welcome--hop')).toBe(false);
   });
 });
