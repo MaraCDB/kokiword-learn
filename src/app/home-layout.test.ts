@@ -17,4 +17,9 @@ describe('home carousel layout', () => {
     expect(layerRule).toMatch(/pointer-events:\s*none/);
     expect(layerRule).toMatch(/z-index:\s*1/);
   });
+
+  it('keeps the browser from taking over a swipe that starts on a welcome bubble', () => {
+    const bubbleRule = css.match(/\.kw-welcome\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(bubbleRule).toMatch(/touch-action:\s*none/);
+  });
 });

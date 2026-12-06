@@ -26,7 +26,7 @@ export function carouselStyle(distance: number, trackWidth: number): { scale: nu
   return { scale: 1 - ratio * SCALE_DROP, opacity: 1 - ratio * OPACITY_DROP };
 }
 
-function createWelcomes(onWelcome: (language: LanguageCode) => void): HTMLElement {
+function createWelcomes(onWelcome: (language: LanguageCode) => void, track: HTMLElement): HTMLElement {
   const layer = document.createElement('div');
   layer.className = 'kw-welcomes';
   LANGUAGE_CODES.forEach((code, index) => {
@@ -41,7 +41,31 @@ function createWelcomes(onWelcome: (language: LanguageCode) => void): HTMLElemen
     label.style.setProperty('--dx', `${(index % 2 ? -1 : 1) * (2 + index)}cqw`);
     label.style.setProperty('--dy', `${((index % 3) - 1) * 3}cqw`);
     label.style.setProperty('--duration', `${3 + index * 0.45}s`);
+    let pressStartX: number | null = null;
+    let pressStartScroll = 0;
+    let swiped = false;
+    const endSwipe = () => {
+      pressStartX = null;
+      track.classList.remove('dragging');
+    };
+    label.addEventListener('pointerdown', (event) => {
+      pressStartX = event.clientX;
+      pressStartScroll = track.scrollLeft;
+      swiped = false;
+      label.setPointerCapture(event.pointerId);
+    });
+    label.addEventListener('pointermove', (event) => {
+      if (pressStartX === null) return;
+      const distance = event.clientX - pressStartX;
+      if (!swiped && Math.abs(distance) <= TAP_SLOP_PX) return;
+      swiped = true;
+      track.classList.add('dragging');
+      track.scrollLeft = pressStartScroll - distance;
+    });
+    label.addEventListener('pointerup', endSwipe);
+    label.addEventListener('pointercancel', endSwipe);
     label.addEventListener('click', () => {
+      if (swiped) return;
       onWelcome(code);
       label.classList.add('kw-welcome--hop');
     });
@@ -105,7 +129,7 @@ export function createHome(deps: {
     dots.append(dot);
     dotElements.push(dot);
   }
-  element.append(createWelcomes(onWelcome), track, dots);
+  element.append(createWelcomes(onWelcome, track), track, dots);
 
   let gestureConfirmed = false;
   let savedScroll = 0;

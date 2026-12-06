@@ -29,6 +29,7 @@
   text-transform: uppercase;
   animation: kw-drift var(--duration) ease-in-out infinite alternate;
   pointer-events: auto;
+  touch-action: none;
   cursor: pointer;
 }
 

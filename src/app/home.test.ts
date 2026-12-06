@@ -208,4 +208,68 @@ describe('createHome', () => {
     bubble?.dispatchEvent(new Event('animationend'));
     expect(bubble?.classList.contains('kw-welcome--hop')).toBe(false);
   });
+
+  describe('a press that starts on a welcome', () => {
+    function pressWelcome() {
+      const mounted = mountHome();
+      const bubble = mounted.home.element.querySelector<HTMLElement>('.kw-welcome[data-language="es"]');
+      if (!bubble) throw new Error('welcome missing');
+      Object.assign(bubble, { setPointerCapture: vi.fn() });
+      return { ...mounted, bubble };
+    }
+
+    it('scrolls the carousel by the drag distance past the slop, with snapping off until release', () => {
+      const { track, bubble } = pressWelcome();
+      track.scrollLeft = 50;
+      bubble.dispatchEvent(pointerEvent('pointerdown', 300, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointermove', 260, 'touch'));
+      expect(track.scrollLeft).toBe(90);
+      expect(track.classList.contains('dragging')).toBe(true);
+      bubble.dispatchEvent(pointerEvent('pointerup', 260, 'touch'));
+      expect(track.classList.contains('dragging')).toBe(false);
+      expect(track.scrollLeft).toBe(90);
+    });
+
+    it('does not scroll while the finger stays within the slop', () => {
+      const { track, bubble } = pressWelcome();
+      track.scrollLeft = 50;
+      bubble.dispatchEvent(pointerEvent('pointerdown', 300, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointermove', 300 - TAP_SLOP_PX, 'touch'));
+      expect(track.scrollLeft).toBe(50);
+      expect(track.classList.contains('dragging')).toBe(false);
+    });
+
+    it('does not tell the welcome or hop on the click that follows a swipe', () => {
+      const { bubble, onWelcome } = pressWelcome();
+      bubble.dispatchEvent(pointerEvent('pointerdown', 300, 'mouse'));
+      bubble.dispatchEvent(pointerEvent('pointermove', 200, 'mouse'));
+      bubble.dispatchEvent(pointerEvent('pointerup', 200, 'mouse'));
+      bubble.click();
+      expect(onWelcome).not.toHaveBeenCalled();
+      expect(bubble.classList.contains('kw-welcome--hop')).toBe(false);
+    });
+
+    it('still tells the welcome on a tap, also after an earlier swipe', () => {
+      const { bubble, onWelcome } = pressWelcome();
+      bubble.dispatchEvent(pointerEvent('pointerdown', 300, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointermove', 200, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointerup', 200, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointerdown', 100, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointerup', 103, 'touch'));
+      bubble.click();
+      expect(onWelcome).toHaveBeenCalledExactlyOnceWith('es');
+      expect(bubble.classList.contains('kw-welcome--hop')).toBe(true);
+    });
+
+    it('stops dragging when the browser cancels the pointer', () => {
+      const { track, bubble } = pressWelcome();
+      bubble.dispatchEvent(pointerEvent('pointerdown', 300, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointermove', 200, 'touch'));
+      bubble.dispatchEvent(pointerEvent('pointercancel', 200, 'touch'));
+      expect(track.classList.contains('dragging')).toBe(false);
+      const scrollAfterCancel = track.scrollLeft;
+      bubble.dispatchEvent(pointerEvent('pointermove', 100, 'touch'));
+      expect(track.scrollLeft).toBe(scrollAfterCancel);
+    });
+  });
 });
