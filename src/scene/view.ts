@@ -79,7 +79,10 @@ function placeBox(element: HTMLElement, box: Box, canvas: number): void {
   sizeBox(element, box, canvas);
 }
 
-function singingFile(stillFile: string): string {
+/**
+ * Returns the singing-pose image file that pairs with a character's still image file.
+ */
+export function singingFile(stillFile: string): string {
   return stillFile.replace(/(\.[^./]+)$/, '-sing$1');
 }
 

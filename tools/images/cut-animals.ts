@@ -112,5 +112,4 @@ const cropsFile = values.set === 'forest' ? 'src/scene/forest-animal-crops.json'
 const crops: Record<string, AnimalCrop> = {};
 for (const spec of specs) crops[spec.id] = await cutAnimal(spec);
 
-await writeFile(resolve(cropsFile), `${JSON.stringify(crops, null, 2)}
-`);
+await writeFile(resolve(cropsFile), `${JSON.stringify(crops, null, 2)}\n`);

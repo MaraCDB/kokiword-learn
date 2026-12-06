@@ -99,7 +99,7 @@ export function animalPosition(
 }
 
 /**
- * Depth row of the animal at `index` in `ANIMAL_IDS`: even indexes stand in front, odd indexes further back.
+ * Depth row of the animal at `index` in its suitcase's animal list: even indexes stand in front, odd indexes further back.
  */
 export function animalRowAt(index: number): AnimalRow {
   return index % 2 === 0 ? 'front' : 'back';
