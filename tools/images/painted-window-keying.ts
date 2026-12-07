@@ -87,6 +87,37 @@ export function paintedWindowMask(image: RawImage, sample: Box, limits: PaintedW
   return withHolesFilled(regrown.map((isRegrown, pixel) => isRegrown & painted[pixel]), width, height);
 }
 
+/**
+ * `mask` grown, inside `boxes` only, through the opaque pixels connected to it whose colour `isRemnant` accepts,
+ * then closed inside `boxes` with a square of `closeRadius` (notches narrower than `2 * closeRadius + 1` pixels
+ * get filled) and with its enclosed holes filled: takes in the painting bits the palette missed on the window edges.
+ */
+export function growIntoRemnants(
+  image: RawImage,
+  mask: Uint8Array,
+  boxes: readonly Box[],
+  isRemnant: (red: number, green: number, blue: number) => boolean,
+  closeRadius = 0,
+): Uint8Array {
+  const { rgba, width, height } = image;
+  const inBoxes = new Uint8Array(width * height);
+  for (const box of boxes) {
+    for (const pixel of boxPixels(box, width)) inBoxes[pixel] = 1;
+  }
+  const canEnter = (pixel: number) =>
+    mask[pixel] === 1 ||
+    (inBoxes[pixel] === 1 &&
+      rgba[pixel * 4 + 3] === OPAQUE &&
+      isRemnant(rgba[pixel * 4], rgba[pixel * 4 + 1], rgba[pixel * 4 + 2]));
+  const seeds: number[] = [];
+  mask.forEach((isInside, pixel) => {
+    if (isInside) seeds.push(pixel);
+  });
+  const grown = floodFrom(seeds, width, height, canEnter);
+  const closed = squareFilter(squareFilter(grown, width, height, closeRadius, 'any'), width, height, closeRadius, 'all');
+  return withHolesFilled(grown.map((isGrown, pixel) => isGrown | (closed[pixel] & inBoxes[pixel])), width, height);
+}
+
 function withHolesFilled(mask: Uint8Array, width: number, height: number): Uint8Array {
   const outside = floodFromEdges(width, height, (pixel) => mask[pixel] === 0);
   return outside.map((isOutside) => (isOutside ? 0 : 1));

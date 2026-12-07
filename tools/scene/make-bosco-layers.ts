@@ -1,9 +1,81 @@
 import { resolve } from 'node:path';
+import sharp from 'sharp';
 import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES } from '../../src/content/forest-animals';
-import { animalRowAt, layerFileName, writeForestAnimalLayer } from './canvas-layers';
+import type { Box } from '../../src/scene/box';
+import { kokiPath, writeImage } from '../images/sharp-io';
+import { animalRowAt, blankCanvas, layerFileName, placeOnCanvas, rowLayoutFor, writeForestAnimalLayer } from './canvas-layers';
 import { openSuitcaseArgument, removeLayerFiles, writePaintedSuitcaseLayers } from './painted-suitcase-layers';
+import { cutFromSheet, scaled, scatterTufts, type PropPlacement, type TuftVariation } from './sheet-props';
 
 const OUTPUT_FOLDER = resolve('assets-src/bosco');
+const DETAILS_SHEET = kokiPath('Ambienti', 'Bosco notte', 'dettagli_bosco.jpg');
+const BACK_GRASS_NAME = 'ciuffi';
+const FRONT_GRASS_NAME = 'erba';
+const HORIZON_Y = 540;
+
+const PROPS: PropPlacement[] = [
+  { name: 'quercia', sheet: DETAILS_SHEET, source: { left: 40, top: 41, width: 578, height: 507 }, left: 150, top: HORIZON_Y - 250, height: 250 },
+  { name: 'alberello', sheet: DETAILS_SHEET, source: { left: 553, top: 67, width: 212, height: 314 }, left: 700, top: HORIZON_Y - 190, height: 190 },
+  { name: 'cespuglio', sheet: DETAILS_SHEET, source: { left: 70, top: 702, width: 215, height: 138 }, left: 160, top: HORIZON_Y - 50, height: 52 },
+  { name: 'cespuglio2', sheet: DETAILS_SHEET, source: { left: 60, top: 550, width: 182, height: 132 }, left: 800, top: HORIZON_Y - 58, height: 60 },
+  { name: 'felce', sheet: DETAILS_SHEET, source: { left: 280, top: 732, width: 100, height: 108 }, left: 600, top: HORIZON_Y - 46, height: 48 },
+];
+
+const GRASS_SOURCES: Box[] = [
+  { left: 445, top: 743, width: 95, height: 105 },
+  { left: 925, top: 323, width: 46, height: 64 },
+  { left: 189, top: 498, width: 38, height: 41 },
+  { left: 390, top: 756, width: 55, height: 75 },
+  { left: 257, top: 907, width: 64, height: 76 },
+  { left: 732, top: 907, width: 47, height: 72 },
+  { left: 74, top: 457, width: 95, height: 79 },
+  { left: 411, top: 862, width: 35, height: 21 },
+  { left: 790, top: 857, width: 43, height: 26 },
+];
+
+const GRASS_VARIATIONS: TuftVariation[] = [
+  { source: 0, height: 28, flip: false },
+  { source: 3, height: 26, flip: false },
+  { source: 7, height: 12, flip: false },
+  { source: 1, height: 24, flip: true },
+  { source: 4, height: 28, flip: false },
+  { source: 0, height: 24, flip: true },
+  { source: 6, height: 26, flip: false },
+  { source: 8, height: 13, flip: true },
+  { source: 5, height: 28, flip: false },
+  { source: 2, height: 22, flip: true },
+];
+
+const BACK_GRASS_VARIATIONS: TuftVariation[] = [
+  { source: 0, height: 18, flip: false },
+  { source: 4, height: 18, flip: true },
+  { source: 2, height: 16, flip: false },
+  { source: 7, height: 9, flip: false },
+  { source: 3, height: 18, flip: true },
+];
+
+const FRONT_GRASS_BLEED = 4;
+const BACK_GRASS_DROP = 20;
+const BACK_GRASS_SPAN_MARGIN = 6;
+
+const EDGE_REMNANT_BOXES: Box[] = [
+  { left: 143, top: 520, width: 737, height: 52 },
+  { left: 92, top: 665, width: 85, height: 68 },
+  { left: 100, top: 700, width: 838, height: 30 },
+  { left: 825, top: 688, width: 113, height: 40 },
+  { left: 146, top: 412, width: 14, height: 22 },
+  { left: 868, top: 450, width: 16, height: 24 },
+];
+const EDGE_REMNANT_CLOSE_RADIUS = 16;
+const REMNANT_GREEN_OVER_RED = 20;
+const REMNANT_OUTLINE_GREEN_OVER_RED = 5;
+const REMNANT_PALE_CHANNEL = 150;
+const REMNANT_BLUE_UNDER_GREEN = 10;
+
+const isPaintingRemnant = (red: number, green: number, blue: number) =>
+  green - red >= REMNANT_GREEN_OVER_RED ||
+  (green - red >= REMNANT_OUTLINE_GREEN_OVER_RED && green >= blue) ||
+  (Math.min(red, green, blue) >= REMNANT_PALE_CHANNEL && blue >= green - REMNANT_BLUE_UNDER_GREEN);
 
 const frontAnimals = FOREST_ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'front');
 const backAnimals = FOREST_ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'back');
@@ -11,8 +83,11 @@ const layerNames = [
   'fondale',
   'terreno',
   'valigia',
+  ...PROPS.map((prop) => prop.name),
   ...backAnimals.map((animalId) => FOREST_ANIMAL_SOURCE_NAMES[animalId]),
+  BACK_GRASS_NAME,
   ...frontAnimals.map((animalId) => FOREST_ANIMAL_SOURCE_NAMES[animalId]),
+  FRONT_GRASS_NAME,
 ];
 
 const openSuitcaseFile = openSuitcaseArgument('Usage: npm run scene:bosco -- --suitcase <painted open suitcase png>');
@@ -26,6 +101,7 @@ const windows = await writePaintedSuitcaseLayers(
     baseSample: { left: 175, top: 568, width: 680, height: 145 },
     limits: { colourBitsDropped: 3, minColourCount: 20, bridgeRadius: 3 },
     overscanFactor: 1.06,
+    edgeRemnants: { boxes: EDGE_REMNANT_BOXES, isRemnant: isPaintingRemnant, closeRadius: EDGE_REMNANT_CLOSE_RADIUS },
   },
   {
     backdropFile: layerFile('fondale'),
@@ -36,7 +112,38 @@ const windows = await writePaintedSuitcaseLayers(
   },
 );
 
-for (const animalId of [...backAnimals, ...frontAnimals]) {
-  const row = animalRowAt(FOREST_ANIMAL_IDS.indexOf(animalId));
-  await writeForestAnimalLayer(animalId, row, layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
+for (const prop of PROPS) {
+  const { data } = await scaled(await cutFromSheet(prop.sheet, prop.source, true), prop.height, prop.flip);
+  await placeOnCanvas(data, prop.left, prop.top, layerFile(prop.name));
 }
+
+const grassCutOuts = await Promise.all(GRASS_SOURCES.map((source) => cutFromSheet(DETAILS_SHEET, source, true)));
+const rows = rowLayoutFor(windows.base);
+
+const backTufts: sharp.OverlayOptions[] = [];
+for (const animalId of backAnimals) {
+  const box = await writeForestAnimalLayer(animalId, 'back', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
+  backTufts.push(
+    ...(await scatterTufts(
+      grassCutOuts,
+      BACK_GRASS_VARIATIONS,
+      box.left - BACK_GRASS_SPAN_MARGIN,
+      box.left + box.width + BACK_GRASS_SPAN_MARGIN,
+      rows.back.pawLine + BACK_GRASS_DROP,
+    )),
+  );
+}
+await writeImage(blankCanvas().composite(backTufts).png(), layerFile(BACK_GRASS_NAME));
+
+for (const animalId of frontAnimals) {
+  await writeForestAnimalLayer(animalId, 'front', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
+}
+
+const frontTufts = await scatterTufts(
+  grassCutOuts,
+  GRASS_VARIATIONS,
+  windows.base.left,
+  windows.base.left + windows.base.width,
+  windows.base.top + windows.base.height + FRONT_GRASS_BLEED,
+);
+await writeImage(blankCanvas().composite(frontTufts).png(), layerFile(FRONT_GRASS_NAME));

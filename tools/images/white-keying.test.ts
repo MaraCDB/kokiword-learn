@@ -73,6 +73,14 @@ describe('keyWhite', () => {
     expect(Array.from(image.rgba.slice((5 * 12 + 5) * 4, (5 * 12 + 5) * 4 + 3))).toEqual(WHITE);
   });
 
+  it('clears white areas enclosed by an outline when asked to, keeping the outline', () => {
+    const image = ringImage(12, WHITE);
+    keyWhite(image.rgba, image.width, image.height, true);
+    expect(alphaAt(image, 5, 5)).toBe(0);
+    expect(alphaAt(image, 4, 6)).toBe(0);
+    expect(alphaAt(image, 2, 6)).toBe(255);
+  });
+
   it('gives an antialiased edge pixel partial alpha and removes the white from its colour', () => {
     const image = imageFrom([[WHITE, [200, 200, 200], OUTLINE, OUTLINE, OUTLINE]]);
     keyWhite(image.rgba, image.width, image.height);

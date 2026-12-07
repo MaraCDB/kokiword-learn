@@ -31,9 +31,10 @@ export function whiteEdgeAlpha(r: number, g: number, b: number): number {
 /**
  * Makes the white background of an RGBA buffer transparent: floods from the image border through near-white,
  * low-saturation pixels, then gives the pixels within a narrow band of the flood a soft alpha with the white removed.
- * The band stops at the first fully opaque pixel, so white areas enclosed by an outline stay opaque.
+ * The band stops at the first fully opaque pixel, so white areas enclosed by an outline stay opaque,
+ * unless `keyEnclosed` is set: then every near-white pixel counts as background, enclosed gaps included.
  */
-export function keyWhite(rgba: Uint8Array, width: number, height: number): void {
+export function keyWhite(rgba: Uint8Array, width: number, height: number, keyEnclosed = false): void {
   const isNearWhite = (pixel: number) => {
     const red = rgba[pixel * 4];
     const green = rgba[pixel * 4 + 1];
@@ -41,7 +42,9 @@ export function keyWhite(rgba: Uint8Array, width: number, height: number): void 
     const lowest = Math.min(red, green, blue);
     return lowest >= WHITE_MIN_CHANNEL && Math.max(red, green, blue) - lowest <= WHITE_MAX_CHROMA;
   };
-  const background = floodFromEdges(width, height, isNearWhite);
+  const background = keyEnclosed
+    ? Uint8Array.from({ length: width * height }, (_, pixel) => (isNearWhite(pixel) ? 1 : 0))
+    : floodFromEdges(width, height, isNearWhite);
   const edgeAlpha = new Int16Array(width * height).fill(-1);
   let frontier: number[] = [];
   background.forEach((isBackground, pixel) => {

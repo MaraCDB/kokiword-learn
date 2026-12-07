@@ -4,6 +4,7 @@ import type { Box } from '../../src/scene/box';
 import {
   clearMasked,
   extendBeyondMask,
+  growIntoRemnants,
   paintedWindowMask,
   type PaintedWindowLimits,
 } from '../images/painted-window-keying';
@@ -14,11 +15,18 @@ import { parseLayerFileName } from './layers';
 
 const SUITCASE_OPTION = '--suitcase';
 
+export interface EdgeRemnants {
+  boxes: Box[];
+  isRemnant(red: number, green: number, blue: number): boolean;
+  closeRadius: number;
+}
+
 export interface PaintedSuitcaseKeying {
   lidSample: Box;
   baseSample: Box;
   limits: PaintedWindowLimits;
   overscanFactor: number;
+  edgeRemnants?: EdgeRemnants;
 }
 
 export interface PaintedSuitcaseOutputs {
@@ -51,6 +59,7 @@ export async function removeLayerFiles(folder: string): Promise<void> {
 /**
  * Keys the painted lid and base interiors out of an open suitcase, writes the suitcase with empty windows,
  * its window masks and boxes, then the two interiors overscanned around their windows as backdrop and ground.
+ * With `edgeRemnants`, each window also takes in the painting bits left on its edges inside the given boxes.
  */
 export async function writePaintedSuitcaseLayers(
   openSuitcaseFile: string,
@@ -58,8 +67,18 @@ export async function writePaintedSuitcaseLayers(
   outputs: PaintedSuitcaseOutputs,
 ): Promise<SuitcaseWindows> {
   const suitcase = await readRgba(resolve(openSuitcaseFile));
-  const lidMask = paintedWindowMask(suitcase, keying.lidSample, keying.limits);
-  const baseMask = paintedWindowMask(suitcase, keying.baseSample, keying.limits);
+  const withRemnants = (mask: Uint8Array) =>
+    keying.edgeRemnants
+      ? growIntoRemnants(
+          suitcase,
+          mask,
+          keying.edgeRemnants.boxes,
+          keying.edgeRemnants.isRemnant,
+          keying.edgeRemnants.closeRadius,
+        )
+      : mask;
+  const lidMask = withRemnants(paintedWindowMask(suitcase, keying.lidSample, keying.limits));
+  const baseMask = withRemnants(paintedWindowMask(suitcase, keying.baseSample, keying.limits));
   const lidPainting = extendBeyondMask(suitcase, lidMask);
   const basePainting = extendBeyondMask(suitcase, baseMask);
   clearMasked(suitcase, [lidMask, baseMask]);

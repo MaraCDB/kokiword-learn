@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearMasked, extendBeyondMask, paintedWindowMask } from './painted-window-keying';
+import { clearMasked, extendBeyondMask, growIntoRemnants, paintedWindowMask } from './painted-window-keying';
 import type { RawImage } from './sharp-io';
 
 type Colour = [number, number, number, number];
@@ -51,6 +51,40 @@ describe('paintedWindowMask', () => {
     expect(insideWindow(mask, 14, 18)).toBe(false);
     expect(insideWindow(mask, 14, 20)).toBe(false);
     expect(mask.reduce((sum, inside) => sum + inside, 0)).toBe(20 * 14);
+  });
+});
+
+describe('growIntoRemnants', () => {
+  const REMNANT_BOX = { left: 25, top: 5, width: 3, height: 5 };
+  const isGreen = (red: number, green: number) => green - red >= 100;
+
+  function suitcaseWithRemnants(): RawImage {
+    const image = paintedSuitcase();
+    paint(image, 25, 6, 2, 1, ODD_SPOT);
+    paint(image, 25, 8, 1, 1, ODD_SPOT);
+    paint(image, 25, 12, 1, 1, ODD_SPOT);
+    paint(image, 3, 6, 1, 1, ODD_SPOT);
+    return image;
+  }
+
+  it('takes in the remnants touching the window inside the boxes, and nothing else', () => {
+    const image = suitcaseWithRemnants();
+    const grown = growIntoRemnants(image, paintedWindowMask(image, SAMPLE, LIMITS), [REMNANT_BOX], isGreen);
+    expect(insideWindow(grown, 25, 6)).toBe(true);
+    expect(insideWindow(grown, 26, 6)).toBe(true);
+    expect(insideWindow(grown, 25, 8)).toBe(true);
+    expect(insideWindow(grown, 25, 7)).toBe(false);
+    expect(insideWindow(grown, 25, 12)).toBe(false);
+    expect(insideWindow(grown, 3, 6)).toBe(false);
+    expect(grown.reduce((sum, inside) => sum + inside, 0)).toBe(20 * 14 + 3);
+  });
+
+  it('fills the narrow notches between remnants when closing', () => {
+    const image = suitcaseWithRemnants();
+    const grown = growIntoRemnants(image, paintedWindowMask(image, SAMPLE, LIMITS), [REMNANT_BOX], isGreen, 1);
+    expect(insideWindow(grown, 25, 7)).toBe(true);
+    expect(insideWindow(grown, 25, 12)).toBe(false);
+    expect(insideWindow(grown, 27, 3)).toBe(false);
   });
 });
 

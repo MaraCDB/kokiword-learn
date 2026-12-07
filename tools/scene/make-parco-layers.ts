@@ -4,9 +4,7 @@ import sharp from 'sharp';
 import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES } from '../../src/content/animals';
 import type { Box } from '../../src/scene/box';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
-import { alphaBounds } from '../images/keying';
-import { fromRgba, kokiPath, readRgba, writeImage } from '../images/sharp-io';
-import { keepLargestRegion, keyWhite } from '../images/white-keying';
+import { kokiPath, writeImage } from '../images/sharp-io';
 import {
   BACK_PAW_LINE,
   animalRowAt,
@@ -17,6 +15,7 @@ import {
   writeAnimalLayer,
 } from './canvas-layers';
 import { parseLayerFileName } from './layers';
+import { cutFromSheet, scaled, scatterTufts, type PropPlacement, type TuftVariation } from './sheet-props';
 
 const OUTPUT_FOLDER = resolve('assets-src/parco');
 const PARCO_FOLDER = ['Ambienti', 'Parco'];
@@ -31,15 +30,6 @@ const STANDING_LINE_Y = 590;
 const BACK_GRASS_NAME = 'ciuffi';
 const FRONT_GRASS_NAME = 'erba';
 const SKIPPED_ORDER = 7;
-
-interface PropPlacement {
-  name: string;
-  sheet: string;
-  source: Box;
-  left: number;
-  top: number;
-  height: number;
-}
 
 const PROPS: PropPlacement[] = [
   { name: 'sole', sheet: DETAILS_SHEET, source: { left: 67, top: 77, width: 238, height: 238 }, left: 186, top: 158, height: 110 },
@@ -56,7 +46,7 @@ const GRASS_SOURCES: { sheet: string; source: Box }[] = [
   { sheet: DETAILS_SHEET_2, source: { left: 382, top: 747, width: 71, height: 92 } },
 ];
 
-const GRASS_VARIATIONS: { source: number; height: number; flip: boolean }[] = [
+const GRASS_VARIATIONS: TuftVariation[] = [
   { source: 0, height: 50, flip: false },
   { source: 1, height: 46, flip: false },
   { source: 0, height: 42, flip: true },
@@ -67,7 +57,7 @@ const GRASS_VARIATIONS: { source: number; height: number; flip: boolean }[] = [
   { source: 1, height: 52, flip: true },
 ];
 
-const BACK_GRASS_VARIATIONS: { source: number; height: number; flip: boolean }[] = [
+const BACK_GRASS_VARIATIONS: TuftVariation[] = [
   { source: 0, height: 36, flip: false },
   { source: 2, height: 32, flip: true },
   { source: 1, height: 38, flip: false },
@@ -79,23 +69,10 @@ const BACK_GRASS_VARIATIONS: { source: number; height: number; flip: boolean }[]
 const GRASS_BOTTOM_Y = 690;
 const BACK_GRASS_BOTTOM_Y = BACK_PAW_LINE + 4;
 const BACK_GRASS_SPAN_MARGIN = 6;
-const GRASS_STEP_FRACTION = 0.72;
 const GRASS_START_X = windows.base.left - 4;
 const GRASS_END_X = windows.base.left + windows.base.width + 4;
 
-async function cutFromSheet(sheet: string, source: Box): Promise<Buffer> {
-  const image = await readRgba(kokiPath(...PARCO_FOLDER, sheet), source);
-  keyWhite(image.rgba, image.width, image.height);
-  keepLargestRegion(image.rgba, image.width, image.height);
-  const bounds = alphaBounds(image.rgba, image.width, image.height, 0);
-  if (!bounds) throw new Error(`Nothing left after keying ${sheet} at ${JSON.stringify(source)}`);
-  return fromRgba(image).extract(bounds).png().toBuffer();
-}
-
-async function scaled(cutOut: Buffer, height: number, flip = false): Promise<{ data: Buffer; width: number }> {
-  const { data, info } = await sharp(cutOut).resize({ height }).flop(flip).png().toBuffer({ resolveWithObject: true });
-  return { data, width: info.width };
-}
+const sheetFile = (sheet: string) => kokiPath(...PARCO_FOLDER, sheet);
 
 const frontAnimals = ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'front');
 const backAnimals = ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'back');
@@ -118,23 +95,6 @@ function layerFile(name: string): string {
   return resolve(OUTPUT_FOLDER, layerFileName(order, name));
 }
 
-async function scatterTufts(
-  cutOuts: Buffer[],
-  variations: typeof GRASS_VARIATIONS,
-  startX: number,
-  endX: number,
-  bottomY: number,
-): Promise<sharp.OverlayOptions[]> {
-  const tufts: sharp.OverlayOptions[] = [];
-  for (let left = startX, index = 0; left < endX; index++) {
-    const variation = variations[index % variations.length];
-    const tuft = await scaled(cutOuts[variation.source], variation.height, variation.flip);
-    tufts.push({ input: tuft.data, left: Math.min(left, endX - tuft.width), top: bottomY - variation.height });
-    left += Math.round(tuft.width * GRASS_STEP_FRACTION);
-  }
-  return tufts;
-}
-
 for (const file of await readdir(OUTPUT_FOLDER).catch(() => [])) {
   if (parseLayerFileName(file)) await rm(resolve(OUTPUT_FOLDER, file));
 }
@@ -145,11 +105,11 @@ await coverWindow(sharp(paintedSuitcase).extract(BASE_INTERIOR), windows.base, l
 await writeImage(sharp(kokiPath('valigia_vuota_mockup.png')).png(), layerFile('valigia'));
 
 for (const prop of PROPS) {
-  const { data } = await scaled(await cutFromSheet(prop.sheet, prop.source), prop.height);
+  const { data } = await scaled(await cutFromSheet(sheetFile(prop.sheet), prop.source), prop.height);
   await placeOnCanvas(data, prop.left, prop.top, layerFile(prop.name));
 }
 
-const grassCutOuts = await Promise.all(GRASS_SOURCES.map(({ sheet, source }) => cutFromSheet(sheet, source)));
+const grassCutOuts = await Promise.all(GRASS_SOURCES.map(({ sheet, source }) => cutFromSheet(sheetFile(sheet), source)));
 
 const backAnimalBoxes: Box[] = [];
 for (const animalId of backAnimals) {
