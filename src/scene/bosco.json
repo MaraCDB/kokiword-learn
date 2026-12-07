@@ -68,9 +68,9 @@
       "file": "scene/bosco/quercia.webp",
       "box": {
         "left": 150,
-        "top": 290,
-        "width": 285,
-        "height": 250
+        "top": 307,
+        "width": 314,
+        "height": 275
       },
       "depth": 0.37,
       "maxShift": null
@@ -81,10 +81,10 @@
       "role": "prop",
       "file": "scene/bosco/alberello.webp",
       "box": {
-        "left": 700,
-        "top": 350,
-        "width": 128,
-        "height": 190
+        "left": 728,
+        "top": 347,
+        "width": 159,
+        "height": 235
       },
       "depth": 0.43,
       "maxShift": null
@@ -95,7 +95,7 @@
       "role": "prop",
       "file": "scene/bosco/cespuglio.webp",
       "box": {
-        "left": 160,
+        "left": 470,
         "top": 490,
         "width": 81,
         "height": 52
@@ -109,7 +109,7 @@
       "role": "prop",
       "file": "scene/bosco/cespuglio2.webp",
       "box": {
-        "left": 800,
+        "left": 152,
         "top": 482,
         "width": 83,
         "height": 60

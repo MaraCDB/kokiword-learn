@@ -12,12 +12,13 @@ const DETAILS_SHEET = kokiPath('Ambienti', 'Bosco notte', 'dettagli_bosco.jpg');
 const BACK_GRASS_NAME = 'ciuffi';
 const FRONT_GRASS_NAME = 'erba';
 const HORIZON_Y = 540;
+const MEADOW_STANDING_Y = 582;
 
 const PROPS: PropPlacement[] = [
-  { name: 'quercia', sheet: DETAILS_SHEET, source: { left: 40, top: 41, width: 578, height: 507 }, left: 150, top: HORIZON_Y - 250, height: 250 },
-  { name: 'alberello', sheet: DETAILS_SHEET, source: { left: 553, top: 67, width: 212, height: 314 }, left: 700, top: HORIZON_Y - 190, height: 190 },
-  { name: 'cespuglio', sheet: DETAILS_SHEET, source: { left: 70, top: 702, width: 215, height: 138 }, left: 160, top: HORIZON_Y - 50, height: 52 },
-  { name: 'cespuglio2', sheet: DETAILS_SHEET, source: { left: 60, top: 550, width: 182, height: 132 }, left: 800, top: HORIZON_Y - 58, height: 60 },
+  { name: 'quercia', sheet: DETAILS_SHEET, source: { left: 40, top: 41, width: 578, height: 507 }, left: 150, top: MEADOW_STANDING_Y - 275, height: 275 },
+  { name: 'alberello', sheet: DETAILS_SHEET, source: { left: 553, top: 67, width: 212, height: 314 }, left: 728, top: MEADOW_STANDING_Y - 235, height: 235 },
+  { name: 'cespuglio', sheet: DETAILS_SHEET, source: { left: 70, top: 702, width: 215, height: 138 }, left: 470, top: HORIZON_Y - 50, height: 52 },
+  { name: 'cespuglio2', sheet: DETAILS_SHEET, source: { left: 60, top: 550, width: 182, height: 132 }, left: 152, top: HORIZON_Y - 58, height: 60 },
   { name: 'felce', sheet: DETAILS_SHEET, source: { left: 280, top: 732, width: 100, height: 108 }, left: 600, top: HORIZON_Y - 46, height: 48 },
 ];
 
