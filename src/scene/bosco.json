@@ -167,10 +167,10 @@
       "role": "prop",
       "file": "scene/bosco/ciuffi.webp",
       "box": {
-        "left": 296,
-        "top": 629,
-        "width": 461,
-        "height": 18
+        "left": 306,
+        "top": 583,
+        "width": 451,
+        "height": 64
       },
       "depth": 0.77,
       "maxShift": null
@@ -181,7 +181,7 @@
       "role": "animal",
       "file": "animals/wolf.webp",
       "box": {
-        "left": 115.17,
+        "left": 155.17,
         "top": 564.43,
         "width": 115.3,
         "height": 140.08
@@ -196,10 +196,10 @@
       "role": "animal",
       "file": "animals/frog.webp",
       "box": {
-        "left": 433.09,
-        "top": 537,
-        "width": 173.92,
-        "height": 167.78
+        "left": 442.87,
+        "top": 556.34,
+        "width": 154.45,
+        "height": 149
       },
       "depth": 0.89,
       "maxShift": null,

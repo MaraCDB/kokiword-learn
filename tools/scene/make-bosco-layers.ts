@@ -23,12 +23,13 @@ const BACK_GRASS_NAME = 'ciuffi';
 const FRONT_GRASS_NAME = 'erba';
 const HORIZON_Y = 540;
 const MEADOW_STANDING_Y = 582;
+const BUSH_SOURCE: Box = { left: 60, top: 550, width: 182, height: 132 };
 
 const PROPS: PropPlacement[] = [
   { name: 'quercia', sheet: DETAILS_SHEET, source: { left: 40, top: 41, width: 578, height: 507 }, left: 150, top: MEADOW_STANDING_Y - 275, height: 275 },
   { name: 'alberello', sheet: DETAILS_SHEET, source: { left: 553, top: 67, width: 212, height: 314 }, left: 728, top: MEADOW_STANDING_Y - 235, height: 235 },
-  { name: 'cespuglio', sheet: DETAILS_SHEET, source: { left: 60, top: 550, width: 182, height: 132 }, left: 470, top: HORIZON_Y - 46, height: 48, flip: true },
-  { name: 'cespuglio2', sheet: DETAILS_SHEET, source: { left: 60, top: 550, width: 182, height: 132 }, left: 152, top: HORIZON_Y - 58, height: 60 },
+  { name: 'cespuglio', sheet: DETAILS_SHEET, source: BUSH_SOURCE, left: 470, top: HORIZON_Y - 46, height: 48, flip: true },
+  { name: 'cespuglio2', sheet: DETAILS_SHEET, source: BUSH_SOURCE, left: 152, top: HORIZON_Y - 58, height: 60 },
   { name: 'felce', sheet: DETAILS_SHEET, source: { left: 280, top: 732, width: 100, height: 108 }, left: 600, top: HORIZON_Y - 46, height: 48 },
 ];
 
@@ -90,7 +91,10 @@ const isPaintingRemnant = (red: number, green: number, blue: number) =>
 
 const OAK_NAME = 'quercia';
 const OWL_PERCH = { centerX: 370, feetY: 495 };
-const meadowAnimals = FOREST_ANIMAL_IDS.filter((animalId) => animalId !== 'owl' && animalId !== 'wolf');
+const WOLF_SHIFT_RIGHT = 40;
+const MEADOW_BUSH = { centerX: 350, height: 64, flip: true };
+const PLACED_BY_HAND: readonly ForestAnimalId[] = ['owl', 'wolf', 'frog'];
+const meadowAnimals = FOREST_ANIMAL_IDS.filter((animalId) => !PLACED_BY_HAND.includes(animalId));
 const frontAnimals = meadowAnimals.filter((animalId) => animalRowAt(FOREST_ANIMAL_IDS.indexOf(animalId)) === 'front');
 const backAnimals = meadowAnimals.filter((animalId) => animalRowAt(FOREST_ANIMAL_IDS.indexOf(animalId)) === 'back');
 const layerNames = [
@@ -101,6 +105,7 @@ const layerNames = [
   ...backAnimals.map((animalId) => FOREST_ANIMAL_SOURCE_NAMES[animalId]),
   BACK_GRASS_NAME,
   FOREST_ANIMAL_SOURCE_NAMES.wolf,
+  FOREST_ANIMAL_SOURCE_NAMES.frog,
   ...frontAnimals.map((animalId) => FOREST_ANIMAL_SOURCE_NAMES[animalId]),
   FRONT_GRASS_NAME,
 ];
@@ -148,22 +153,30 @@ await placeOnCanvas(
 const wolf = await forestAnimalCutOut('wolf', rows.back.height);
 await placeOnCanvas(
   wolf.data,
-  slotLeft('owl', wolf.width, 'front'),
+  slotLeft('owl', wolf.width, 'front') + WOLF_SHIFT_RIGHT,
   rows.front.pawLine - rows.back.height,
   layerFile(FOREST_ANIMAL_SOURCE_NAMES.wolf),
 );
 
-const formerWolfLeft = slotLeft('wolf', wolf.width, 'back');
-const backTufts: sharp.OverlayOptions[] = await scatterTufts(
-  grassCutOuts,
-  BACK_GRASS_VARIATIONS,
-  formerWolfLeft - BACK_GRASS_SPAN_MARGIN,
-  formerWolfLeft + wolf.width + BACK_GRASS_SPAN_MARGIN,
-  rows.back.pawLine + BACK_GRASS_DROP,
+const frog = await forestAnimalCutOut('frog', rows.back.height);
+await placeOnCanvas(
+  frog.data,
+  slotLeft('frog', frog.width, 'front'),
+  rows.front.pawLine - rows.back.height,
+  layerFile(FOREST_ANIMAL_SOURCE_NAMES.frog),
 );
+
+const meadowBush = await scaled(await cutFromSheet(DETAILS_SHEET, BUSH_SOURCE, true), MEADOW_BUSH.height, MEADOW_BUSH.flip);
+const backMeadowDetails: sharp.OverlayOptions[] = [
+  {
+    input: meadowBush.data,
+    left: Math.round(MEADOW_BUSH.centerX - meadowBush.width / 2),
+    top: rows.back.pawLine + BACK_GRASS_DROP - MEADOW_BUSH.height,
+  },
+];
 for (const animalId of backAnimals) {
   const box = await writeForestAnimalLayer(animalId, 'back', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
-  backTufts.push(
+  backMeadowDetails.push(
     ...(await scatterTufts(
       grassCutOuts,
       BACK_GRASS_VARIATIONS,
@@ -173,7 +186,7 @@ for (const animalId of backAnimals) {
     )),
   );
 }
-await writeImage(blankCanvas().composite(backTufts).png(), layerFile(BACK_GRASS_NAME));
+await writeImage(blankCanvas().composite(backMeadowDetails).png(), layerFile(BACK_GRASS_NAME));
 
 for (const animalId of frontAnimals) {
   await writeForestAnimalLayer(animalId, 'front', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);

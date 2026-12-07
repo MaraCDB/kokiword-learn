@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from '../content/animals';
-import { FOREST_ANIMAL_IDS } from '../content/forest-animals';
+import { FOREST_ANIMAL_IDS, type ForestAnimalId } from '../content/forest-animals';
 import { NUMBER_IDS, digitColor } from '../content/numbers';
 import { labelAnchor } from '../scene/label';
 import { BOSCO } from './bosco';
 import { SUITCASES } from './index';
+
+const boscoLayerOf = (id: string) => {
+  const found = BOSCO.manifest.layers.find((layer) => layer.id === id);
+  if (!found) throw new Error(`No ${id} layer`);
+  return found;
+};
+
+const boscoStillOf = (animal: ForestAnimalId) => {
+  const { box } = boscoLayerOf(animal);
+  const crop = BOSCO.cast.crop(animal);
+  const scale = box.height / crop.crop.height;
+  const feet = labelAnchor(box, crop, 0);
+  return { feetX: feet.x, feetY: feet.y, left: box.left + crop.still.left * scale, height: crop.still.height * scale };
+};
 
 describe('SUITCASES', () => {
   it('lists the parco, the teatro and the bosco in that order', () => {
@@ -31,31 +45,36 @@ describe('SUITCASES', () => {
   });
 
   it('perches the owl on the oak and stands the wolf front-left on the meadow', () => {
-    const { layers, windows } = BOSCO.manifest;
-    const layerOf = (id: string) => {
-      const found = layers.find((layer) => layer.id === id);
-      if (!found) throw new Error(`No ${id} layer`);
-      return found;
-    };
-    const stillOf = (animal: 'owl' | 'wolf' | 'cricket' | 'frog') => {
-      const { box } = layerOf(animal);
-      const crop = BOSCO.cast.crop(animal);
-      const scale = box.height / crop.crop.height;
-      const feet = labelAnchor(box, crop, 0);
-      return { feetX: feet.x, feetY: feet.y, height: crop.still.height * scale };
-    };
-    const oak = layerOf('quercia');
-    const owl = stillOf('owl');
-    const wolf = stillOf('wolf');
+    const { windows } = BOSCO.manifest;
+    const oak = boscoLayerOf('quercia');
+    const owl = boscoStillOf('owl');
+    const wolf = boscoStillOf('wolf');
 
-    expect(layerOf('owl').order).toBe(oak.order + 1);
+    expect(boscoLayerOf('owl').order).toBe(oak.order + 1);
     expect(owl.feetX).toBeGreaterThan(oak.box.left);
     expect(owl.feetX).toBeLessThan(oak.box.left + oak.box.width);
     expect(owl.feetY).toBeLessThan(windows.base.top);
-    expect(owl.height).toBeGreaterThanOrEqual(stillOf('cricket').height - 0.5);
-    expect(layerOf('wolf').order).toBeGreaterThan(layerOf('ciuffi').order);
+    expect(owl.height).toBeGreaterThanOrEqual(boscoStillOf('cricket').height - 0.5);
+    expect(boscoLayerOf('wolf').order).toBeGreaterThan(boscoLayerOf('ciuffi').order);
     expect(wolf.feetY).toBeGreaterThan(windows.base.top + windows.base.height / 2);
-    expect(wolf.feetX).toBeLessThan(stillOf('frog').feetX);
+    expect(wolf.feetX).toBeLessThan(boscoStillOf('frog').feetX);
+  });
+
+  it('keeps the wolf clear of the base edge, sizes the frog like the wolf and fills the oak gap with a bush', () => {
+    const { windows } = BOSCO.manifest;
+    const wolf = boscoStillOf('wolf');
+    const frog = boscoStillOf('frog');
+    const frogSlotCenter = windows.base.left + (windows.base.width / FOREST_ANIMAL_IDS.length) * 2.5;
+    const meadowDetails = boscoLayerOf('ciuffi');
+
+    expect(wolf.left - windows.base.left).toBeGreaterThanOrEqual(75);
+    expect(frog.height).toBeLessThanOrEqual(wolf.height + 0.5);
+    expect(frog.height).toBeGreaterThanOrEqual(wolf.height - 1);
+    expect(Math.abs(frog.feetX - frogSlotCenter)).toBeLessThanOrEqual(1);
+    expect(frog.feetY).toBeCloseTo(wolf.feetY, 0);
+    expect(meadowDetails.box.left).toBeGreaterThan(wolf.feetX);
+    expect(meadowDetails.box.left).toBeLessThan(frog.left - 100);
+    expect(meadowDetails.box.top).toBeLessThan(windows.base.top + 40);
   });
 
   it('casts the animals in the parco and the numbers in the teatro', () => {
