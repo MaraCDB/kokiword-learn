@@ -72,7 +72,7 @@ describe('mountApp', () => {
     const { root } = mount();
     openFromHome(root, 'parco');
     const lines = [...root.querySelectorAll('.kw-credit')].map((item) => item.textContent);
-    expect(lines).toHaveLength(ANIMAL_IDS.length + 1);
+    expect(lines).toHaveLength(ANIMAL_IDS.length + 2);
     expect(lines.slice(0, ANIMAL_IDS.length)).toEqual(
       ANIMAL_IDS.map((animal) => {
         const { title, author, license, licenseUrl, url } = SOUND_CREDITS[animal];
@@ -81,6 +81,7 @@ describe('mountApp', () => {
     );
     expect(lines.slice(ANIMAL_IDS.length)).toEqual([
       'gufo: Strix aluco male, Vianney Bajart, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga',
+      'grillo: Gryllus campestris 02 (HS), Harald Süpfle, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Gryllus_campestris_02_(HS).ogg',
     ]);
   });
 

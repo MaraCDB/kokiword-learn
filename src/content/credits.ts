@@ -55,4 +55,11 @@ export const FOREST_SOUND_CREDITS: Partial<Record<ForestAnimalId, SoundCredit>> 
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga',
   },
+  cricket: {
+    title: 'Gryllus campestris 02 (HS)',
+    author: 'Harald Süpfle',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    url: 'https://commons.wikimedia.org/wiki/File:Gryllus_campestris_02_(HS).ogg',
+  },
 };

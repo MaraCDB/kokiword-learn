@@ -47,6 +47,16 @@ describe('FOREST_SOUND_CREDITS', () => {
     });
   });
 
+  it('credits the cricket sound to the Gryllus campestris 02 recording by Harald Süpfle', () => {
+    expect(FOREST_SOUND_CREDITS.cricket).toEqual({
+      title: 'Gryllus campestris 02 (HS)',
+      author: 'Harald Süpfle',
+      license: 'CC BY-SA 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+      url: 'https://commons.wikimedia.org/wiki/File:Gryllus_campestris_02_(HS).ogg',
+    });
+  });
+
   it('has no entry for the CC0 sounds', () => {
     expect(FOREST_SOUND_CREDITS.wolf).toBeUndefined();
     expect(FOREST_SOUND_CREDITS.frog).toBeUndefined();
