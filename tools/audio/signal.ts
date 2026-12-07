@@ -80,6 +80,16 @@ export function applyFades(samples: Float32Array, sampleRate: number, fadeMs = 2
   return faded;
 }
 
+/** Returns a copy whose last `seconds` fade to silence along an equal-power (cosine) curve; the fade is clamped to the signal length. */
+export function applyFadeOut(samples: Float32Array, sampleRate: number, seconds: number): Float32Array {
+  const faded = samples.slice();
+  const fadeLength = Math.min(Math.round(seconds * sampleRate), samples.length);
+  for (let index = 0; index < fadeLength; index++) {
+    faded[faded.length - fadeLength + index] *= Math.cos(((index + 1) / fadeLength) * (Math.PI / 2));
+  }
+  return faded;
+}
+
 /**
  * Synthesizes a soft bubble pop: a short sine whose pitch glides upward, with a quick
  * fade-in and an exponential decay, plus a quiet octave for warmth.

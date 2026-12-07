@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFades, normalizePeak, splitBySilence, synthesizeClack, synthesizePop, trimSilence, widenSegments } from './signal';
+import { applyFadeOut, applyFades, normalizePeak, splitBySilence, synthesizeClack, synthesizePop, trimSilence, widenSegments } from './signal';
 
 const SAMPLE_RATE = 44100;
 
@@ -107,6 +107,39 @@ describe('applyFades', () => {
     expect(Math.abs(faded[0])).toBe(0);
     expect(Math.abs(faded[faded.length - 1])).toBe(0);
     expect(input[input.length - 1]).not.toBe(0);
+  });
+});
+
+describe('applyFadeOut', () => {
+  it('returns an identical copy when the fade is zero seconds', () => {
+    const input = burst(0.2);
+    const faded = applyFadeOut(input, SAMPLE_RATE, 0);
+    expect(faded).toEqual(input);
+    expect(faded).not.toBe(input);
+  });
+
+  it('brings the last sample to about zero and leaves the samples before the fade untouched', () => {
+    const input = burst(1);
+    const fadeSamples = Math.round(0.25 * SAMPLE_RATE);
+    const faded = applyFadeOut(input, SAMPLE_RATE, 0.25);
+    expect(Math.abs(faded[faded.length - 1])).toBeLessThan(1e-6);
+    expect(faded.subarray(0, input.length - fadeSamples)).toEqual(input.subarray(0, input.length - fadeSamples));
+    expect(input[input.length - 1]).not.toBe(0);
+  });
+
+  it('follows the equal-power curve inside the fade', () => {
+    const input = new Float32Array(1000).fill(1);
+    const faded = applyFadeOut(input, 1000, 0.5);
+    expect(faded[499]).toBe(1);
+    expect(faded[500]).toBeCloseTo(Math.cos((1 / 500) * (Math.PI / 2)), 5);
+    expect(faded[749]).toBeCloseTo(Math.cos((250 / 500) * (Math.PI / 2)), 5);
+  });
+
+  it('keeps the length and clamps a fade longer than the signal', () => {
+    const input = burst(0.1);
+    const faded = applyFadeOut(input, SAMPLE_RATE, 5);
+    expect(faded.length).toBe(input.length);
+    expect(Math.abs(faded[faded.length - 1])).toBeLessThan(1e-6);
   });
 });
 
