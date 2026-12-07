@@ -1,6 +1,8 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ANIMAL_IDS, type AnimalId } from '../../src/content/animals';
+import { ANIMAL_IDS } from '../../src/content/animals';
+import { isSceneAnimalId } from '../../src/content/characters';
+import { FOREST_ANIMAL_IDS } from '../../src/content/forest-animals';
 import { clipUrl } from '../../src/audio/clips';
 import { decodeToMono, encodeMp3 } from './ffmpeg';
 import { applyFades, normalizePeak, trimSilence } from './signal';
@@ -15,8 +17,8 @@ const { positionals, values } = parseArgs({
 });
 const [inputPath, animal] = positionals;
 
-if (!inputPath || !ANIMAL_IDS.includes(animal as AnimalId)) {
-  console.error(`Usage: sound:prepare -- <input> <${ANIMAL_IDS.join('|')}> [--start s] [--duration s]`);
+if (!inputPath || !animal || !isSceneAnimalId(animal)) {
+  console.error(`Usage: sound:prepare -- <input> <${[...ANIMAL_IDS, ...FOREST_ANIMAL_IDS].join('|')}> [--start s] [--duration s]`);
   process.exit(1);
 }
 
@@ -25,6 +27,6 @@ const startIndex = Math.round(Number(values.start) * SAMPLE_RATE);
 const endIndex = values.duration ? startIndex + Math.round(Number(values.duration) * SAMPLE_RATE) : decoded.length;
 const trimmed = trimSilence(decoded.subarray(startIndex, endIndex), SAMPLE_RATE).subarray(0, MAX_SECONDS * SAMPLE_RATE);
 const prepared = normalizePeak(applyFades(trimmed, SAMPLE_RATE));
-const outputPath = resolve('public', clipUrl(`sound/${animal as AnimalId}`, ''));
+const outputPath = resolve('public', clipUrl(`sound/${animal}`, ''));
 await encodeMp3(prepared, SAMPLE_RATE, outputPath, BITRATE_KBPS);
 console.log(`Wrote ${outputPath} (${(prepared.length / SAMPLE_RATE).toFixed(2)} s)`);
