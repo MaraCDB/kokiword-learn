@@ -129,13 +129,25 @@ export async function writeAnimalLayer(animalId: AnimalId, row: AnimalRow, file:
  */
 export async function writeForestAnimalLayer(animalId: ForestAnimalId, row: AnimalRow, file: string, base: Box): Promise<Box> {
   return writeCutOutLayer(
-    kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`),
+    forestCutOutFile(animalId),
     FOREST_ANIMAL_IDS.indexOf(animalId),
     row,
     file,
     base,
     FOREST_ANIMAL_IDS.length,
   );
+}
+
+/**
+ * Cut-out of a forest animal resized to `height`, with its resulting width.
+ */
+export async function forestAnimalCutOut(animalId: ForestAnimalId, height: number): Promise<{ data: Buffer; width: number }> {
+  const { data, info } = await sharp(forestCutOutFile(animalId)).resize({ height }).png().toBuffer({ resolveWithObject: true });
+  return { data, width: info.width };
+}
+
+function forestCutOutFile(animalId: ForestAnimalId): string {
+  return kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`);
 }
 
 async function writeCutOutLayer(

@@ -76,8 +76,23 @@
       "maxShift": null
     },
     {
-      "id": "alberello",
+      "id": "owl",
       "order": 5,
+      "role": "animal",
+      "file": "animals/owl.webp",
+      "box": {
+        "left": 312.72,
+        "top": 357.72,
+        "width": 129.81,
+        "height": 138.77
+      },
+      "depth": 0.43,
+      "maxShift": null,
+      "animal": "owl"
+    },
+    {
+      "id": "alberello",
+      "order": 6,
       "role": "prop",
       "file": "scene/bosco/alberello.webp",
       "box": {
@@ -86,12 +101,12 @@
         "width": 159,
         "height": 235
       },
-      "depth": 0.43,
+      "depth": 0.49,
       "maxShift": null
     },
     {
       "id": "cespuglio",
-      "order": 6,
+      "order": 7,
       "role": "prop",
       "file": "scene/bosco/cespuglio.webp",
       "box": {
@@ -100,12 +115,12 @@
         "width": 66,
         "height": 48
       },
-      "depth": 0.49,
+      "depth": 0.54,
       "maxShift": null
     },
     {
       "id": "cespuglio2",
-      "order": 7,
+      "order": 8,
       "role": "prop",
       "file": "scene/bosco/cespuglio2.webp",
       "box": {
@@ -114,12 +129,12 @@
         "width": 83,
         "height": 60
       },
-      "depth": 0.54,
+      "depth": 0.6,
       "maxShift": null
     },
     {
       "id": "felce",
-      "order": 8,
+      "order": 9,
       "role": "prop",
       "file": "scene/bosco/felce.webp",
       "box": {
@@ -128,23 +143,8 @@
         "width": 45,
         "height": 48
       },
-      "depth": 0.6,
-      "maxShift": null
-    },
-    {
-      "id": "wolf",
-      "order": 9,
-      "role": "animal",
-      "file": "animals/wolf.webp",
-      "box": {
-        "left": 282.17,
-        "top": 488.43,
-        "width": 115.3,
-        "height": 140.08
-      },
       "depth": 0.66,
-      "maxShift": null,
-      "animal": "wolf"
+      "maxShift": null
     },
     {
       "id": "cricket",
@@ -176,19 +176,19 @@
       "maxShift": null
     },
     {
-      "id": "owl",
+      "id": "wolf",
       "order": 12,
       "role": "animal",
-      "file": "animals/owl.webp",
+      "file": "animals/wolf.webp",
       "box": {
-        "left": 116.55,
-        "top": 547.55,
-        "width": 147.04,
-        "height": 157.19
+        "left": 115.17,
+        "top": 564.43,
+        "width": 115.3,
+        "height": 140.08
       },
       "depth": 0.83,
       "maxShift": null,
-      "animal": "owl"
+      "animal": "wolf"
     },
     {
       "id": "frog",

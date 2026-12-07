@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from '../content/animals';
 import { FOREST_ANIMAL_IDS } from '../content/forest-animals';
 import { NUMBER_IDS, digitColor } from '../content/numbers';
+import { labelAnchor } from '../scene/label';
 import { BOSCO } from './bosco';
 import { SUITCASES } from './index';
 
@@ -27,6 +28,34 @@ describe('SUITCASES', () => {
   it('places every forest animal exactly once in the bosco manifest', () => {
     const placedAnimals = BOSCO.manifest.layers.flatMap((layer) => (layer.animal ? [layer.animal] : []));
     expect([...placedAnimals].sort()).toEqual([...FOREST_ANIMAL_IDS].sort());
+  });
+
+  it('perches the owl on the oak and stands the wolf front-left on the meadow', () => {
+    const { layers, windows } = BOSCO.manifest;
+    const layerOf = (id: string) => {
+      const found = layers.find((layer) => layer.id === id);
+      if (!found) throw new Error(`No ${id} layer`);
+      return found;
+    };
+    const stillOf = (animal: 'owl' | 'wolf' | 'cricket' | 'frog') => {
+      const { box } = layerOf(animal);
+      const crop = BOSCO.cast.crop(animal);
+      const scale = box.height / crop.crop.height;
+      const feet = labelAnchor(box, crop, 0);
+      return { feetX: feet.x, feetY: feet.y, height: crop.still.height * scale };
+    };
+    const oak = layerOf('quercia');
+    const owl = stillOf('owl');
+    const wolf = stillOf('wolf');
+
+    expect(layerOf('owl').order).toBe(oak.order + 1);
+    expect(owl.feetX).toBeGreaterThan(oak.box.left);
+    expect(owl.feetX).toBeLessThan(oak.box.left + oak.box.width);
+    expect(owl.feetY).toBeLessThan(windows.base.top);
+    expect(owl.height).toBeGreaterThanOrEqual(stillOf('cricket').height - 0.5);
+    expect(layerOf('wolf').order).toBeGreaterThan(layerOf('ciuffi').order);
+    expect(wolf.feetY).toBeGreaterThan(windows.base.top + windows.base.height / 2);
+    expect(wolf.feetX).toBeLessThan(stillOf('frog').feetX);
   });
 
   it('casts the animals in the parco and the numbers in the teatro', () => {

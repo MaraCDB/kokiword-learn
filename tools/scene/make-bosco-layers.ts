@@ -1,9 +1,19 @@
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES } from '../../src/content/forest-animals';
+import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES, type ForestAnimalId } from '../../src/content/forest-animals';
 import type { Box } from '../../src/scene/box';
 import { kokiPath, writeImage } from '../images/sharp-io';
-import { animalRowAt, blankCanvas, layerFileName, placeOnCanvas, rowLayoutFor, writeForestAnimalLayer } from './canvas-layers';
+import {
+  animalPosition,
+  animalRowAt,
+  blankCanvas,
+  forestAnimalCutOut,
+  layerFileName,
+  placeOnCanvas,
+  rowLayoutFor,
+  writeForestAnimalLayer,
+  type AnimalRow,
+} from './canvas-layers';
 import { openSuitcaseArgument, removeLayerFiles, writePaintedSuitcaseLayers } from './painted-suitcase-layers';
 import { cutFromSheet, scaled, scatterTufts, type PropPlacement, type TuftVariation } from './sheet-props';
 
@@ -78,15 +88,19 @@ const isPaintingRemnant = (red: number, green: number, blue: number) =>
   (green - red >= REMNANT_OUTLINE_GREEN_OVER_RED && green >= blue) ||
   (Math.min(red, green, blue) >= REMNANT_PALE_CHANNEL && blue >= green - REMNANT_BLUE_UNDER_GREEN);
 
-const frontAnimals = FOREST_ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'front');
-const backAnimals = FOREST_ANIMAL_IDS.filter((_, index) => animalRowAt(index) === 'back');
+const OAK_NAME = 'quercia';
+const OWL_PERCH = { centerX: 370, feetY: 495 };
+const meadowAnimals = FOREST_ANIMAL_IDS.filter((animalId) => animalId !== 'owl' && animalId !== 'wolf');
+const frontAnimals = meadowAnimals.filter((animalId) => animalRowAt(FOREST_ANIMAL_IDS.indexOf(animalId)) === 'front');
+const backAnimals = meadowAnimals.filter((animalId) => animalRowAt(FOREST_ANIMAL_IDS.indexOf(animalId)) === 'back');
 const layerNames = [
   'fondale',
   'terreno',
   'valigia',
-  ...PROPS.map((prop) => prop.name),
+  ...PROPS.flatMap((prop) => (prop.name === OAK_NAME ? [prop.name, FOREST_ANIMAL_SOURCE_NAMES.owl] : [prop.name])),
   ...backAnimals.map((animalId) => FOREST_ANIMAL_SOURCE_NAMES[animalId]),
   BACK_GRASS_NAME,
+  FOREST_ANIMAL_SOURCE_NAMES.wolf,
   ...frontAnimals.map((animalId) => FOREST_ANIMAL_SOURCE_NAMES[animalId]),
   FRONT_GRASS_NAME,
 ];
@@ -120,8 +134,33 @@ for (const prop of PROPS) {
 
 const grassCutOuts = await Promise.all(GRASS_SOURCES.map((source) => cutFromSheet(DETAILS_SHEET, source, true)));
 const rows = rowLayoutFor(windows.base);
+const slotLeft = (animalId: ForestAnimalId, width: number, row: AnimalRow) =>
+  animalPosition(FOREST_ANIMAL_IDS.indexOf(animalId), width, row, windows.base, FOREST_ANIMAL_IDS.length).left;
 
-const backTufts: sharp.OverlayOptions[] = [];
+const owl = await forestAnimalCutOut('owl', rows.back.height);
+await placeOnCanvas(
+  owl.data,
+  Math.round(OWL_PERCH.centerX - owl.width / 2),
+  OWL_PERCH.feetY - rows.back.height,
+  layerFile(FOREST_ANIMAL_SOURCE_NAMES.owl),
+);
+
+const wolf = await forestAnimalCutOut('wolf', rows.back.height);
+await placeOnCanvas(
+  wolf.data,
+  slotLeft('owl', wolf.width, 'front'),
+  rows.front.pawLine - rows.back.height,
+  layerFile(FOREST_ANIMAL_SOURCE_NAMES.wolf),
+);
+
+const formerWolfLeft = slotLeft('wolf', wolf.width, 'back');
+const backTufts: sharp.OverlayOptions[] = await scatterTufts(
+  grassCutOuts,
+  BACK_GRASS_VARIATIONS,
+  formerWolfLeft - BACK_GRASS_SPAN_MARGIN,
+  formerWolfLeft + wolf.width + BACK_GRASS_SPAN_MARGIN,
+  rows.back.pawLine + BACK_GRASS_DROP,
+);
 for (const animalId of backAnimals) {
   const box = await writeForestAnimalLayer(animalId, 'back', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
   backTufts.push(
