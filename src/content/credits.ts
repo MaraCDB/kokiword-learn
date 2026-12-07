@@ -1,4 +1,5 @@
 import type { AnimalId } from './animals';
+import type { ForestAnimalId } from './forest-animals';
 
 export interface SoundCredit {
   title: string;
@@ -43,5 +44,15 @@ export const SOUND_CREDITS: Record<AnimalId, SoundCredit> = {
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Joseph_Sardin_-_Passer_domesticus_tschilp_call.oga',
+  },
+};
+
+export const FOREST_SOUND_CREDITS: Partial<Record<ForestAnimalId, SoundCredit>> = {
+  owl: {
+    title: 'Strix aluco male',
+    author: 'Vianney Bajart',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    url: 'https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga',
   },
 };

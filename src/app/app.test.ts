@@ -68,6 +68,22 @@ describe('mountApp', () => {
     }
   });
 
+  it('lists the Parco credit lines first, then one exact line per credited forest sound and none for the CC0 ones', () => {
+    const { root } = mount();
+    openFromHome(root, 'parco');
+    const lines = [...root.querySelectorAll('.kw-credit')].map((item) => item.textContent);
+    expect(lines).toHaveLength(ANIMAL_IDS.length + 1);
+    expect(lines.slice(0, ANIMAL_IDS.length)).toEqual(
+      ANIMAL_IDS.map((animal) => {
+        const { title, author, license, licenseUrl, url } = SOUND_CREDITS[animal];
+        return `${ANIMAL_NAMES[animal].it}: ${title}, ${author}, ${license} (${licenseUrl}), ${url}`;
+      }),
+    );
+    expect(lines.slice(ANIMAL_IDS.length)).toEqual([
+      'gufo: Strix aluco male, Vianney Bajart, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga',
+    ]);
+  });
+
   it('unlocks the audio synchronously on the first tap on the home', () => {
     const { root, audio } = mount();
     openFromHome(root, 'parco');

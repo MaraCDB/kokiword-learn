@@ -1,6 +1,7 @@
 import { ANIMAL_IDS, ANIMAL_NAMES } from '../content/animals';
 import type { CharacterId } from '../content/characters';
-import { SOUND_CREDITS } from '../content/credits';
+import { FOREST_SOUND_CREDITS, SOUND_CREDITS, type SoundCredit } from '../content/credits';
+import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_NAMES } from '../content/forest-animals';
 import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from '../content/languages';
 import type { GameEvent } from '../game/state';
 import type { SuitcaseContent } from '../suitcases/types';
@@ -39,6 +40,10 @@ export function createRotateNotice(): HTMLElement {
   return notice;
 }
 
+function creditLine(animalName: string, credit: SoundCredit): string {
+  return `${animalName}: ${credit.title}, ${credit.author}, ${credit.license} (${credit.licenseUrl}), ${credit.url}`;
+}
+
 function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement } {
   const button = element('button', 'kw-credits-button', 'i');
   button.type = 'button';
@@ -47,8 +52,11 @@ function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement
   const dialog = element('dialog', 'kw-credits');
   const list = element('ul', 'kw-credits-list');
   for (const animal of ANIMAL_IDS) {
-    const credit = SOUND_CREDITS[animal];
-    list.append(element('li', 'kw-credit', `${ANIMAL_NAMES[animal].it}: ${credit.title}, ${credit.author}, ${credit.license} (${credit.licenseUrl}), ${credit.url}`));
+    list.append(element('li', 'kw-credit', creditLine(ANIMAL_NAMES[animal].it, SOUND_CREDITS[animal])));
+  }
+  for (const animal of FOREST_ANIMAL_IDS) {
+    const credit = FOREST_SOUND_CREDITS[animal];
+    if (credit) list.append(element('li', 'kw-credit', creditLine(FOREST_ANIMAL_NAMES[animal].it, credit)));
   }
   const close = element('button', 'kw-credits-close', 'OK');
   close.type = 'button';

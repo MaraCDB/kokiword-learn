@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from './animals';
-import { SOUND_CREDITS } from './credits';
+import { FOREST_SOUND_CREDITS, SOUND_CREDITS } from './credits';
 
 describe('SOUND_CREDITS', () => {
   it('has a complete credit for every animal and no null', () => {
@@ -32,6 +32,33 @@ describe('SOUND_CREDITS', () => {
     for (const animal of ANIMAL_IDS) {
       const { license, licenseUrl } = SOUND_CREDITS[animal];
       expect(licenseUrl).toBe(deedByLicense[license]);
+    }
+  });
+});
+
+describe('FOREST_SOUND_CREDITS', () => {
+  it('credits the owl sound to the Strix aluco male recording by Vianney Bajart', () => {
+    expect(FOREST_SOUND_CREDITS.owl).toEqual({
+      title: 'Strix aluco male',
+      author: 'Vianney Bajart',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      url: 'https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga',
+    });
+  });
+
+  it('has no entry for the CC0 sounds', () => {
+    expect(FOREST_SOUND_CREDITS.wolf).toBeUndefined();
+    expect(FOREST_SOUND_CREDITS.frog).toBeUndefined();
+    expect(FOREST_SOUND_CREDITS.snake).toBeUndefined();
+  });
+
+  it('only holds CC BY and CC BY-SA credits with a complete record linked to the official deed', () => {
+    for (const credit of Object.values(FOREST_SOUND_CREDITS)) {
+      expect(credit.license).toMatch(/^CC BY(-SA)? \d\.\d$/);
+      expect(credit.licenseUrl).toBe(`https://creativecommons.org/licenses/${credit.license.includes('-SA') ? 'by-sa' : 'by'}/${credit.license.slice(-3)}/`);
+      expect(credit.url.startsWith('https://')).toBe(true);
+      for (const value of Object.values(credit)) expect(value.trim().length).toBeGreaterThan(0);
     }
   });
 });
