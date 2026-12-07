@@ -96,9 +96,9 @@
       "file": "scene/bosco/cespuglio.webp",
       "box": {
         "left": 470,
-        "top": 490,
-        "width": 81,
-        "height": 52
+        "top": 494,
+        "width": 66,
+        "height": 48
       },
       "depth": 0.49,
       "maxShift": null
