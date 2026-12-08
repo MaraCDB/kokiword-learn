@@ -8,7 +8,7 @@ describe('PARCO_RULES', () => {
   });
 
   it('plays the sound and then the name on tap', () => {
-    expect(PARCO_RULES.tapClips('cow', 'de')).toEqual(['sound/cow', 'name/de/cow']);
+    expect(PARCO_RULES.tapClips('cow', 'de')).toEqual(['name/de/cow', 'sound/cow']);
   });
 
   it('throws on a character that is not an animal', () => {
@@ -28,7 +28,7 @@ describe('BOSCO_RULES', () => {
   });
 
   it('plays the sound and then the name on tap', () => {
-    expect(BOSCO_RULES.tapClips('snake', 'ja')).toEqual(['sound/snake', 'name/ja/snake']);
+    expect(BOSCO_RULES.tapClips('snake', 'ja')).toEqual(['name/ja/snake', 'sound/snake']);
   });
 
   it('throws on a character that is not a forest animal', () => {

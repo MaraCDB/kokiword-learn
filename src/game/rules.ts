@@ -25,7 +25,7 @@ function singingAnimalRules<Animal extends SceneAnimalId>(
   return {
     entryClips: (character) => [soundClip(character)],
     entrySinger: true,
-    tapClips: (character, language) => [soundClip(character), `name/${language}/${character}`],
+    tapClips: (character, language) => [`name/${language}/${character}`, soundClip(character)],
     maxOnStage: null,
   };
 }

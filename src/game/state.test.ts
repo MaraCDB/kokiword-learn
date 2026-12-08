@@ -54,7 +54,7 @@ describe('reduce with the Parco rules', () => {
   it('plays the sound and the name in the chosen language when an animal is tapped', () => {
     const french = reduce(initialState(), { type: 'tapFlag', language: 'fr' }, PARCO_RULES).state;
     const { effects } = reduce(french, { type: 'tapCharacter', character: 'dog' }, PARCO_RULES);
-    expect(effects).toEqual([{ type: 'play', clips: ['sound/dog', 'name/fr/dog'], singer: 'dog' }]);
+    expect(effects).toEqual([{ type: 'play', clips: ['name/fr/dog', 'sound/dog'], singer: 'dog' }]);
   });
 
   it('changes language and plays the language name when a flag is tapped', () => {

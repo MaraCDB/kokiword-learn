@@ -92,11 +92,11 @@ describe('createController', () => {
     expect(calls).toEqual([
       'sing:cat:true',
       'label:cat:gatto',
-      'play:sound/cat+name/it/cat',
+      'play:name/it/cat+sound/cat',
       'sing:cat:false',
       'sing:dog:true',
       'label:dog:cane',
-      'play:sound/dog+name/it/dog',
+      'play:name/it/dog+sound/dog',
     ]);
     plays[0].resolve('interrupted');
     await flushMicrotasks();
@@ -215,7 +215,7 @@ describe('createController', () => {
     const { controller, audio } = createHarness();
     controller.handle({ type: 'tapFlag', language: 'fr' });
     controller.handle({ type: 'tapCharacter', character: 'cow' });
-    expect(audio.play).toHaveBeenLastCalledWith(['sound/cow', 'name/fr/cow']);
+    expect(audio.play).toHaveBeenLastCalledWith(['name/fr/cow', 'sound/cow']);
   });
 
   it('turns off the singer when a flag tap interrupts the sequence', () => {
@@ -235,7 +235,7 @@ describe('createController written name', () => {
     const { controller, calls } = createHarness();
     controller.handle({ type: 'tapFlag', language: 'de' });
     controller.handle({ type: 'tapCharacter', character: 'horse' });
-    expect(calls.slice(-2)).toEqual(['label:horse:Pferd', 'play:sound/horse+name/de/horse']);
+    expect(calls.slice(-2)).toEqual(['label:horse:Pferd', 'play:name/de/horse+sound/horse']);
   });
 
   it('shows hiragana and romaji in Japanese', () => {
@@ -252,7 +252,7 @@ describe('createController written name', () => {
     await flushMicrotasks();
     expect(calls.some((call) => call.startsWith('label:'))).toBe(false);
     controller.handle({ type: 'tapCharacter', character: 'cow' });
-    expect(calls.slice(-2)).toEqual(['label:cow:mucca', 'play:sound/cow+name/it/cow']);
+    expect(calls.slice(-2)).toEqual(['label:cow:mucca', 'play:name/it/cow+sound/cow']);
   });
 
   it('replaces the name at once when another animal is tapped', () => {
