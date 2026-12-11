@@ -50,6 +50,10 @@ describe('buildScript', () => {
     expect(buildScript('ja', 'forest')).toEqual(['にほんご', 'ふくろう', 'おおかみ', 'かえる', 'こおろぎ', 'へび']);
     expect(buildScript('it', 'forest')).toEqual(['italiano', 'gufo', 'lupo', 'rana', 'grillo', 'serpente']);
   });
+
+  it('lists only the five sea animal names for the sea set', () => {
+    expect(buildScript('it', 'sea')).toEqual(['pesce', 'delfino', 'balena', 'granchio', 'stella marina']);
+  });
 });
 
 describe('recordingFileName', () => {
@@ -57,5 +61,6 @@ describe('recordingFileName', () => {
     expect(recordingFileName('animals', 'fr')).toBe('voices-fr.webm');
     expect(recordingFileName('numbers', 'fr')).toBe('voices-numbers-fr.webm');
     expect(recordingFileName('forest', 'fr')).toBe('voices-forest-fr.webm');
+    expect(recordingFileName('sea', 'fr')).toBe('voices-sea-fr.webm');
   });
 });

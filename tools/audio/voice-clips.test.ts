@@ -15,6 +15,10 @@ describe('voiceClipIds', () => {
     ]);
   });
 
+  it('lists the five sea animals for the sea set', () => {
+    expect(voiceClipIds('sea', 'ja')).toEqual(['name/ja/fish', 'name/ja/dolphin', 'name/ja/whale', 'name/ja/crab', 'name/ja/starfish']);
+  });
+
   it('keeps the welcome then the park animals for the animals set', () => {
     expect(voiceClipIds('animals', 'it')).toEqual([
       'welcome/it',
@@ -45,6 +49,7 @@ describe('voiceClipIds', () => {
 describe('isVoiceSet', () => {
   it('accepts the known sets only', () => {
     expect(isVoiceSet('forest')).toBe(true);
-    expect(isVoiceSet('sea')).toBe(false);
+    expect(isVoiceSet('sea')).toBe(true);
+    expect(isVoiceSet('ocean')).toBe(false);
   });
 });

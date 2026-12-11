@@ -15,7 +15,7 @@ const { positionals, values } = parseArgs({ allowPositionals: true, options: { s
 const [recordingPath, language] = positionals;
 
 if (!recordingPath || !language || !isLanguageCode(language) || !isVoiceSet(values.set)) {
-  console.error(`Usage: voices:split -- <recording> <${LANGUAGE_CODES.join('|')}> [--set animals|numbers|forest]`);
+  console.error(`Usage: voices:split -- <recording> <${LANGUAGE_CODES.join('|')}> [--set animals|numbers|forest|sea]`);
   process.exit(1);
 }
 
