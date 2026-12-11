@@ -6,6 +6,7 @@ import { SEA_ANIMAL_SOURCE_NAMES, type SeaAnimalId } from '../../src/content/sea
 import type { Box } from '../../src/scene/box';
 import { kokiPath, writeImage } from '../images/sharp-io';
 import { CANVAS_SIZE, blankCanvas, cutOutAnimal, layerFileName, placeOnCanvas } from './canvas-layers';
+import { cleanWindowEdgeFiles, type LeftoverRule } from './rim-cleanup';
 import { openSuitcaseArgument, removeLayerFiles, writePaintedSuitcaseLayers } from './painted-suitcase-layers';
 import { cutFromSheet, scaled, scatterTufts, type PropPlacement, type TuftVariation } from './sheet-props';
 
@@ -121,6 +122,31 @@ const isPaintingRemnant = (red: number, green: number, blue: number) =>
   (green >= REMNANT_SEA_GREEN && green - red >= REMNANT_SEA_GREEN_OVER_RED) ||
   Math.min(red, green, blue) >= REMNANT_SAND_CHANNEL;
 
+const RIM_TAN_RED_OVER_BLUE = 22;
+const RIM_TAN_MIN_RED = 110;
+const RIM_PALE_RED_OVER_BLUE = 8;
+const RIM_PALE_MIN_CHANNEL = 190;
+const RIM_FRINGE_MIN_CHANNEL = 140;
+const RIM_FRINGE_BLUE_OVER_RED = 12;
+const RIM_DARK_FRINGE_RED_OVER_BLUE = 12;
+const RIM_DARK_FRINGE_MIN_RED = 70;
+
+const isTanLeftover = (red: number, green: number, blue: number) =>
+  red >= green && green >= blue && red - blue >= RIM_TAN_RED_OVER_BLUE && red >= RIM_TAN_MIN_RED;
+const isWarmLeftover = (red: number, green: number, blue: number) =>
+  isTanLeftover(red, green, blue) ||
+  (red >= green && green >= blue && red - blue >= RIM_PALE_RED_OVER_BLUE && Math.min(red, green, blue) >= RIM_PALE_MIN_CHANNEL);
+const isRimFringe = (red: number, green: number, blue: number) =>
+  isWarmLeftover(red, green, blue) ||
+  (red >= green && green >= blue && red - blue >= RIM_DARK_FRINGE_RED_OVER_BLUE && red >= RIM_DARK_FRINGE_MIN_RED) ||
+  (Math.min(red, green, blue) >= RIM_FRINGE_MIN_CHANNEL && blue - red <= RIM_FRINGE_BLUE_OVER_RED);
+
+const RIM_LEFTOVER_RULES: LeftoverRule[] = [
+  { box: { left: 84, top: 676, width: 60, height: 18 }, isLeftover: isWarmLeftover },
+  { box: { left: 100, top: 689, width: 104, height: 5 }, isLeftover: isRimFringe },
+  { box: { left: 250, top: 689, width: 530, height: 5 }, isLeftover: isRimFringe },
+];
+
 const SEA_PLACEMENTS: Record<SeaAnimalId, { centerX: number; feetY: number; height: number }> = {
   whale: { centerX: 725, feetY: 365, height: 150 },
   dolphin: { centerX: 290, feetY: 310, height: 115 },
@@ -201,6 +227,7 @@ const windows = await writePaintedSuitcaseLayers(
   },
 );
 await rm(scratchFolder, { recursive: true });
+await cleanWindowEdgeFiles(layerFile('valigia'), resolve('public/assets/scene/mare/window-base.png'), RIM_LEFTOVER_RULES);
 
 const ground = await sharp(layerFile('terreno'))
   .composite(await Promise.all(STONES.map(stoneOverlay)))
