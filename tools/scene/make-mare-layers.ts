@@ -16,13 +16,10 @@ const SEAWEED_NAME = 'alghe';
 const SUITCASE_ON_CANVAS = { left: 80, top: 85, width: 880 };
 const LID_SAND_Y = 545;
 
-const BASE_PROP_TOP = 548;
-const BASE_PROP_BOTTOM = 676;
-
 const PROPS: PropPlacement[] = [
-  { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 118, top: BASE_PROP_TOP, height: BASE_PROP_BOTTOM - BASE_PROP_TOP },
-  { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 395, top: BASE_PROP_BOTTOM - 66, height: 66 },
-  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 596, top: BASE_PROP_TOP, height: BASE_PROP_BOTTOM - BASE_PROP_TOP, flip: true },
+  { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 254, top: 514, height: 112 },
+  { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 500, top: 474, height: 66 },
+  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 596, top: 542, height: 118, flip: true },
 ];
 
 const DETAIL_BOXES = {
@@ -142,11 +139,11 @@ const layerNames = [
   'valigia',
   TALL_SEAWEED_NAME,
   CORALS_NAME,
+  'ancora',
   animalLayerName('whale'),
   animalLayerName('dolphin'),
   animalLayerName('fish'),
   'relitto',
-  'ancora',
   'forziere',
   animalLayerName('crab'),
   animalLayerName('starfish'),
