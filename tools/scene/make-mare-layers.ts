@@ -141,6 +141,8 @@ const isRimFringe = (red: number, green: number, blue: number) =>
   (red >= green && green >= blue && red - blue >= RIM_DARK_FRINGE_RED_OVER_BLUE && red >= RIM_DARK_FRINGE_MIN_RED) ||
   (Math.min(red, green, blue) >= RIM_FRINGE_MIN_CHANNEL && blue - red <= RIM_FRINGE_BLUE_OVER_RED);
 
+const RIM_LINE_AREA = { left: 108, right: 930, firstRow: 688, lastRow: 698 };
+
 const RIM_LEFTOVER_RULES: LeftoverRule[] = [
   { box: { left: 84, top: 676, width: 60, height: 18 }, isLeftover: isWarmLeftover },
   { box: { left: 100, top: 689, width: 104, height: 5 }, isLeftover: isRimFringe },
@@ -227,7 +229,7 @@ const windows = await writePaintedSuitcaseLayers(
   },
 );
 await rm(scratchFolder, { recursive: true });
-await cleanWindowEdgeFiles(layerFile('valigia'), resolve('public/assets/scene/mare/window-base.png'), RIM_LEFTOVER_RULES);
+await cleanWindowEdgeFiles(layerFile('valigia'), resolve('public/assets/scene/mare/window-base.png'), RIM_LEFTOVER_RULES, RIM_LINE_AREA);
 
 const ground = await sharp(layerFile('terreno'))
   .composite(await Promise.all(STONES.map(stoneOverlay)))
