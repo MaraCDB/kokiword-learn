@@ -1,0 +1,62 @@
+{
+  "fish": {
+    "crop": {
+      "width": 712,
+      "height": 588
+    },
+    "still": {
+      "left": 8,
+      "top": 8,
+      "width": 696,
+      "height": 572
+    }
+  },
+  "dolphin": {
+    "crop": {
+      "width": 834,
+      "height": 524
+    },
+    "still": {
+      "left": 27,
+      "top": 52,
+      "width": 799,
+      "height": 464
+    }
+  },
+  "whale": {
+    "crop": {
+      "width": 895,
+      "height": 714
+    },
+    "still": {
+      "left": 74,
+      "top": 144,
+      "width": 813,
+      "height": 562
+    }
+  },
+  "crab": {
+    "crop": {
+      "width": 800,
+      "height": 558
+    },
+    "still": {
+      "left": 34,
+      "top": 26,
+      "width": 732,
+      "height": 524
+    }
+  },
+  "starfish": {
+    "crop": {
+      "width": 686,
+      "height": 668
+    },
+    "still": {
+      "left": 8,
+      "top": 8,
+      "width": 670,
+      "height": 652
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
 import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_FILES, FOREST_ANIMAL_SOURCE_NAMES } from '../../src/content/forest-animals';
+import { SEA_ANIMAL_IDS, SEA_ANIMAL_SOURCE_FILES, SEA_ANIMAL_SOURCE_NAMES } from '../../src/content/sea-animals';
 import type { Box } from '../../src/scene/box';
 import { blendRgbaByMask, featheredBoxMask, unionMasks, type FeatheredBox } from './compose-pose';
 import { alphaBounds, estimateBackground, expandBox, keyMagenta, unionBox } from './keying';
@@ -91,23 +92,50 @@ function parkSpec(animalId: AnimalId): AnimalCutSpec {
   };
 }
 
+interface PoseSourceFiles {
+  still: string;
+  sing: string;
+}
+
+function setSpec(id: string, sourceFolder: string, files: PoseSourceFiles, sourceName: string): AnimalCutSpec {
+  return {
+    id,
+    stillFile: kokiPath('animali', sourceFolder, files.still),
+    singFile: kokiPath('animali', sourceFolder, files.sing),
+    cutOutFile: kokiPath('animali', sourceFolder, 'ritagli', `${sourceName}.png`),
+  };
+}
+
+const ANIMAL_SETS = {
+  park: {
+    cropsFile: 'src/scene/animal-crops.json',
+    buildSpecs: () => ANIMAL_IDS.map(parkSpec),
+  },
+  forest: {
+    cropsFile: 'src/scene/forest-animal-crops.json',
+    buildSpecs: () =>
+      FOREST_ANIMAL_IDS.map((animalId) => setSpec(animalId, 'bosco', FOREST_ANIMAL_SOURCE_FILES[animalId], FOREST_ANIMAL_SOURCE_NAMES[animalId])),
+  },
+  sea: {
+    cropsFile: 'src/scene/sea-animal-crops.json',
+    buildSpecs: () =>
+      SEA_ANIMAL_IDS.map((animalId) => setSpec(animalId, 'mare', SEA_ANIMAL_SOURCE_FILES[animalId], SEA_ANIMAL_SOURCE_NAMES[animalId])),
+  },
+};
+
+function isAnimalSetName(value: string): value is keyof typeof ANIMAL_SETS {
+  return Object.keys(ANIMAL_SETS).some((name) => name === value);
+}
+
 const { values } = parseArgs({ options: { set: { type: 'string', default: 'park' } } });
 
-if (values.set !== 'park' && values.set !== 'forest') {
-  console.error('Usage: cut-animals [--set park|forest]');
+if (!isAnimalSetName(values.set)) {
+  console.error('Usage: cut-animals [--set park|forest|sea]');
   process.exit(1);
 }
 
-const specs =
-  values.set === 'forest'
-    ? FOREST_ANIMAL_IDS.map((animalId): AnimalCutSpec => ({
-        id: animalId,
-        stillFile: kokiPath('animali', 'bosco', FOREST_ANIMAL_SOURCE_FILES[animalId].still),
-        singFile: kokiPath('animali', 'bosco', FOREST_ANIMAL_SOURCE_FILES[animalId].sing),
-        cutOutFile: kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`),
-      }))
-    : ANIMAL_IDS.map(parkSpec);
-const cropsFile = values.set === 'forest' ? 'src/scene/forest-animal-crops.json' : 'src/scene/animal-crops.json';
+const { cropsFile, buildSpecs } = ANIMAL_SETS[values.set];
+const specs = buildSpecs();
 
 const crops: Record<string, AnimalCrop> = {};
 for (const spec of specs) crops[spec.id] = await cutAnimal(spec);
