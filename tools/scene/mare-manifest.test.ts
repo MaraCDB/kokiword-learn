@@ -38,6 +38,22 @@ describe('mare scene layout', () => {
     }
   });
 
+  it('stands the wreck and the anchor on the base, clear of the starfish, the chest and the crab', () => {
+    const { base } = mare.windows;
+    const chest = layerById('forziere');
+    for (const propId of ['relitto', 'ancora']) {
+      const prop = layerById(propId);
+      expect(prop.box.left).toBeGreaterThanOrEqual(base.left);
+      expect(prop.box.top).toBeGreaterThanOrEqual(chest.box.top);
+      expect(prop.box.top + prop.box.height).toBeLessThanOrEqual(chest.box.top + chest.box.height);
+      expect(prop.order).toBeLessThan(layerById('starfish').order);
+      for (const otherId of ['starfish', 'crab', 'forziere']) {
+        expect(boxesOverlap(prop.box, layerById(otherId).box)).toBe(false);
+      }
+    }
+    expect(boxesOverlap(layerById('relitto').box, layerById('ancora').box)).toBe(false);
+  });
+
   it('draws the chest right before the crab without touching it', () => {
     const chest = layerById('forziere');
     const crab = layerById('crab');

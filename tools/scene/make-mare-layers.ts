@@ -16,10 +16,13 @@ const SEAWEED_NAME = 'alghe';
 const SUITCASE_ON_CANVAS = { left: 80, top: 85, width: 880 };
 const LID_SAND_Y = 545;
 
+const BASE_PROP_TOP = 548;
+const BASE_PROP_BOTTOM = 676;
+
 const PROPS: PropPlacement[] = [
-  { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 158, top: LID_SAND_Y - 156, height: 156 },
-  { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 452, top: LID_SAND_Y - 66, height: 66 },
-  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 596, top: 548, height: 128, flip: true },
+  { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 118, top: BASE_PROP_TOP, height: BASE_PROP_BOTTOM - BASE_PROP_TOP },
+  { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 395, top: BASE_PROP_BOTTOM - 66, height: 66 },
+  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 596, top: BASE_PROP_TOP, height: BASE_PROP_BOTTOM - BASE_PROP_TOP, flip: true },
 ];
 
 const DETAIL_BOXES = {
@@ -48,16 +51,14 @@ const LID_SAND_BASE_Y = LID_SAND_Y + 3;
 const BASE_SAND_BASE_Y = 672;
 
 const TALL_SEAWEED: DetailPlacement[] = [
-  { detail: 'a13', left: 146, bottom: LID_SAND_BASE_Y, height: 185 },
-  { detail: 'a15', left: 752, bottom: LID_SAND_BASE_Y, height: 105, flip: true },
-  { detail: 'a19', left: 796, bottom: LID_SAND_BASE_Y, height: 150 },
+  { detail: 'a13', left: 225, bottom: LID_SAND_BASE_Y, height: 84 },
+  { detail: 'a15', left: 745, bottom: LID_SAND_BASE_Y, height: 84, flip: true },
+  { detail: 'a19', left: 790, bottom: LID_SAND_BASE_Y, height: 84 },
 ];
 
 const CORALS: DetailPlacement[] = [
   { detail: 'a02', left: 692, bottom: LID_SAND_BASE_Y, height: 66 },
-  { detail: 'a01', left: 112, bottom: BASE_SAND_BASE_Y, height: 66 },
-  { detail: 'a09', left: 176, bottom: BASE_SAND_BASE_Y, height: 40 },
-  { detail: 'a24', left: 392, bottom: BASE_SAND_BASE_Y, height: 60, flip: true },
+  { detail: 'a01', left: 882, bottom: BASE_SAND_BASE_Y, height: 52 },
   { detail: 'a07', left: 580, bottom: LID_SAND_BASE_Y, height: 50, flip: true },
 ];
 
@@ -140,12 +141,12 @@ const layerNames = [
   'terreno',
   'valigia',
   TALL_SEAWEED_NAME,
-  'relitto',
-  'ancora',
   CORALS_NAME,
   animalLayerName('whale'),
   animalLayerName('dolphin'),
   animalLayerName('fish'),
+  'relitto',
+  'ancora',
   'forziere',
   animalLayerName('crab'),
   animalLayerName('starfish'),
