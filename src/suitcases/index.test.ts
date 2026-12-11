@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from '../content/animals';
 import { FOREST_ANIMAL_IDS, type ForestAnimalId } from '../content/forest-animals';
 import { NUMBER_IDS, digitColor } from '../content/numbers';
+import { SEA_ANIMAL_IDS } from '../content/sea-animals';
 import { labelAnchor } from '../scene/label';
 import { BOSCO } from './bosco';
 import { SUITCASES } from './index';
+import { MARE } from './mare';
 
 const boscoLayerOf = (id: string) => {
   const found = BOSCO.manifest.layers.find((layer) => layer.id === id);
@@ -21,9 +23,27 @@ const boscoStillOf = (animal: ForestAnimalId) => {
 };
 
 describe('SUITCASES', () => {
-  it('lists the parco, the teatro and the bosco in that order', () => {
-    expect(SUITCASES.map((suitcase) => suitcase.id)).toEqual(['parco', 'teatro', 'bosco']);
-    expect(SUITCASES.map((suitcase) => suitcase.name)).toEqual(['Parco', 'Teatro', 'Bosco']);
+  it('lists the parco, the teatro, the bosco and the mare in that order', () => {
+    expect(SUITCASES.map((suitcase) => suitcase.id)).toEqual(['parco', 'teatro', 'bosco', 'mare']);
+    expect(SUITCASES.map((suitcase) => suitcase.name)).toEqual(['Parco', 'Teatro', 'Bosco', 'Mare']);
+  });
+
+  it('casts the sea animals in the mare', () => {
+    expect(MARE.cast.characters).toEqual(SEA_ANIMAL_IDS);
+    expect(MARE.cast.placement.kind).toBe('fixed');
+    expect(MARE.cast.stillFile('whale')).toBe('animals/whale.webp');
+  });
+
+  it('gives the mare image icons, Italian aria names and labels with the Japanese reading', () => {
+    expect(MARE.icon('crab')).toEqual({ kind: 'image', file: 'animals/crab.webp' });
+    expect(MARE.ariaName('whale')).toBe('balena');
+    expect(MARE.label('dolphin', 'ja').reading).toBe('iruka');
+    expect(() => MARE.icon('cat')).toThrow('Not a sea animal: cat');
+  });
+
+  it('places every sea animal exactly once in the mare manifest', () => {
+    const placedAnimals = MARE.manifest.layers.flatMap((layer) => (layer.animal ? [layer.animal] : []));
+    expect([...placedAnimals].sort()).toEqual([...SEA_ANIMAL_IDS].sort());
   });
 
   it('casts the forest animals in the bosco', () => {
@@ -143,6 +163,7 @@ describe('SUITCASES', () => {
       'suitcase-closed.webp',
       'suitcases/teatro-closed.webp',
       'suitcases/bosco-closed.webp',
+      'suitcases/mare-closed.webp',
     ]);
   });
 });

@@ -50,11 +50,11 @@ describe('carouselStyle', () => {
 describe('createHome', () => {
   it('builds one named suitcase and one dot per suitcase and the 6 welcomes', () => {
     const { home, cases } = mountHome();
-    expect(cases).toHaveLength(3);
-    expect(cases.map((suitcase) => suitcase.dataset.suitcase)).toEqual(['parco', 'teatro', 'bosco']);
+    expect(cases).toHaveLength(4);
+    expect(cases.map((suitcase) => suitcase.dataset.suitcase)).toEqual(['parco', 'teatro', 'bosco', 'mare']);
     expect(cases.map((suitcase) => suitcase.getAttribute('aria-label'))).toEqual(SUITCASES.map((suitcase) => suitcase.name));
     expect(cases[1].querySelector('img')?.getAttribute('src')).toBe('/base/assets/suitcases/teatro-closed.webp');
-    expect(home.element.querySelectorAll('.kw-dots i')).toHaveLength(3);
+    expect(home.element.querySelectorAll('.kw-dots i')).toHaveLength(4);
     expect(home.element.querySelectorAll('.kw-welcome')).toHaveLength(6);
   });
 
@@ -172,10 +172,10 @@ describe('createHome', () => {
     const { home, track, placeCenteredOn } = mountHome();
     const dots = [...home.element.querySelectorAll('.kw-dots i')];
     track.dispatchEvent(new Event('scroll'));
-    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([true, false, false]);
+    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([true, false, false, false]);
     placeCenteredOn(1);
     track.dispatchEvent(new Event('scroll'));
-    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([false, true, false]);
+    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([false, true, false, false]);
   });
 
   it('opens the suitcase on a click without a pointer and ignores a pointer click', () => {

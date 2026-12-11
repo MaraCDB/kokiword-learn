@@ -3,6 +3,7 @@ import { isAnimalId } from '../content/animals';
 import type { CharacterId, SceneAnimalId } from '../content/characters';
 import { isForestAnimalId } from '../content/forest-animals';
 import type { LanguageCode } from '../content/languages';
+import { isSeaAnimalId } from '../content/sea-animals';
 
 export interface SuitcaseRules {
   entryClips(character: CharacterId): ClipId[];
@@ -33,6 +34,8 @@ function singingAnimalRules<Animal extends SceneAnimalId>(
 export const PARCO_RULES = singingAnimalRules(isAnimalId, 'Not an animal');
 
 export const BOSCO_RULES = singingAnimalRules(isForestAnimalId, 'Not a forest animal');
+
+export const MARE_RULES = singingAnimalRules(isSeaAnimalId, 'Not a sea animal');
 
 export const TEATRO_RULES: SuitcaseRules = {
   entryClips: () => ['clack'],

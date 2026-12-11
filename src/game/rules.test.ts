@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSCO_RULES, PARCO_RULES, TEATRO_RULES } from './rules';
+import { BOSCO_RULES, MARE_RULES, PARCO_RULES, TEATRO_RULES } from './rules';
 
 describe('PARCO_RULES', () => {
   it('plays the animal sound on entry with the animal singing', () => {
@@ -38,6 +38,26 @@ describe('BOSCO_RULES', () => {
 
   it('has no limit on the scene', () => {
     expect(BOSCO_RULES.maxOnStage).toBeNull();
+  });
+});
+
+describe('MARE_RULES', () => {
+  it('plays the animal sound on entry with the animal singing', () => {
+    expect(MARE_RULES.entryClips('crab')).toEqual(['sound/crab']);
+    expect(MARE_RULES.entrySinger).toBe(true);
+  });
+
+  it('plays the name and then the sound on tap', () => {
+    expect(MARE_RULES.tapClips('whale', 'ja')).toEqual(['name/ja/whale', 'sound/whale']);
+  });
+
+  it('throws on a character that is not a sea animal', () => {
+    expect(() => MARE_RULES.entryClips('owl')).toThrow('Not a sea animal: owl');
+    expect(() => MARE_RULES.tapClips('owl', 'it')).toThrow('Not a sea animal: owl');
+  });
+
+  it('has no limit on the scene', () => {
+    expect(MARE_RULES.maxOnStage).toBeNull();
   });
 });
 

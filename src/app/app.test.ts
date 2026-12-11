@@ -43,7 +43,7 @@ describe('mountApp', () => {
   it('marks the root and shows the home with the carousel and the rotate notice', () => {
     const { root } = mount();
     expect(root.classList.contains('kw-app')).toBe(true);
-    expect(root.querySelectorAll('.kw-case')).toHaveLength(3);
+    expect(root.querySelectorAll('.kw-case')).toHaveLength(4);
     expect(root.querySelectorAll('.kw-welcome')).toHaveLength(6);
     expect(root.querySelector('.kw-frame')).toBeNull();
     expect(root.querySelector('.kw-rotate-text')?.textContent).toBe('Gira il telefono');
@@ -144,6 +144,17 @@ describe('mountApp', () => {
     root.querySelector<HTMLElement>('.kw-icon')?.click();
     await vi.advanceTimersByTimeAsync(1000);
     expect(audio.play).toHaveBeenLastCalledWith(['sound/owl']);
+  });
+
+  it('opens the mare with 5 icons and plays the whale sound on the whale icon', async () => {
+    const { root, audio } = mount();
+    openFromHome(root, 'mare');
+    await vi.advanceTimersByTimeAsync(1600);
+    const icons = root.querySelectorAll<HTMLElement>('.kw-icon');
+    expect(icons).toHaveLength(5);
+    icons[2].click();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(audio.play).toHaveBeenLastCalledWith(['sound/whale']);
   });
 
   it('closes the suitcase on the home button and Back, keeps the language for the next suitcase', async () => {
