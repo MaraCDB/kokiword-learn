@@ -4,6 +4,7 @@ import type { AnimalId } from '../../src/content/animals';
 import { ALL_CLIP_IDS, clipUrl, type ClipId } from '../../src/audio/clips';
 import { isSceneAnimalId, type SceneAnimalId } from '../../src/content/characters';
 import type { ForestAnimalId } from '../../src/content/forest-animals';
+import type { SeaAnimalId } from '../../src/content/sea-animals';
 import { NUMBER_IDS, numberValue } from '../../src/content/numbers';
 import { encodeMp3 } from './ffmpeg';
 import { applyFades } from './signal';
@@ -16,7 +17,8 @@ const NUMBER_BASE_FREQUENCY_HZ = 200;
 const NUMBER_STEP_FREQUENCY_HZ = 60;
 const PARK_ANIMAL_FREQUENCY_HZ: Record<AnimalId, number> = { cat: 880, dog: 220, cow: 110, horse: 330, bird: 1320 };
 const FOREST_ANIMAL_FREQUENCY_HZ: Record<ForestAnimalId, number> = { owl: 349, wolf: 247, frog: 415, cricket: 932, snake: 277 };
-const ANIMAL_FREQUENCY_HZ: Record<SceneAnimalId, number> = { ...PARK_ANIMAL_FREQUENCY_HZ, ...FOREST_ANIMAL_FREQUENCY_HZ };
+const SEA_ANIMAL_FREQUENCY_HZ: Record<SeaAnimalId, number> = { fish: 587, dolphin: 1175, whale: 147, crab: 698, starfish: 784 };
+const ANIMAL_FREQUENCY_HZ: Record<SceneAnimalId, number> = { ...PARK_ANIMAL_FREQUENCY_HZ, ...FOREST_ANIMAL_FREQUENCY_HZ, ...SEA_ANIMAL_FREQUENCY_HZ };
 
 function placeholderSpec(id: ClipId): { frequencyHz: number; seconds: number } {
   if (id === 'pop') return { frequencyHz: 660, seconds: 0.12 };
