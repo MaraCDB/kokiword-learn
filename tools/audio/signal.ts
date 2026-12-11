@@ -60,6 +60,15 @@ export function trimSilence(samples: Float32Array, _sampleRate: number, threshol
   return samples.slice(first, last + 1);
 }
 
+/** Plays the signal `repeat` times in a row, with `gapSeconds` of silence between one play and the next. */
+export function repeatWithGap(samples: Float32Array, repeat: number, gapSeconds: number, sampleRate: number): Float32Array {
+  const gapSamples = Math.round(gapSeconds * sampleRate);
+  const stride = samples.length + gapSamples;
+  const repeated = new Float32Array(stride * repeat - gapSamples);
+  for (let index = 0; index < repeat; index++) repeated.set(samples, index * stride);
+  return repeated;
+}
+
 /** Scales the signal so that its absolute peak equals `targetPeak`; a silent signal stays silent. */
 export function normalizePeak(samples: Float32Array, targetPeak = DEFAULT_TARGET_PEAK): Float32Array {
   const peak = samples.reduce((highest, sample) => Math.max(highest, Math.abs(sample)), 0);

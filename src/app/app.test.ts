@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioPlayer } from '../audio/player';
 import { ANIMAL_IDS, ANIMAL_NAMES } from '../content/animals';
-import { SOUND_CREDITS } from '../content/credits';
+import { SEA_SOUND_CREDITS, SOUND_CREDITS } from '../content/credits';
+import { SEA_ANIMAL_IDS, SEA_ANIMAL_NAMES } from '../content/sea-animals';
 import type { SuitcaseId } from '../suitcases/types';
 import { mountApp } from './app';
 
@@ -68,21 +69,29 @@ describe('mountApp', () => {
     }
   });
 
-  it('lists the Parco credit lines first, then one exact line per credited forest sound and none for the CC0 ones', () => {
+  it('lists the Parco credit lines first, then the credited forest sounds, then one line per sea sound', () => {
     const { root } = mount();
     openFromHome(root, 'parco');
     const lines = [...root.querySelectorAll('.kw-credit')].map((item) => item.textContent);
-    expect(lines).toHaveLength(ANIMAL_IDS.length + 2);
+    expect(lines).toHaveLength(ANIMAL_IDS.length + 2 + SEA_ANIMAL_IDS.length);
     expect(lines.slice(0, ANIMAL_IDS.length)).toEqual(
       ANIMAL_IDS.map((animal) => {
         const { title, author, license, licenseUrl, url } = SOUND_CREDITS[animal];
         return `${ANIMAL_NAMES[animal].it}: ${title}, ${author}, ${license} (${licenseUrl}), ${url}`;
       }),
     );
-    expect(lines.slice(ANIMAL_IDS.length)).toEqual([
+    expect(lines.slice(ANIMAL_IDS.length, ANIMAL_IDS.length + 2)).toEqual([
       'gufo: Strix aluco male, Vianney Bajart, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga',
       'grillo: Gryllus campestris 02 (HS), Harald Süpfle, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Gryllus_campestris_02_(HS).ogg',
     ]);
+    const seaLines = lines.slice(ANIMAL_IDS.length + 2);
+    expect(seaLines).toEqual(
+      SEA_ANIMAL_IDS.map((animal) => {
+        const { title, author, license, licenseUrl, url } = SEA_SOUND_CREDITS[animal];
+        return `${SEA_ANIMAL_NAMES[animal].it}: ${title}, ${author}, ${license} (${licenseUrl}), ${url}`;
+      }),
+    );
+    expect(seaLines[2]).toBe("balena: Thar'she blows, kaekhor, CC0 (https://creativecommons.org/publicdomain/zero/1.0/), https://freesound.org/people/kaekhor/sounds/533985/");
   });
 
   it('unlocks the audio synchronously on the first tap on the home', () => {

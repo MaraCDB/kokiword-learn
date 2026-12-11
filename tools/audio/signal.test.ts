@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFadeOut, applyFades, normalizePeak, splitBySilence, synthesizeClack, synthesizePop, trimSilence, widenSegments } from './signal';
+import { applyFadeOut, applyFades, normalizePeak, repeatWithGap, splitBySilence, synthesizeClack, synthesizePop, trimSilence, widenSegments } from './signal';
 
 const SAMPLE_RATE = 44100;
 
@@ -107,6 +107,22 @@ describe('applyFades', () => {
     expect(Math.abs(faded[0])).toBe(0);
     expect(Math.abs(faded[faded.length - 1])).toBe(0);
     expect(input[input.length - 1]).not.toBe(0);
+  });
+});
+
+describe('repeatWithGap', () => {
+  it('returns identical samples when repeated once with no gap', () => {
+    const input = burst(0.1);
+    expect(repeatWithGap(input, 1, 0, SAMPLE_RATE)).toEqual(input);
+  });
+
+  it('puts a silent gap between the repeats', () => {
+    const input = Float32Array.from({ length: 1000 }, (_, index) => index + 1);
+    const repeated = repeatWithGap(input, 2, 0.08, SAMPLE_RATE);
+    expect(repeated).toHaveLength(2000 + 3528);
+    expect(repeated.subarray(0, 1000)).toEqual(input);
+    expect(repeated.subarray(1000, 4528).every((sample) => sample === 0)).toBe(true);
+    expect(repeated.subarray(repeated.length - 1000)).toEqual(input);
   });
 });
 

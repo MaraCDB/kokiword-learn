@@ -1,8 +1,9 @@
 import { ANIMAL_IDS, ANIMAL_NAMES } from '../content/animals';
 import type { CharacterId } from '../content/characters';
-import { FOREST_SOUND_CREDITS, SOUND_CREDITS, type SoundCredit } from '../content/credits';
+import { FOREST_SOUND_CREDITS, SEA_SOUND_CREDITS, SOUND_CREDITS, type SoundCredit } from '../content/credits';
 import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_NAMES } from '../content/forest-animals';
 import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from '../content/languages';
+import { SEA_ANIMAL_IDS, SEA_ANIMAL_NAMES } from '../content/sea-animals';
 import type { GameEvent } from '../game/state';
 import type { SuitcaseContent } from '../suitcases/types';
 import type { Rails } from './controller';
@@ -57,6 +58,9 @@ function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement
   for (const animal of FOREST_ANIMAL_IDS) {
     const credit = FOREST_SOUND_CREDITS[animal];
     if (credit) list.append(element('li', 'kw-credit', creditLine(FOREST_ANIMAL_NAMES[animal].it, credit)));
+  }
+  for (const animal of SEA_ANIMAL_IDS) {
+    list.append(element('li', 'kw-credit', creditLine(SEA_ANIMAL_NAMES[animal].it, SEA_SOUND_CREDITS[animal])));
   }
   const close = element('button', 'kw-credits-close', 'OK');
   close.type = 'button';

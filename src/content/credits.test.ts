@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from './animals';
-import { FOREST_SOUND_CREDITS, SOUND_CREDITS } from './credits';
+import { FOREST_SOUND_CREDITS, SEA_SOUND_CREDITS, SOUND_CREDITS } from './credits';
+import { SEA_ANIMAL_IDS } from './sea-animals';
 
 describe('SOUND_CREDITS', () => {
   it('has a complete credit for every animal and no null', () => {
@@ -67,6 +68,31 @@ describe('FOREST_SOUND_CREDITS', () => {
     for (const credit of Object.values(FOREST_SOUND_CREDITS)) {
       expect(credit.license).toMatch(/^CC BY(-SA)? \d\.\d$/);
       expect(credit.licenseUrl).toBe(`https://creativecommons.org/licenses/${credit.license.includes('-SA') ? 'by-sa' : 'by'}/${credit.license.slice(-3)}/`);
+      expect(credit.url.startsWith('https://')).toBe(true);
+      for (const value of Object.values(credit)) expect(value.trim().length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('SEA_SOUND_CREDITS', () => {
+  it("credits the whale sound to the Thar'she blows recording by kaekhor", () => {
+    expect(SEA_SOUND_CREDITS.whale).toEqual({
+      title: "Thar'she blows",
+      author: 'kaekhor',
+      license: 'CC0',
+      licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      url: 'https://freesound.org/people/kaekhor/sounds/533985/',
+    });
+  });
+
+  it('has a complete credit for every sea animal, licensed CC0 or Pixabay Content License with the matching link', () => {
+    const licenseUrlByLicense: Record<string, string> = {
+      CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'Pixabay Content License': 'https://pixabay.com/service/license-summary/',
+    };
+    for (const animal of SEA_ANIMAL_IDS) {
+      const credit = SEA_SOUND_CREDITS[animal];
+      expect(credit.licenseUrl).toBe(licenseUrlByLicense[credit.license]);
       expect(credit.url.startsWith('https://')).toBe(true);
       for (const value of Object.values(credit)) expect(value.trim().length).toBeGreaterThan(0);
     }
