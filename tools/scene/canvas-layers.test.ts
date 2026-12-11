@@ -7,6 +7,7 @@ import {
   PAW_LINE,
   animalPosition,
   animalRowAt,
+  cutOutAnimalFile,
   layerFileName,
   overscanBox,
   rowLayoutFor,
@@ -96,5 +97,15 @@ describe('layerFileName', () => {
   it('pads the 1-based position to two digits', () => {
     expect(layerFileName(4, 'sole')).toBe('04_sole.png');
     expect(layerFileName(16, 'erba')).toBe('16_erba.png');
+  });
+});
+
+describe('cutOutAnimalFile', () => {
+  it('finds a forest animal among the forest cut-outs', () => {
+    expect(cutOutAnimalFile('owl')).toMatch(/bosco[\\/]ritagli[\\/]gufo\.png$/);
+  });
+
+  it('finds a sea animal among the sea cut-outs', () => {
+    expect(cutOutAnimalFile('starfish')).toMatch(/mare[\\/]ritagli[\\/]stella\.png$/);
   });
 });

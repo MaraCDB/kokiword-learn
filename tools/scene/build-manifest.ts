@@ -3,12 +3,15 @@ import { join, resolve } from 'node:path';
 import { ANIMAL_IDS, isAnimalId } from '../../src/content/animals';
 import type { SceneAnimalId } from '../../src/content/characters';
 import { FOREST_ANIMAL_IDS, isForestAnimalId } from '../../src/content/forest-animals';
+import { SEA_ANIMAL_IDS, isSeaAnimalId } from '../../src/content/sea-animals';
 import animalCrops from '../../src/scene/animal-crops.json' with { type: 'json' };
 import type { Box } from '../../src/scene/box';
 import forestAnimalCrops from '../../src/scene/forest-animal-crops.json' with { type: 'json' };
 import type { AnimalCrop } from '../../src/scene/label';
 import type { SceneLayer, SceneManifest } from '../../src/scene/manifest';
+import seaAnimalCrops from '../../src/scene/sea-animal-crops.json' with { type: 'json' };
 import windowsBosco from '../../src/scene/windows-bosco.json' with { type: 'json' };
+import windowsMare from '../../src/scene/windows-mare.json' with { type: 'json' };
 import windowsTeatro from '../../src/scene/windows-teatro.json' with { type: 'json' };
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { alphaBounds } from '../images/keying';
@@ -79,9 +82,18 @@ const TARGETS: Record<string, SuitcaseTarget> = {
     animals: FOREST_ANIMAL_IDS,
     crop: cropOf(forestAnimalCrops, isForestAnimalId),
   },
+  mare: {
+    windows: windowsMare,
+    masks: { lid: 'scene/mare/window-lid.png', base: 'scene/mare/window-base.png' },
+    filePrefix: 'scene/mare/',
+    output: resolve('public/assets/scene/mare'),
+    manifestFile: resolve('src/scene/mare.json'),
+    animals: SEA_ANIMAL_IDS,
+    crop: cropOf(seaAnimalCrops, isSeaAnimalId),
+  },
 };
 
-const USAGE = 'Usage: npm run scene:build -- <layers folder> [--suitcase parco|teatro|bosco]';
+const USAGE = 'Usage: npm run scene:build -- <layers folder> [--suitcase parco|teatro|bosco|mare]';
 const [layersFolder, ...options] = process.argv.slice(2);
 if (!layersFolder) throw new Error(USAGE);
 if (options.length > 0 && options[0] !== '--suitcase') throw new Error(USAGE);

@@ -1,6 +1,7 @@
 import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES } from '../../src/content/animals';
 import type { SceneAnimalId } from '../../src/content/characters';
 import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES } from '../../src/content/forest-animals';
+import { SEA_ANIMAL_IDS, SEA_ANIMAL_SOURCE_NAMES } from '../../src/content/sea-animals';
 import type { Box } from '../../src/scene/box';
 import type { LayerRole } from '../../src/scene/manifest';
 
@@ -14,11 +15,13 @@ const ROLE_BY_NAME: Record<string, LayerRole> = {
   valigia: 'suitcase',
   erba: 'front',
   palco: 'ground',
+  alghe: 'front',
 };
 
 const ANIMAL_BY_SOURCE_NAME = new Map<string, SceneAnimalId>([
   ...ANIMAL_IDS.map((id): [string, SceneAnimalId] => [ANIMAL_SOURCE_NAMES[id], id]),
   ...FOREST_ANIMAL_IDS.map((id): [string, SceneAnimalId] => [FOREST_ANIMAL_SOURCE_NAMES[id], id]),
+  ...SEA_ANIMAL_IDS.map((id): [string, SceneAnimalId] => [SEA_ANIMAL_SOURCE_NAMES[id], id]),
 ]);
 
 /**

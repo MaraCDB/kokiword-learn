@@ -11,9 +11,9 @@ const SHADE_MAX_STEP = 4;
 const WEBP_QUALITY = 85;
 const FAVICON_SIZE = 64;
 const SUITCASE_OPTION = '--suitcase';
-const PAINTED_CLOSED_SUITCASES = ['teatro', 'bosco'];
+const PAINTED_CLOSED_SUITCASES = ['teatro', 'bosco', 'mare'];
 const USAGE =
-  'Usage: tsx tools/images/cut-closed-suitcase.ts [--suitcase teatro|bosco <closed suitcase png with transparent background>]';
+  'Usage: tsx tools/images/cut-closed-suitcase.ts [--suitcase teatro|bosco|mare <closed suitcase png with transparent background>]';
 
 async function cutParcoSuitcase(): Promise<void> {
   const suitcase = await readRgba(kokiPath('valigia_palco_chiusa.jpg'));

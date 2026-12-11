@@ -1,7 +1,13 @@
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { ANIMAL_IDS, ANIMAL_SOURCE_NAMES, type AnimalId } from '../../src/content/animals';
-import { FOREST_ANIMAL_IDS, FOREST_ANIMAL_SOURCE_NAMES, type ForestAnimalId } from '../../src/content/forest-animals';
+import {
+  FOREST_ANIMAL_IDS,
+  FOREST_ANIMAL_SOURCE_NAMES,
+  isForestAnimalId,
+  type ForestAnimalId,
+} from '../../src/content/forest-animals';
+import { SEA_ANIMAL_IDS, SEA_ANIMAL_SOURCE_NAMES, type SeaAnimalId } from '../../src/content/sea-animals';
 import type { Box } from '../../src/scene/box';
 import windows from '../../src/scene/windows.json' with { type: 'json' };
 import { kokiPath, writeImage } from '../images/sharp-io';
@@ -125,29 +131,42 @@ export async function writeAnimalLayer(animalId: AnimalId, row: AnimalRow, file:
 }
 
 /**
- * Writes the layer of one forest animal at its slot and row on `base`, and returns the canvas box it covers.
+ * Writes the layer of one forest or sea animal at its slot and row on `base`, among the animals of its own suitcase,
+ * and returns the canvas box it covers.
  */
-export async function writeForestAnimalLayer(animalId: ForestAnimalId, row: AnimalRow, file: string, base: Box): Promise<Box> {
-  return writeCutOutLayer(
-    forestCutOutFile(animalId),
-    FOREST_ANIMAL_IDS.indexOf(animalId),
-    row,
-    file,
-    base,
-    FOREST_ANIMAL_IDS.length,
-  );
+export async function writeCutOutAnimalLayer(
+  animalId: ForestAnimalId | SeaAnimalId,
+  row: AnimalRow,
+  file: string,
+  base: Box,
+): Promise<Box> {
+  const { slotIndex, slotCount } = cutOutAnimalSlot(animalId);
+  return writeCutOutLayer(cutOutAnimalFile(animalId), slotIndex, row, file, base, slotCount);
 }
 
 /**
- * Cut-out of a forest animal resized to `height`, with its resulting width.
+ * Cut-out of a forest or sea animal resized to `height`, with its resulting width.
  */
-export async function forestAnimalCutOut(animalId: ForestAnimalId, height: number): Promise<{ data: Buffer; width: number }> {
-  const { data, info } = await sharp(forestCutOutFile(animalId)).resize({ height }).png().toBuffer({ resolveWithObject: true });
+export async function cutOutAnimal(animalId: ForestAnimalId | SeaAnimalId, height: number): Promise<{ data: Buffer; width: number }> {
+  const { data, info } = await sharp(cutOutAnimalFile(animalId)).resize({ height }).png().toBuffer({ resolveWithObject: true });
   return { data, width: info.width };
 }
 
-function forestCutOutFile(animalId: ForestAnimalId): string {
-  return kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`);
+/**
+ * Path of the cut-out of a forest animal (`animali/bosco/ritagli`) or a sea animal (`animali/mare/ritagli`).
+ */
+export function cutOutAnimalFile(animalId: ForestAnimalId | SeaAnimalId): string {
+  if (isForestAnimalId(animalId)) {
+    return kokiPath('animali', 'bosco', 'ritagli', `${FOREST_ANIMAL_SOURCE_NAMES[animalId]}.png`);
+  }
+  return kokiPath('animali', 'mare', 'ritagli', `${SEA_ANIMAL_SOURCE_NAMES[animalId]}.png`);
+}
+
+function cutOutAnimalSlot(animalId: ForestAnimalId | SeaAnimalId): { slotIndex: number; slotCount: number } {
+  if (isForestAnimalId(animalId)) {
+    return { slotIndex: FOREST_ANIMAL_IDS.indexOf(animalId), slotCount: FOREST_ANIMAL_IDS.length };
+  }
+  return { slotIndex: SEA_ANIMAL_IDS.indexOf(animalId), slotCount: SEA_ANIMAL_IDS.length };
 }
 
 async function writeCutOutLayer(

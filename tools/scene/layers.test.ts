@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMAL_IDS } from '../../src/content/animals';
 import { FOREST_ANIMAL_IDS } from '../../src/content/forest-animals';
+import { SEA_ANIMAL_IDS } from '../../src/content/sea-animals';
 import {
   checkAnimalLayers,
   depthFor,
@@ -43,6 +44,14 @@ describe('roleForName', () => {
     expect(roleForName('serpente')).toEqual({ role: 'animal', animal: 'snake' });
     expect(roleForName('gatto')).toEqual({ role: 'animal', animal: 'cat' });
   });
+
+  it('maps sea animal names to their id, seaweed to front and keeps forest names', () => {
+    expect(roleForName('balena')).toEqual({ role: 'animal', animal: 'whale' });
+    expect(roleForName('stella')).toEqual({ role: 'animal', animal: 'starfish' });
+    expect(roleForName('alghe')).toEqual({ role: 'front' });
+    expect(roleForName('relitto')).toEqual({ role: 'prop' });
+    expect(roleForName('gufo')).toEqual({ role: 'animal', animal: 'owl' });
+  });
 });
 
 describe('checkAnimalLayers', () => {
@@ -54,6 +63,10 @@ describe('checkAnimalLayers', () => {
 
   it('rejects any animal where no animal is allowed', () => {
     expect(() => checkAnimalLayers(['owl'], [])).toThrow('Animal layers not allowed in this suitcase: owl');
+  });
+
+  it('rejects a forest animal in the sea', () => {
+    expect(() => checkAnimalLayers(['owl'], SEA_ANIMAL_IDS)).toThrow('Animal layers not allowed in this suitcase: owl');
   });
 
   it('reports the missing animals', () => {

@@ -1,0 +1,196 @@
+{
+  "canvas": 1024,
+  "windows": {
+    "lid": {
+      "left": 141,
+      "top": 144,
+      "width": 750,
+      "height": 406
+    },
+    "base": {
+      "left": 100,
+      "top": 581,
+      "width": 839,
+      "height": 112
+    }
+  },
+  "masks": {
+    "lid": "scene/mare/window-lid.png",
+    "base": "scene/mare/window-base.png"
+  },
+  "layers": [
+    {
+      "id": "fondale",
+      "order": 1,
+      "role": "backdrop",
+      "file": "scene/mare/fondale.webp",
+      "box": {
+        "left": 119,
+        "top": 132,
+        "width": 795,
+        "height": 430
+      },
+      "depth": 0.2,
+      "maxShift": 12
+    },
+    {
+      "id": "terreno",
+      "order": 2,
+      "role": "ground",
+      "file": "scene/mare/terreno.webp",
+      "box": {
+        "left": 75,
+        "top": 578,
+        "width": 889,
+        "height": 119
+      },
+      "depth": 0.27,
+      "maxShift": 3
+    },
+    {
+      "id": "valigia",
+      "order": 3,
+      "role": "suitcase",
+      "file": "scene/mare/valigia.webp",
+      "box": {
+        "left": 80,
+        "top": 85,
+        "width": 880,
+        "height": 835
+      },
+      "depth": 0.35,
+      "maxShift": null
+    },
+    {
+      "id": "relitto",
+      "order": 4,
+      "role": "prop",
+      "file": "scene/mare/relitto.webp",
+      "box": {
+        "left": 175,
+        "top": 467,
+        "width": 148,
+        "height": 78
+      },
+      "depth": 0.42,
+      "maxShift": null
+    },
+    {
+      "id": "ancora",
+      "order": 5,
+      "role": "prop",
+      "file": "scene/mare/ancora.webp",
+      "box": {
+        "left": 335,
+        "top": 479,
+        "width": 57,
+        "height": 66
+      },
+      "depth": 0.49,
+      "maxShift": null
+    },
+    {
+      "id": "forziere",
+      "order": 6,
+      "role": "prop",
+      "file": "scene/mare/forziere.webp",
+      "box": {
+        "left": 775,
+        "top": 481,
+        "width": 65,
+        "height": 64
+      },
+      "depth": 0.56,
+      "maxShift": null
+    },
+    {
+      "id": "whale",
+      "order": 7,
+      "role": "animal",
+      "file": "animals/whale.webp",
+      "box": {
+        "left": 162.25,
+        "top": 141.56,
+        "width": 238.89,
+        "height": 190.58
+      },
+      "depth": 0.64,
+      "maxShift": null,
+      "animal": "whale"
+    },
+    {
+      "id": "dolphin",
+      "order": 8,
+      "role": "animal",
+      "file": "animals/dolphin.webp",
+      "box": {
+        "left": 634.31,
+        "top": 172.11,
+        "width": 206.67,
+        "height": 129.85
+      },
+      "depth": 0.71,
+      "maxShift": null,
+      "animal": "dolphin"
+    },
+    {
+      "id": "fish",
+      "order": 9,
+      "role": "animal",
+      "file": "animals/fish.webp",
+      "box": {
+        "left": 460.67,
+        "top": 363.67,
+        "width": 118.67,
+        "height": 98
+      },
+      "depth": 0.78,
+      "maxShift": null,
+      "animal": "fish"
+    },
+    {
+      "id": "crab",
+      "order": 10,
+      "role": "animal",
+      "file": "animals/crab.webp",
+      "box": {
+        "left": 776.15,
+        "top": 567.52,
+        "width": 137.7,
+        "height": 96.05
+      },
+      "depth": 0.85,
+      "maxShift": null,
+      "animal": "crab"
+    },
+    {
+      "id": "starfish",
+      "order": 11,
+      "role": "animal",
+      "file": "animals/starfish.webp",
+      "box": {
+        "left": 471.87,
+        "top": 568.87,
+        "width": 97.27,
+        "height": 94.72
+      },
+      "depth": 0.93,
+      "maxShift": null,
+      "animal": "starfish"
+    },
+    {
+      "id": "alghe",
+      "order": 12,
+      "role": "front",
+      "file": "scene/mare/alghe.webp",
+      "box": {
+        "left": 100,
+        "top": 665,
+        "width": 839,
+        "height": 32
+      },
+      "depth": 1,
+      "maxShift": null
+    }
+  ]
+}

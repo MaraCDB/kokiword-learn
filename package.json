@@ -22,6 +22,7 @@
     "scene:parco": "tsx tools/scene/make-parco-layers.ts",
     "scene:teatro": "tsx tools/scene/make-teatro-layers.ts",
     "scene:bosco": "tsx tools/scene/make-bosco-layers.ts",
+    "scene:mare": "tsx tools/scene/make-mare-layers.ts",
     "scene:build": "tsx tools/scene/build-manifest.ts"
   },
   "devDependencies": {

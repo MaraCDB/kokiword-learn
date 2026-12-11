@@ -7,11 +7,11 @@ import {
   animalPosition,
   animalRowAt,
   blankCanvas,
-  forestAnimalCutOut,
+  cutOutAnimal,
   layerFileName,
   placeOnCanvas,
   rowLayoutFor,
-  writeForestAnimalLayer,
+  writeCutOutAnimalLayer,
   type AnimalRow,
 } from './canvas-layers';
 import { openSuitcaseArgument, removeLayerFiles, writePaintedSuitcaseLayers } from './painted-suitcase-layers';
@@ -142,7 +142,7 @@ const rows = rowLayoutFor(windows.base);
 const slotLeft = (animalId: ForestAnimalId, width: number, row: AnimalRow) =>
   animalPosition(FOREST_ANIMAL_IDS.indexOf(animalId), width, row, windows.base, FOREST_ANIMAL_IDS.length).left;
 
-const owl = await forestAnimalCutOut('owl', rows.back.height);
+const owl = await cutOutAnimal('owl', rows.back.height);
 await placeOnCanvas(
   owl.data,
   Math.round(OWL_PERCH.centerX - owl.width / 2),
@@ -150,7 +150,7 @@ await placeOnCanvas(
   layerFile(FOREST_ANIMAL_SOURCE_NAMES.owl),
 );
 
-const wolf = await forestAnimalCutOut('wolf', rows.back.height);
+const wolf = await cutOutAnimal('wolf', rows.back.height);
 await placeOnCanvas(
   wolf.data,
   slotLeft('owl', wolf.width, 'front') + WOLF_SHIFT_RIGHT,
@@ -158,7 +158,7 @@ await placeOnCanvas(
   layerFile(FOREST_ANIMAL_SOURCE_NAMES.wolf),
 );
 
-const frog = await forestAnimalCutOut('frog', rows.back.height);
+const frog = await cutOutAnimal('frog', rows.back.height);
 await placeOnCanvas(
   frog.data,
   slotLeft('frog', frog.width, 'front'),
@@ -175,7 +175,7 @@ const backMeadowDetails: sharp.OverlayOptions[] = [
   },
 ];
 for (const animalId of backAnimals) {
-  const box = await writeForestAnimalLayer(animalId, 'back', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
+  const box = await writeCutOutAnimalLayer(animalId, 'back', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
   backMeadowDetails.push(
     ...(await scatterTufts(
       grassCutOuts,
@@ -189,7 +189,7 @@ for (const animalId of backAnimals) {
 await writeImage(blankCanvas().composite(backMeadowDetails).png(), layerFile(BACK_GRASS_NAME));
 
 for (const animalId of frontAnimals) {
-  await writeForestAnimalLayer(animalId, 'front', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
+  await writeCutOutAnimalLayer(animalId, 'front', layerFile(FOREST_ANIMAL_SOURCE_NAMES[animalId]), windows.base);
 }
 
 const frontTufts = await scatterTufts(
