@@ -44,7 +44,7 @@
         "width": 889,
         "height": 119
       },
-      "depth": 0.27,
+      "depth": 0.26,
       "maxShift": 3
     },
     {
@@ -58,84 +58,98 @@
         "width": 880,
         "height": 835
       },
-      "depth": 0.35,
+      "depth": 0.32,
+      "maxShift": null
+    },
+    {
+      "id": "piante",
+      "order": 4,
+      "role": "prop",
+      "file": "scene/mare/piante.webp",
+      "box": {
+        "left": 146,
+        "top": 363,
+        "width": 731,
+        "height": 185
+      },
+      "depth": 0.38,
       "maxShift": null
     },
     {
       "id": "relitto",
-      "order": 4,
+      "order": 5,
       "role": "prop",
       "file": "scene/mare/relitto.webp",
       "box": {
-        "left": 175,
-        "top": 467,
-        "width": 148,
-        "height": 78
+        "left": 158,
+        "top": 389,
+        "width": 296,
+        "height": 156
       },
-      "depth": 0.42,
+      "depth": 0.45,
       "maxShift": null
     },
     {
       "id": "ancora",
-      "order": 5,
+      "order": 6,
       "role": "prop",
       "file": "scene/mare/ancora.webp",
       "box": {
-        "left": 335,
+        "left": 452,
         "top": 479,
         "width": 57,
         "height": 66
       },
-      "depth": 0.49,
+      "depth": 0.51,
       "maxShift": null
     },
     {
-      "id": "forziere",
-      "order": 6,
+      "id": "coralli",
+      "order": 7,
       "role": "prop",
-      "file": "scene/mare/forziere.webp",
+      "file": "scene/mare/coralli.webp",
       "box": {
-        "left": 775,
-        "top": 481,
-        "width": 65,
-        "height": 64
+        "left": 112,
+        "top": 482,
+        "width": 632,
+        "height": 190
       },
-      "depth": 0.56,
+      "depth": 0.57,
       "maxShift": null
     },
     {
       "id": "whale",
-      "order": 7,
+      "order": 8,
       "role": "animal",
       "file": "animals/whale.webp",
       "box": {
-        "left": 162.25,
-        "top": 141.56,
+        "left": 597.25,
+        "top": 176.56,
         "width": 238.89,
         "height": 190.58
       },
-      "depth": 0.64,
+      "depth": 0.63,
       "maxShift": null,
       "animal": "whale"
     },
     {
       "id": "dolphin",
-      "order": 8,
+      "order": 9,
       "role": "animal",
       "file": "animals/dolphin.webp",
       "box": {
-        "left": 634.31,
-        "top": 172.11,
+        "left": 184.31,
+        "top": 182.11,
         "width": 206.67,
         "height": 129.85
       },
-      "depth": 0.71,
+      "depth": 0.69,
       "maxShift": null,
       "animal": "dolphin"
     },
     {
       "id": "fish",
-      "order": 9,
+      "order": 10,
       "role": "animal",
       "file": "animals/fish.webp",
       "box": {
@@ -144,13 +158,27 @@
         "width": 118.67,
         "height": 98
       },
-      "depth": 0.78,
+      "depth": 0.75,
       "maxShift": null,
       "animal": "fish"
     },
     {
+      "id": "forziere",
+      "order": 11,
+      "role": "prop",
+      "file": "scene/mare/forziere.webp",
+      "box": {
+        "left": 735,
+        "top": 548,
+        "width": 130,
+        "height": 128
+      },
+      "depth": 0.82,
+      "maxShift": null
+    },
+    {
       "id": "crab",
-      "order": 10,
+      "order": 12,
       "role": "animal",
       "file": "animals/crab.webp",
       "box": {
@@ -159,13 +187,13 @@
         "width": 137.7,
         "height": 96.05
       },
-      "depth": 0.85,
+      "depth": 0.88,
       "maxShift": null,
       "animal": "crab"
     },
     {
       "id": "starfish",
-      "order": 11,
+      "order": 13,
       "role": "animal",
       "file": "animals/starfish.webp",
       "box": {
@@ -174,13 +202,13 @@
         "width": 97.27,
         "height": 94.72
       },
-      "depth": 0.93,
+      "depth": 0.94,
       "maxShift": null,
       "animal": "starfish"
     },
     {
       "id": "alghe",
-      "order": 12,
+      "order": 14,
       "role": "front",
       "file": "scene/mare/alghe.webp",
       "box": {

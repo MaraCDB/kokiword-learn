@@ -17,10 +17,54 @@ const SUITCASE_ON_CANVAS = { left: 80, top: 85, width: 880 };
 const LID_SAND_Y = 545;
 
 const PROPS: PropPlacement[] = [
-  { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 175, top: LID_SAND_Y - 78, height: 78 },
-  { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 335, top: LID_SAND_Y - 66, height: 66 },
-  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 775, top: LID_SAND_Y - 64, height: 64 },
+  { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 158, top: LID_SAND_Y - 156, height: 156 },
+  { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 452, top: LID_SAND_Y - 66, height: 66 },
+  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 735, top: 548, height: 128, flip: true },
 ];
+
+const DETAIL_BOXES = {
+  a01: { left: 40, top: 32, width: 203, height: 226 },
+  a02: { left: 252, top: 31, width: 184, height: 226 },
+  a05: { left: 809, top: 32, width: 181, height: 223 },
+  a07: { left: 228, top: 272, width: 227, height: 159 },
+  a09: { left: 624, top: 287, width: 182, height: 123 },
+  a13: { left: 28, top: 445, width: 182, height: 436 },
+  a15: { left: 371, top: 449, width: 145, height: 255 },
+  a19: { left: 861, top: 439, width: 135, height: 232 },
+  a24: { left: 389, top: 723, width: 154, height: 168 },
+} satisfies Record<string, Box>;
+
+interface DetailPlacement {
+  detail: keyof typeof DETAIL_BOXES;
+  left: number;
+  bottom: number;
+  height: number;
+  flip?: boolean;
+}
+
+const TALL_SEAWEED_NAME = 'piante';
+const CORALS_NAME = 'coralli';
+const LID_SAND_BASE_Y = LID_SAND_Y + 3;
+const BASE_SAND_BASE_Y = 672;
+
+const TALL_SEAWEED: DetailPlacement[] = [
+  { detail: 'a13', left: 146, bottom: LID_SAND_BASE_Y, height: 185 },
+  { detail: 'a15', left: 752, bottom: LID_SAND_BASE_Y, height: 105, flip: true },
+  { detail: 'a19', left: 796, bottom: LID_SAND_BASE_Y, height: 150 },
+];
+
+const CORALS: DetailPlacement[] = [
+  { detail: 'a02', left: 692, bottom: LID_SAND_BASE_Y, height: 66 },
+  { detail: 'a01', left: 112, bottom: BASE_SAND_BASE_Y, height: 66 },
+  { detail: 'a09', left: 176, bottom: BASE_SAND_BASE_Y, height: 40 },
+  { detail: 'a24', left: 392, bottom: BASE_SAND_BASE_Y, height: 60, flip: true },
+  { detail: 'a07', left: 598, bottom: BASE_SAND_BASE_Y, height: 50, flip: true },
+];
+
+const DETAIL_LAYERS: Record<string, DetailPlacement[]> = {
+  [TALL_SEAWEED_NAME]: TALL_SEAWEED,
+  [CORALS_NAME]: CORALS,
+};
 
 interface StoneOverPebble {
   source: Box;
@@ -80,8 +124,8 @@ const isPaintingRemnant = (red: number, green: number, blue: number) =>
   Math.min(red, green, blue) >= REMNANT_SAND_CHANNEL;
 
 const SEA_PLACEMENTS: Record<SeaAnimalId, { centerX: number; feetY: number; height: number }> = {
-  whale: { centerX: 290, feetY: 330, height: 150 },
-  dolphin: { centerX: 740, feetY: 300, height: 115 },
+  whale: { centerX: 725, feetY: 365, height: 150 },
+  dolphin: { centerX: 290, feetY: 310, height: 115 },
   fish: { centerX: 520, feetY: 460, height: 95 },
   crab: { centerX: 845, feetY: 662, height: 90 },
   starfish: { centerX: 520, feetY: 662, height: 92 },
@@ -89,12 +133,22 @@ const SEA_PLACEMENTS: Record<SeaAnimalId, { centerX: number; feetY: number; heig
 
 const ANIMAL_ORDER: readonly SeaAnimalId[] = ['whale', 'dolphin', 'fish', 'crab', 'starfish'];
 
+const animalLayerName = (animalId: SeaAnimalId) => SEA_ANIMAL_SOURCE_NAMES[animalId];
+
 const layerNames = [
   'fondale',
   'terreno',
   'valigia',
-  ...PROPS.map((prop) => prop.name),
-  ...ANIMAL_ORDER.map((animalId) => SEA_ANIMAL_SOURCE_NAMES[animalId]),
+  TALL_SEAWEED_NAME,
+  'relitto',
+  'ancora',
+  CORALS_NAME,
+  animalLayerName('whale'),
+  animalLayerName('dolphin'),
+  animalLayerName('fish'),
+  'forziere',
+  animalLayerName('crab'),
+  animalLayerName('starfish'),
   SEAWEED_NAME,
 ];
 
@@ -161,6 +215,16 @@ for (const prop of PROPS) {
   await placeOnCanvas(data, prop.left, prop.top, layerFile(prop.name));
 }
 
+for (const [layerName, placements] of Object.entries(DETAIL_LAYERS)) {
+  const overlays = await Promise.all(
+    placements.map(async ({ detail, left, bottom, height, flip }): Promise<sharp.OverlayOptions> => {
+      const { data } = await scaled(await cutFromSheet(DETAILS_SHEET, DETAIL_BOXES[detail], true), height, flip);
+      return { input: data, left, top: bottom - height };
+    }),
+  );
+  await writeImage(blankCanvas().composite(overlays).png(), layerFile(layerName));
+}
+
 for (const animalId of ANIMAL_ORDER) {
   const placement = SEA_PLACEMENTS[animalId];
   const animal = await cutOutAnimal(animalId, placement.height);
@@ -168,7 +232,7 @@ for (const animalId of ANIMAL_ORDER) {
     animal.data,
     Math.round(placement.centerX - animal.width / 2),
     placement.feetY - placement.height,
-    layerFile(SEA_ANIMAL_SOURCE_NAMES[animalId]),
+    layerFile(animalLayerName(animalId)),
   );
 }
 
