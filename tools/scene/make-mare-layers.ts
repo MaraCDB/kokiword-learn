@@ -19,7 +19,7 @@ const LID_SAND_Y = 545;
 const PROPS: PropPlacement[] = [
   { name: 'relitto', sheet: WRECK_SHEET, source: { left: 74, top: 489, width: 876, height: 479 }, left: 158, top: LID_SAND_Y - 156, height: 156 },
   { name: 'ancora', sheet: WRECK_SHEET, source: { left: 566, top: 84, width: 355, height: 406 }, left: 452, top: LID_SAND_Y - 66, height: 66 },
-  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 735, top: 548, height: 128, flip: true },
+  { name: 'forziere', sheet: WRECK_SHEET, source: { left: 55, top: 56, width: 484, height: 450 }, left: 596, top: 548, height: 128, flip: true },
 ];
 
 const DETAIL_BOXES = {
@@ -58,7 +58,7 @@ const CORALS: DetailPlacement[] = [
   { detail: 'a01', left: 112, bottom: BASE_SAND_BASE_Y, height: 66 },
   { detail: 'a09', left: 176, bottom: BASE_SAND_BASE_Y, height: 40 },
   { detail: 'a24', left: 392, bottom: BASE_SAND_BASE_Y, height: 60, flip: true },
-  { detail: 'a07', left: 598, bottom: BASE_SAND_BASE_Y, height: 50, flip: true },
+  { detail: 'a07', left: 580, bottom: LID_SAND_BASE_Y, height: 50, flip: true },
 ];
 
 const DETAIL_LAYERS: Record<string, DetailPlacement[]> = {
@@ -127,7 +127,7 @@ const SEA_PLACEMENTS: Record<SeaAnimalId, { centerX: number; feetY: number; heig
   whale: { centerX: 725, feetY: 365, height: 150 },
   dolphin: { centerX: 290, feetY: 310, height: 115 },
   fish: { centerX: 520, feetY: 460, height: 95 },
-  crab: { centerX: 845, feetY: 662, height: 90 },
+  crab: { centerX: 805, feetY: 662, height: 90 },
   starfish: { centerX: 520, feetY: 662, height: 92 },
 };
 

@@ -38,10 +38,17 @@ describe('mare scene layout', () => {
     }
   });
 
-  it('draws the chest right behind the crab', () => {
+  it('draws the chest right before the crab without touching it', () => {
     const chest = layerById('forziere');
     const crab = layerById('crab');
     expect(chest.order).toBe(crab.order - 1);
-    expect(boxesOverlap(chest.box, crab.box)).toBe(true);
+    expect(boxesOverlap(chest.box, crab.box)).toBe(false);
+  });
+
+  it('keeps the chest clear of the starfish and the crab inside the base window', () => {
+    const { base } = mare.windows;
+    const crab = layerById('crab').box;
+    expect(boxesOverlap(layerById('forziere').box, layerById('starfish').box)).toBe(false);
+    expect(crab.left + crab.width).toBeLessThanOrEqual(base.left + base.width - LID_MARGIN);
   });
 });

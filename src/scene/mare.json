@@ -168,7 +168,7 @@
       "role": "prop",
       "file": "scene/mare/forziere.webp",
       "box": {
-        "left": 735,
+        "left": 596,
         "top": 548,
         "width": 130,
         "height": 128
@@ -182,7 +182,7 @@
       "role": "animal",
       "file": "animals/crab.webp",
       "box": {
-        "left": 776.15,
+        "left": 736.15,
         "top": 567.52,
         "width": 137.7,
         "height": 96.05
