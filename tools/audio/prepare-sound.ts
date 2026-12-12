@@ -6,7 +6,7 @@ import { FOREST_ANIMAL_IDS } from '../../src/content/forest-animals';
 import { SEA_ANIMAL_IDS } from '../../src/content/sea-animals';
 import { clipUrl } from '../../src/audio/clips';
 import { decodeToMono, encodeMp3 } from './ffmpeg';
-import { prepareSamples } from './prepare-pipeline';
+import { buildLoudnessFilter, prepareSamples } from './prepare-pipeline';
 
 const SAMPLE_RATE = 44100;
 const BITRATE_KBPS = 96;
@@ -22,12 +22,14 @@ const { positionals, values } = parseArgs({
     repeat: { type: 'string', default: '1' },
     gap: { type: 'string', default: '0' },
     'keep-silence': { type: 'boolean', default: false },
+    'gain-db': { type: 'string' },
+    limit: { type: 'string' },
   },
 });
 const [inputPath, animal] = positionals;
 
 if (!inputPath || !animal || !isSceneAnimalId(animal)) {
-  console.error(`Usage: sound:prepare -- <input> <${[...ANIMAL_IDS, ...FOREST_ANIMAL_IDS, ...SEA_ANIMAL_IDS].join('|')}> [--start s] [--duration s] [--max s] [--fade-out s] [--repeat n] [--gap s] [--keep-silence]`);
+  console.error(`Usage: sound:prepare -- <input> <${[...ANIMAL_IDS, ...FOREST_ANIMAL_IDS, ...SEA_ANIMAL_IDS].join('|')}> [--start s] [--duration s] [--max s] [--fade-out s] [--repeat n] [--gap s] [--keep-silence] [--gain-db n] [--limit x]`);
   process.exit(1);
 }
 
@@ -43,5 +45,9 @@ const prepared = prepareSamples(decoded, {
   keepSilence: values['keep-silence'],
 });
 const outputPath = resolve('public', clipUrl(`sound/${animal}`, ''));
-await encodeMp3(prepared, SAMPLE_RATE, outputPath, BITRATE_KBPS);
+const loudnessFilter = buildLoudnessFilter({
+  gainDb: values['gain-db'] === undefined ? undefined : Number(values['gain-db']),
+  limit: values.limit === undefined ? undefined : Number(values.limit),
+});
+await encodeMp3(prepared, SAMPLE_RATE, outputPath, BITRATE_KBPS, loudnessFilter);
 console.log(`Wrote ${outputPath} (${(prepared.length / SAMPLE_RATE).toFixed(2)} s)`);

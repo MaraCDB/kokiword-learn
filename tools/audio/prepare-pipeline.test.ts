@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prepareSamples, type PrepareOptions } from './prepare-pipeline';
+import { buildLoudnessFilter, prepareSamples, type PrepareOptions } from './prepare-pipeline';
 import { applyFadeOut, applyFades, normalizePeak, trimSilence } from './signal';
 
 const SAMPLE_RATE = 1000;
@@ -42,5 +42,36 @@ describe('prepareSamples', () => {
 
   it('limits the length to maxSeconds', () => {
     expect(prepareSamples(quietThenLoud(), { ...DEFAULT_OPTIONS, keepSilence: true, maxSeconds: 0.3 })).toHaveLength(300);
+  });
+});
+
+describe('buildLoudnessFilter', () => {
+  it('adds no filter by default', () => {
+    expect(buildLoudnessFilter({})).toBeUndefined();
+  });
+
+  it('raises the level and limits the peaks with the given gain and limit', () => {
+    expect(buildLoudnessFilter({ gainDb: 30, limit: 0.7 })).toBe('volume=30dB,alimiter=limit=0.7:attack=1:release=12:level=0');
+  });
+
+  it('falls back to a 0.7 limit when only a gain is given', () => {
+    expect(buildLoudnessFilter({ gainDb: 12 })).toBe('volume=12dB,alimiter=limit=0.7:attack=1:release=12:level=0');
+  });
+
+  it('applies only the limiter when only a limit is given', () => {
+    expect(buildLoudnessFilter({ limit: 0.5 })).toBe('alimiter=limit=0.5:attack=1:release=12:level=0');
+  });
+
+  it('fails loudly on a gain that is not a finite number', () => {
+    expect(() => buildLoudnessFilter({ gainDb: Number('abc') })).toThrow('Invalid --gain-db');
+    expect(() => buildLoudnessFilter({ gainDb: Infinity })).toThrow('Invalid --gain-db');
+  });
+
+  it.each([Number('abc'), 0, -0.5, 1.01, Infinity])('fails loudly on the limit %s', (limit) => {
+    expect(() => buildLoudnessFilter({ gainDb: 10, limit })).toThrow('Invalid --limit');
+  });
+
+  it('accepts a limit of exactly 1', () => {
+    expect(buildLoudnessFilter({ limit: 1 })).toBe('alimiter=limit=1:attack=1:release=12:level=0');
   });
 });

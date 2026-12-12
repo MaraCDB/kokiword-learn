@@ -21,3 +21,23 @@ export function prepareSamples(decoded: Float32Array, options: PrepareOptions): 
   const limited = repeatWithGap(cutAndTrimmed, repeat, gapSeconds, sampleRate).subarray(0, Math.round(maxSeconds * sampleRate));
   return applyFadeOut(normalizePeak(applyFades(limited, sampleRate)), sampleRate, fadeOutSeconds);
 }
+
+const DEFAULT_LIMIT = 0.7;
+
+export interface LoudnessOptions {
+  gainDb?: number;
+  limit?: number;
+}
+
+/**
+ * Builds the ffmpeg audio filter that raises the level by gainDb and then caps the peaks with a fast limiter, or
+ * undefined when neither option is set. The limit is a linear ceiling in (0, 1]; with a gain and no limit it is 0.7.
+ * Throws on a non-finite gain or a limit outside (0, 1].
+ */
+export function buildLoudnessFilter({ gainDb, limit }: LoudnessOptions): string | undefined {
+  if (gainDb !== undefined && !Number.isFinite(gainDb)) throw new Error(`Invalid --gain-db: ${gainDb}`);
+  if (limit !== undefined && !(limit > 0 && limit <= 1)) throw new Error(`Invalid --limit: ${limit} (expected a number above 0 and at most 1)`);
+  if (gainDb === undefined && limit === undefined) return undefined;
+  const limiter = `alimiter=limit=${limit ?? DEFAULT_LIMIT}:attack=1:release=12:level=0`;
+  return gainDb === undefined ? limiter : `volume=${gainDb}dB,${limiter}`;
+}

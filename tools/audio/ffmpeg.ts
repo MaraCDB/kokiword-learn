@@ -28,17 +28,18 @@ export async function decodeToMono(inputPath: string, sampleRate: number): Promi
   return new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
 }
 
-/** Encodes mono float samples to an MP3 file, creating the folder if needed. */
+/** Encodes mono float samples to an MP3 file, creating the folder if needed, optionally through an ffmpeg audio filter. */
 export async function encodeMp3(
   samples: Float32Array,
   sampleRate: number,
   outputPath: string,
   bitrateKbps: number,
+  audioFilter?: string,
 ): Promise<void> {
   await mkdir(dirname(outputPath), { recursive: true });
   const input = Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength);
   await runFfmpeg(
-    ['-f', 'f32le', '-ar', String(sampleRate), '-ac', '1', '-i', 'pipe:0', '-codec:a', 'libmp3lame', '-b:a', `${bitrateKbps}k`, '-y', outputPath],
+    ['-f', 'f32le', '-ar', String(sampleRate), '-ac', '1', '-i', 'pipe:0', ...(audioFilter ? ['-af', audioFilter] : []), '-codec:a', 'libmp3lame', '-b:a', `${bitrateKbps}k`, '-y', outputPath],
     input,
   );
 }
