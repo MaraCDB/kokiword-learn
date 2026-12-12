@@ -26,13 +26,10 @@ const PROPS: PropPlacement[] = [
 const DETAIL_BOXES = {
   a01: { left: 40, top: 32, width: 203, height: 226 },
   a02: { left: 252, top: 31, width: 184, height: 226 },
-  a05: { left: 809, top: 32, width: 181, height: 223 },
   a07: { left: 228, top: 272, width: 227, height: 159 },
-  a09: { left: 624, top: 287, width: 182, height: 123 },
   a13: { left: 28, top: 445, width: 182, height: 436 },
   a15: { left: 371, top: 449, width: 145, height: 255 },
   a19: { left: 861, top: 439, width: 135, height: 232 },
-  a24: { left: 389, top: 723, width: 154, height: 168 },
 } satisfies Record<string, Box>;
 
 interface DetailPlacement {
