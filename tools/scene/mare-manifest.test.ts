@@ -5,15 +5,8 @@ import mare from '../../src/scene/mare.json';
 const LID_MARGIN = 30;
 const BASE_MARGIN = 30;
 
-/**
- * Lowest y, on the 1024 px scene canvas, where the wreck bottom edge still sits on the plain sand strip at the back of
- * the base window. Measured by hand on the composed scene from valigia_mare_aperta2.png: below it the wreck would cover
- * the painted stones. Stone and pebble boxes are in tools/scene/make-mare-layers.ts.
- */
-const WRECK_SAND_STRIP_BOTTOM_Y = 630;
-
-/** Same measurement as WRECK_SAND_STRIP_BOTTOM_Y, taken at the chest position. */
-const CHEST_SAND_STRIP_BOTTOM_Y = 662;
+const WRECK_BOTTOM_EDGE_MAX_Y_ABOVE_STONES = 630;
+const CHEST_BOTTOM_EDGE_MAX_Y_ABOVE_STONES = 662;
 const LID_ANIMAL_IDS = ['whale', 'dolphin', 'fish'];
 const layerById = (id: string) => {
   const layer = mare.layers.find((candidate) => candidate.id === id);
@@ -68,8 +61,8 @@ describe('mare scene layout', () => {
     const wreck = layerById('relitto');
     const chest = layerById('forziere');
     expect(wreck.box.left).toBeGreaterThanOrEqual(base.left);
-    expect(wreck.box.top + wreck.box.height).toBeLessThanOrEqual(WRECK_SAND_STRIP_BOTTOM_Y);
-    expect(chest.box.top + chest.box.height).toBeLessThanOrEqual(CHEST_SAND_STRIP_BOTTOM_Y);
+    expect(wreck.box.top + wreck.box.height).toBeLessThanOrEqual(WRECK_BOTTOM_EDGE_MAX_Y_ABOVE_STONES);
+    expect(chest.box.top + chest.box.height).toBeLessThanOrEqual(CHEST_BOTTOM_EDGE_MAX_Y_ABOVE_STONES);
     for (const prop of [wreck, chest]) {
       expect(prop.order).toBeLessThan(layerById('starfish').order);
       for (const otherId of ['starfish', 'crab']) {
