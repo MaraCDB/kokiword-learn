@@ -4,6 +4,7 @@ import { SUITCASES } from '../suitcases';
 import type { SuitcaseId } from '../suitcases/types';
 import './app.css';
 import { requestLandscape } from './device';
+import { createHintMemory } from './hint-memory';
 import { createHome } from './home';
 import { createRotateNotice } from './layout';
 import { openSuitcase } from './session';
@@ -25,6 +26,7 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
   let language: LanguageCode = 'it';
   let session: ReturnType<typeof openSuitcase> | null = null;
   let closing = false;
+  const hint = createHintMemory();
 
   function open(id: SuitcaseId): void {
     const content = SUITCASES.find((suitcase) => suitcase.id === id);
@@ -35,6 +37,7 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
       audio,
       assetBase,
       language,
+      hint,
       onLanguage: (code) => {
         language = code;
       },

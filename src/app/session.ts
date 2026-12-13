@@ -4,6 +4,7 @@ import { createSceneView } from '../scene/view';
 import type { SuitcaseContent } from '../suitcases/types';
 import '../scene/scene.css';
 import { createController } from './controller';
+import type { HintMemory } from './hint-memory';
 import { createIntro } from './intro';
 import { createLayout } from './layout';
 
@@ -21,12 +22,13 @@ export function openSuitcase(
     language: LanguageCode;
     onLanguage(code: LanguageCode): void;
     onHome(): void;
+    hint: HintMemory;
   },
 ): { close(): void; opened: Promise<void> } {
-  const { audio, assetBase, language, onLanguage, onHome } = deps;
+  const { audio, assetBase, language, onLanguage, onHome, hint } = deps;
   const scene = createSceneView(content.manifest, assetBase, content.cast);
   const layout = createLayout(root, scene.element, content, (event) => controller.handle(event), onHome);
-  const controller = createController({ scene, audio, rails: layout.rails, content, language, onLanguage });
+  const controller = createController({ scene, audio, rails: layout.rails, content, language, onLanguage, hint });
   scene.onCharacterTap((character) => controller.handle({ type: 'tapCharacter', character }));
   const opened = createIntro({ closed: layout.closed, stage: layout.stage, frame: layout.frame, scene }).play();
 

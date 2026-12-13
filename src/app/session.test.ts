@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioPlayer } from '../audio/player';
 import { SUITCASES } from '../suitcases';
+import { createHintMemory } from './hint-memory';
 import { openSuitcase } from './session';
 
 const [PARCO, TEATRO] = SUITCASES;
@@ -18,7 +19,7 @@ function open(root: HTMLElement, content = PARCO) {
   const audio = createAudio();
   const onLanguage = vi.fn();
   const onHome = vi.fn();
-  const session = openSuitcase(root, content, { audio, assetBase: '/', language: 'it', onLanguage, onHome });
+  const session = openSuitcase(root, content, { audio, assetBase: '/', language: 'it', onLanguage, onHome, hint: createHintMemory() });
   return { session, audio, onLanguage, onHome };
 }
 

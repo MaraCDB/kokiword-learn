@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CharacterId, CharacterLabel } from '../content/characters';
 import type { LanguageCode } from '../content/languages';
 import type { PlayResult } from '../audio/player';
 import type { SceneView } from '../scene/view';
 import { SUITCASES } from '../suitcases';
 import { createController } from './controller';
+import { createHintMemory, type HintMemory } from './hint-memory';
 
 const [PARCO, TEATRO] = SUITCASES;
 
@@ -16,7 +17,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function createHarness(content = PARCO, language: LanguageCode = 'it') {
+function createHarness(content = PARCO, language: LanguageCode = 'it', hint: HintMemory = createHintMemory()) {
   const calls: string[] = [];
   const leaps = new Map<CharacterId, ReturnType<typeof deferred<void>>>();
   const exits = new Map<CharacterId, ReturnType<typeof deferred<void>>>();
@@ -43,6 +44,8 @@ function createHarness(content = PARCO, language: LanguageCode = 'it') {
     hideLabel: vi.fn(() => {
       calls.push('label:hide');
     }),
+    showHint: vi.fn(),
+    hideHint: vi.fn(),
   } as unknown as SceneView;
   const audio = {
     unlock: vi.fn(),
@@ -65,8 +68,8 @@ function createHarness(content = PARCO, language: LanguageCode = 'it') {
     iconRect: vi.fn(() => iconRect),
   };
   const onLanguage = vi.fn();
-  const controller = createController({ scene, audio, rails, content, language, onLanguage });
-  return { controller, scene, audio, rails, iconRect, calls, leaps, exits, plays, onLanguage };
+  const controller = createController({ scene, audio, rails, content, language, onLanguage, hint });
+  return { controller, scene, audio, rails, iconRect, calls, leaps, exits, plays, onLanguage, hint };
 }
 
 async function flushMicrotasks(): Promise<void> {
@@ -444,5 +447,188 @@ describe('createController per suitcase', () => {
       controller.handle({ type: 'tapCharacter', character: 'cat' });
       expect(calls).toEqual(callsAtDispose);
     });
+  });
+});
+
+describe('createController hint', () => {
+  type Harness = ReturnType<typeof createHarness>;
+
+  async function enter(harness: Harness, character: CharacterId): Promise<void> {
+    harness.controller.handle({ type: 'tapIcon', character });
+    harness.leaps.get(character)?.resolve();
+    await flushMicrotasks();
+  }
+
+  async function leave(harness: Harness, character: CharacterId): Promise<void> {
+    harness.controller.handle({ type: 'tapIcon', character });
+    harness.exits.get(character)?.resolve();
+    await flushMicrotasks();
+  }
+
+  async function enterWithFinger(harness: Harness, character: CharacterId): Promise<void> {
+    await enter(harness, character);
+    vi.advanceTimersByTime(3000);
+  }
+
+  function shownCharacters(harness: Harness): unknown[] {
+    return vi.mocked(harness.scene.showHint).mock.calls.map(([character]) => character);
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the finger on the animal 3 s after its leap ends', async () => {
+    const harness = createHarness();
+    harness.controller.handle({ type: 'tapIcon', character: 'cat' });
+    vi.advanceTimersByTime(5000);
+    expect(harness.scene.showHint).not.toHaveBeenCalled();
+    harness.leaps.get('cat')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(2999);
+    expect(harness.scene.showHint).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(harness.scene.showHint).toHaveBeenCalledTimes(1);
+    expect(harness.scene.showHint).toHaveBeenCalledWith('cat');
+  });
+
+  it('never shows the finger when the animal is tapped during its leap', async () => {
+    const harness = createHarness();
+    harness.controller.handle({ type: 'tapIcon', character: 'cat' });
+    harness.controller.handle({ type: 'tapCharacter', character: 'cat' });
+    harness.leaps.get('cat')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(5000);
+    expect(harness.scene.showHint).not.toHaveBeenCalled();
+  });
+
+  it('hides the finger at the first animal tap and never shows it again', async () => {
+    const harness = createHarness();
+    await enterWithFinger(harness, 'cat');
+    harness.controller.handle({ type: 'tapCharacter', character: 'cat' });
+    expect(harness.scene.hideHint).toHaveBeenCalledTimes(1);
+    expect(harness.hint.done).toBe(true);
+    await enter(harness, 'dog');
+    vi.advanceTimersByTime(5000);
+    expect(shownCharacters(harness)).toEqual(['cat']);
+  });
+
+  it('shows no finger in another suitcase once an animal was tapped', async () => {
+    const hint = createHintMemory();
+    const first = createHarness(PARCO, 'it', hint);
+    first.controller.handle({ type: 'tapCharacter', character: 'cat' });
+    first.controller.dispose();
+    const second = createHarness(TEATRO, 'it', hint);
+    await enter(second, 'n1');
+    vi.advanceTimersByTime(5000);
+    expect(second.scene.showHint).not.toHaveBeenCalled();
+  });
+
+  it('shows the finger again in the next suitcase when nothing was tapped', async () => {
+    const hint = createHintMemory();
+    const first = createHarness(PARCO, 'it', hint);
+    first.controller.dispose();
+    const second = createHarness(TEATRO, 'it', hint);
+    await enter(second, 'n1');
+    vi.advanceTimersByTime(3000);
+    expect(second.scene.showHint).toHaveBeenCalledWith('n1');
+  });
+
+  it('moves the finger to the newly entered animal', async () => {
+    const harness = createHarness();
+    await enterWithFinger(harness, 'cat');
+    harness.controller.handle({ type: 'tapIcon', character: 'dog' });
+    expect(harness.scene.hideHint).toHaveBeenCalledTimes(1);
+    harness.leaps.get('dog')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(3000);
+    expect(shownCharacters(harness)).toEqual(['cat', 'dog']);
+  });
+
+  it('counts the 3 s from the end of the newest leap when two leaps overlap', async () => {
+    const harness = createHarness();
+    harness.controller.handle({ type: 'tapIcon', character: 'cat' });
+    harness.controller.handle({ type: 'tapIcon', character: 'dog' });
+    harness.leaps.get('cat')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(2000);
+    harness.leaps.get('dog')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(2999);
+    expect(harness.scene.showHint).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(harness.scene.showHint).toHaveBeenCalledTimes(1);
+    expect(harness.scene.showHint).toHaveBeenCalledWith('dog');
+  });
+
+  it('hides the finger when its animal goes back and points at the last one left 3 s later', async () => {
+    const harness = createHarness();
+    await enter(harness, 'cat');
+    await enterWithFinger(harness, 'dog');
+    harness.controller.handle({ type: 'tapIcon', character: 'dog' });
+    expect(harness.scene.hideHint).toHaveBeenCalledTimes(1);
+    harness.exits.get('dog')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(3000);
+    expect(shownCharacters(harness)).toEqual(['dog', 'cat']);
+  });
+
+  it('keeps the finger when another animal goes back', async () => {
+    const harness = createHarness();
+    await enter(harness, 'cat');
+    await enterWithFinger(harness, 'dog');
+    await leave(harness, 'cat');
+    vi.advanceTimersByTime(5000);
+    expect(harness.scene.hideHint).not.toHaveBeenCalled();
+    expect(shownCharacters(harness)).toEqual(['dog']);
+  });
+
+  it('shows nothing when the last animal goes back', async () => {
+    const harness = createHarness();
+    await enterWithFinger(harness, 'cat');
+    await leave(harness, 'cat');
+    vi.advanceTimersByTime(5000);
+    expect(shownCharacters(harness)).toEqual(['cat']);
+  });
+
+  it('keeps the finger on a flag tap', async () => {
+    const harness = createHarness();
+    await enterWithFinger(harness, 'cat');
+    harness.controller.handle({ type: 'tapFlag', language: 'en' });
+    expect(harness.scene.hideHint).not.toHaveBeenCalled();
+    expect(harness.hint.done).toBe(false);
+  });
+
+  it('drops the pending finger on dispose', async () => {
+    const harness = createHarness();
+    await enter(harness, 'cat');
+    harness.controller.dispose();
+    vi.advanceTimersByTime(5000);
+    expect(harness.scene.showHint).not.toHaveBeenCalled();
+  });
+
+  it('hides the visible finger on dispose', async () => {
+    const harness = createHarness();
+    await enterWithFinger(harness, 'cat');
+    harness.controller.dispose();
+    expect(harness.scene.hideHint).toHaveBeenCalledTimes(1);
+  });
+
+  it('points at the number that pushed the first one off a full stage', async () => {
+    const harness = createHarness(TEATRO);
+    for (const number of ['n1', 'n2', 'n3', 'n4'] as const) await enter(harness, number);
+    await enterWithFinger(harness, 'n5');
+    harness.controller.handle({ type: 'tapIcon', character: 'n6' });
+    harness.exits.get('n1')?.resolve();
+    await flushMicrotasks();
+    expect(harness.scene.hideHint).toHaveBeenCalledTimes(1);
+    harness.leaps.get('n6')?.resolve();
+    await flushMicrotasks();
+    vi.advanceTimersByTime(3000);
+    expect(shownCharacters(harness).at(-1)).toBe('n6');
   });
 });
