@@ -1,5 +1,6 @@
 import type { CharacterId, CharacterLabel, SceneAnimalId } from '../content/characters';
 import type { Box } from './box';
+import { HINT_FILE, hintPlacement } from './hint';
 import { labelAnchor, labelCenterX, type AnimalCrop } from './label';
 import type { SceneLayer, SceneManifest } from './manifest';
 import { leapPosition, parallaxOffset, tiltToRatio, type Point } from './motion';
@@ -25,6 +26,8 @@ export interface SceneView {
   setSinging(character: CharacterId, singing: boolean): void;
   showLabel(character: CharacterId, label: CharacterLabel): void;
   hideLabel(): void;
+  showHint(character: CharacterId): void;
+  hideHint(): void;
   onCharacterTap(handler: (character: CharacterId) => void): void;
   dispose(): void;
 }
@@ -120,6 +123,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
   const suitcaseLayer = manifest.layers.find((layer) => layer.role === 'suitcase');
   const groundLayer = manifest.layers.find((layer) => layer.role === 'ground');
   let tapHandler: (character: CharacterId) => void = () => {};
+  let hintedCharacter: CharacterId | null = null;
   let propsReveal: Promise<void> | null = null;
   let settlePropsReveal: (() => void) | null = null;
   let orientationListener: ((event: DeviceOrientationEvent) => void) | null = null;
@@ -240,6 +244,18 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
     window.addEventListener('deviceorientation', orientationListener);
   }
 
+  const hint = createElement('kw-hint', 'hint');
+  hint.hidden = true;
+  hint.append(createImage(imageUrl(HINT_FILE)));
+  delete hint.dataset.layerId;
+
+  function placeHint(character: CharacterId, parts: CharacterParts): void {
+    const { left, top, width } = hintPlacement(parts.box, cast.crop(character));
+    hint.style.left = `${left}%`;
+    hint.style.top = `${top}%`;
+    hint.style.width = `${width}%`;
+  }
+
   function relayout(newcomer?: CharacterId): void {
     if (!rowPlacement) return;
     nameLabel.hidden = true;
@@ -247,6 +263,7 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
       const parts = characters.get(character);
       if (!parts) continue;
       parts.box = slot.box;
+      if (character === hintedCharacter) placeHint(character, parts);
       parts.restingZIndex = slot.row === 'front' ? ROW_FRONT_Z_INDEX : ROW_BACK_Z_INDEX;
       if (parts.motion === null && character !== newcomer) {
         placeBox(parts.wrapper, slot.box, canvas);
@@ -350,6 +367,22 @@ export function createSceneView(manifest: SceneManifest, assetBase: string, cast
         parts.wrapper.classList.toggle('kw-singing', singing);
         parts.singingPose.style.opacity = singing ? '1' : '0';
       }
+    },
+    showHint(character) {
+      const parts = characters.get(character);
+      if (!parts?.present) {
+        hint.hidden = true;
+        hintedCharacter = null;
+        return;
+      }
+      hintedCharacter = character;
+      placeHint(character, parts);
+      parts.wrapper.append(hint);
+      hint.hidden = false;
+    },
+    hideHint() {
+      hint.hidden = true;
+      hintedCharacter = null;
     },
     showLabel(character, label) {
       const parts = characters.get(character);

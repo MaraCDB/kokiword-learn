@@ -56,6 +56,32 @@
   transition: opacity 0s 0.12s;
 }
 
+.kw-hint {
+  position: absolute;
+  pointer-events: none;
+  animation: kw-hint-in 0.3s ease-out;
+}
+
+.kw-animal .kw-hint img {
+  height: auto;
+  animation: kw-hint-press 2.4s ease-in-out infinite;
+}
+
+@keyframes kw-hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kw-hint-press {
+  0%, 20%, 40%, 60%, 100% {
+    translate: 0 0;
+  }
+  10%, 30%, 50% {
+    translate: 0 8%;
+  }
+}
+
 .kw-cast,
 .kw-cast-stage {
   position: absolute;

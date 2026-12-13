@@ -6,6 +6,7 @@ import animalCrops from './animal-crops.json';
 import parcoJson from './parco.json';
 import teatroJson from './teatro.json';
 import type { LayerRole, SceneLayer, SceneManifest } from './manifest';
+import { hintPlacement } from './hint';
 import { rowLayout } from './row-layout';
 import type { Box } from './box';
 import { createSceneView, type SceneCast, type SceneView } from './view';
@@ -503,6 +504,97 @@ describe('createSceneView', () => {
   it('accepts the teatro manifest', () => {
     const view = createSceneView(TEATRO_MANIFEST, '/', TEATRO_CAST);
     expect(layerIds(view.element)).toEqual(TEATRO_MANIFEST.layers.map((layer) => layer.id));
+  });
+});
+
+describe('hint', () => {
+  let frames: FrameRequestCallback[];
+
+  const DOG_BOX = { left: 400, top: 300, width: 200, height: 200 };
+  const TWO_ANIMALS: SceneManifest = {
+    ...MANIFEST,
+    layers: [
+      ...MANIFEST.layers,
+      { id: 'dog', order: 5, role: 'animal', file: 'animals/dog.webp', box: DOG_BOX, depth: 0.5, maxShift: null, animal: 'dog' },
+    ],
+  };
+
+  function runFrame(timestamp: number): void {
+    frames.shift()?.(timestamp);
+  }
+
+  async function finishLeap(motion: Promise<void>): Promise<void> {
+    runFrame(0);
+    runFrame(750);
+    await motion;
+  }
+
+  function hintsIn(root: HTMLElement): HTMLElement[] {
+    return [...root.querySelectorAll<HTMLElement>('.kw-hint')].filter((hint) => !hint.hidden);
+  }
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('shows one finger inside the hinted animal with its tip on the centre', async () => {
+    const view = createSceneView(MANIFEST, '/', PARCO_CAST);
+    await finishLeap(view.showCharacter('cat', FROM_RECT));
+    view.showHint('cat');
+    const cat = animalElement(view.element, 'cat');
+    const [hint] = hintsIn(view.element);
+    const placement = hintPlacement(BOX, animalCrops.cat);
+    expect(hint.tagName).toBe('DIV');
+    expect(hint.parentElement).toBe(cat);
+    expect(hint.querySelector('img')?.src.endsWith('/assets/hint/ditino.webp')).toBe(true);
+    expect(hint.style.left).toBe(`${placement.left}%`);
+    expect(hint.style.top).toBe(`${placement.top}%`);
+    expect(hint.style.width).toBe(`${placement.width}%`);
+  });
+
+  it('moves the finger to the next hinted animal', async () => {
+    const view = createSceneView(TWO_ANIMALS, '/', PARCO_CAST);
+    await finishLeap(view.showCharacter('cat', FROM_RECT));
+    await finishLeap(view.showCharacter('dog', FROM_RECT));
+    view.showHint('cat');
+    view.showHint('dog');
+    const hints = hintsIn(view.element);
+    expect(view.element.querySelectorAll('.kw-hint')).toHaveLength(1);
+    expect(hints).toHaveLength(1);
+    expect(hints[0].parentElement).toBe(animalElement(view.element, 'dog'));
+  });
+
+  it('ignores a character that is not on stage', async () => {
+    const view = createSceneView(TWO_ANIMALS, '/', PARCO_CAST);
+    await finishLeap(view.showCharacter('cat', FROM_RECT));
+    view.showHint('dog');
+    expect(hintsIn(view.element)).toHaveLength(0);
+  });
+
+  it('hides the finger', async () => {
+    const view = createSceneView(MANIFEST, '/', PARCO_CAST);
+    await finishLeap(view.showCharacter('cat', FROM_RECT));
+    view.showHint('cat');
+    view.hideHint();
+    expect(hintsIn(view.element)).toHaveLength(0);
+    expect(view.element.querySelector<HTMLElement>('.kw-hint')?.hidden).toBe(true);
+  });
+
+  it('keeps the finger on its number when the row is laid out again', async () => {
+    const view = createSceneView(TEATRO_MANIFEST, '/', TEATRO_CAST);
+    await finishLeap(view.showCharacter('n2', FROM_RECT));
+    await finishLeap(view.showCharacter('n5', FROM_RECT));
+    view.showHint('n5');
+    await finishLeap(view.hideCharacter('n2', FROM_RECT));
+    const [hint] = hintsIn(view.element);
+    expect(hint.parentElement).toBe(castMember(view.element, 'n5'));
+    expect(hint.style.width).toBe(`${hintPlacement(slotBox(['n5'], 'n5'), TEATRO_CAST.crop('n5')).width}%`);
   });
 });
 
