@@ -37,6 +37,10 @@ describe('voiceClipIds', () => {
     expect(clipIds[9]).toBe('name/de/n10');
   });
 
+  it('lists the three quiz phrases in order', () => {
+    expect(voiceClipIds('quiz', 'es')).toEqual(['quiz/es/all', 'quiz/es/most', 'quiz/es/well']);
+  });
+
   it('has one clip per recorded phrase for every set and language', () => {
     for (const set of VOICE_SETS) {
       for (const language of LANGUAGE_CODES) {
@@ -50,6 +54,7 @@ describe('isVoiceSet', () => {
   it('accepts the known sets only', () => {
     expect(isVoiceSet('forest')).toBe(true);
     expect(isVoiceSet('sea')).toBe(true);
+    expect(isVoiceSet('quiz')).toBe(true);
     expect(isVoiceSet('ocean')).toBe(false);
   });
 });
