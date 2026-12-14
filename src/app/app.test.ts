@@ -50,6 +50,17 @@ describe('mountApp', () => {
     expect(root.querySelector('.kw-rotate-text')?.textContent).toBe('Gira il telefono');
   });
 
+  it('shows the parent buttons only on the home', () => {
+    const { root } = mount();
+    const buttons = root.querySelector<HTMLElement>('.kw-parent-buttons');
+    expect(buttons?.querySelectorAll('button')).toHaveLength(2);
+    expect(buttons?.closest('[hidden]')).toBeNull();
+    openFromHome(root, 'parco');
+    expect(buttons?.closest('[hidden]')).not.toBeNull();
+    goBack();
+    expect(buttons?.closest('[hidden]')).toBeNull();
+  });
+
   it('builds flags, icons, suitcase and credits when the parco is opened', () => {
     const { root } = mount();
     openFromHome(root, 'parco');

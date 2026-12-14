@@ -8,6 +8,7 @@ import { QUIZ_ASSETS } from '../quiz/quiz-suitcase';
 import { openQuiz } from '../quiz/quiz-session';
 import { createHome, type HomeEntryId } from './home';
 import { createRotateNotice } from './layout';
+import { createParentButtons } from './parent-buttons';
 import { openSuitcase } from './session';
 
 const SUITCASE_STATE = { kw: 'suitcase' };
@@ -78,6 +79,17 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
       void audio.play([`welcome/${welcomeLanguage}`]);
     },
   });
+  home.element.append(
+    createParentButtons({
+      getLanguage: () => language,
+      openWindow: (url, target, features) => {
+        window.open(url, target, features);
+      },
+      navigate: (url) => {
+        location.href = url;
+      },
+    }),
+  );
   root.append(home.element, createRotateNotice());
   window.addEventListener('popstate', () => {
     closing = false;

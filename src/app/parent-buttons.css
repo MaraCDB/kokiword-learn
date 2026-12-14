@@ -1,0 +1,71 @@
+.kw-parent-buttons {
+  position: absolute;
+  top: 1.6cqw;
+  right: 1.6cqw;
+  z-index: 3;
+  display: flex;
+  gap: 1.2cqw;
+}
+
+.kw-parent-button {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: max(5cqw, 34px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 250, 242, 0.85);
+  color: #5a4a3a;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.kw-parent-button svg {
+  width: 56%;
+  height: 56%;
+  pointer-events: none;
+}
+
+.kw-parent-button .kw-parent-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #d08a1f;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  rotate: -90deg;
+  opacity: 0;
+}
+
+.kw-parent-button.kw-pressing .kw-parent-ring {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2s linear;
+}
+
+.kw-parent-button.kw-armed .kw-parent-ring {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-parent-button.kw-pressing .kw-parent-ring {
+    opacity: 0;
+    transition: none;
+  }
+
+  .kw-parent-button.kw-armed .kw-parent-ring {
+    opacity: 1;
+  }
+}
