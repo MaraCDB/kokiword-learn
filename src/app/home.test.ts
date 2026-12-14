@@ -92,6 +92,10 @@ describe('createHome', () => {
     expect(reducedMotion).toMatch(/\.kw-quiz-question \{[^}]*animation:\s*none/);
   });
 
+  it('pulses the question mark around the question mark itself', () => {
+    expect(HOME_CSS).toMatch(/\.kw-case \.kw-quiz-question \{[^}]*transform-origin:\s*49\.7%\s*15\.1%/);
+  });
+
   it('calls onFirstTap once on two clicks', () => {
     const { home, onFirstTap } = mountHome();
     home.element.click();
