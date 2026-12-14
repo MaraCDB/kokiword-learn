@@ -4,6 +4,20 @@ import './home.css';
 
 export const TAP_SLOP_PX = 8;
 
+export type HomeEntryId = SuitcaseId | 'quiz';
+
+export interface HomeQuizEntry {
+  name: string;
+  closedImage: string;
+  questionImage: string;
+}
+
+interface HomeEntry {
+  id: HomeEntryId;
+  name: string;
+  closedImage: string;
+}
+
 const MAX_DISTANCE_RATIO = 0.5;
 const SCALE_DROP = 0.6;
 const OPACITY_DROP = 0.9;
@@ -75,7 +89,7 @@ function createWelcomes(onWelcome: (language: LanguageCode) => void, track: HTML
   return layer;
 }
 
-function createCase(content: SuitcaseContent, assetBase: string): HTMLButtonElement {
+function createCase(content: HomeEntry, assetBase: string): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'kw-case';
@@ -89,13 +103,22 @@ function createCase(content: SuitcaseContent, assetBase: string): HTMLButtonElem
   return button;
 }
 
+function createQuestionMark(questionImage: string, assetBase: string): HTMLImageElement {
+  const mark = document.createElement('img');
+  mark.className = 'kw-quiz-question';
+  mark.src = `${assetBase}assets/${questionImage}`;
+  mark.alt = '';
+  mark.draggable = false;
+  return mark;
+}
+
 function centerOf(rect: DOMRect): number {
   return rect.left + rect.width / 2;
 }
 
 /**
  * Builds the home: floating welcomes (a tap on one calls `onWelcome` with its language and makes it hop),
- * a snapping carousel with one closed suitcase per content and one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
+ * a snapping carousel with one closed suitcase per content plus the mystery quiz suitcase last, and one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
  * the centre. A mouse drags the carousel, a finger scrolls it natively. `onFirstTap` runs on a tap on a suitcase
  * and again on the first click or on the first touchend that stayed within `TAP_SLOP_PX` of its touchstart, so a swipe
  * does not count (touchend still arrives after the home is hidden); it must be idempotent. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
@@ -103,11 +126,12 @@ function centerOf(rect: DOMRect): number {
 export function createHome(deps: {
   suitcases: readonly SuitcaseContent[];
   assetBase: string;
-  onOpen(id: SuitcaseId): void;
+  quiz: HomeQuizEntry;
+  onOpen(id: HomeEntryId): void;
   onFirstTap(): void;
   onWelcome(language: LanguageCode): void;
 }): { element: HTMLElement; show(): void; hide(): void } {
-  const { suitcases, assetBase, onOpen, onFirstTap, onWelcome } = deps;
+  const { suitcases, quiz, assetBase, onOpen, onFirstTap, onWelcome } = deps;
   const element = document.createElement('section');
   element.className = 'kw-home';
   const track = document.createElement('div');
@@ -116,11 +140,13 @@ export function createHome(deps: {
   dots.className = 'kw-dots';
   const cases: HTMLElement[] = [];
   const dotElements: HTMLElement[] = [];
-  const idByCase = new Map<HTMLElement, SuitcaseId>();
-  for (const content of suitcases) {
+  const idByCase = new Map<HTMLElement, HomeEntryId>();
+  const entries: HomeEntry[] = [...suitcases, { id: 'quiz', name: quiz.name, closedImage: quiz.closedImage }];
+  for (const content of entries) {
     const slot = document.createElement('div');
     slot.className = 'kw-slot';
     const suitcase = createCase(content, assetBase);
+    if (content.id === 'quiz') suitcase.append(createQuestionMark(quiz.questionImage, assetBase));
     slot.append(suitcase);
     track.append(slot);
     cases.push(suitcase);

@@ -84,6 +84,7 @@
 }
 
 .kw-case {
+  position: relative;
   width: 92%;
   padding: 0;
   border: 0;
@@ -101,6 +102,28 @@
   width: 100%;
   filter: drop-shadow(0 1.2cqw 1cqw rgba(60, 40, 20, 0.3));
   pointer-events: none;
+}
+
+.kw-case .kw-quiz-question {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: kw-quiz-question-pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes kw-quiz-question-pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-case .kw-quiz-question {
+    animation: none;
+  }
 }
 
 .kw-dots {

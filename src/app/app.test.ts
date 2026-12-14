@@ -3,7 +3,7 @@ import type { AudioPlayer } from '../audio/player';
 import { ANIMAL_IDS, ANIMAL_NAMES } from '../content/animals';
 import { SEA_SOUND_CREDITS, SOUND_CREDITS } from '../content/credits';
 import { SEA_ANIMAL_IDS, SEA_ANIMAL_NAMES } from '../content/sea-animals';
-import type { SuitcaseId } from '../suitcases/types';
+import type { HomeEntryId } from './home';
 import { mountApp } from './app';
 
 function createAudio(): AudioPlayer {
@@ -21,7 +21,7 @@ function mount(audio = createAudio()) {
   return { root, audio };
 }
 
-function openFromHome(root: HTMLElement, id: SuitcaseId): void {
+function openFromHome(root: HTMLElement, id: HomeEntryId): void {
   root.querySelector<HTMLElement>(`.kw-case[data-suitcase="${id}"]`)?.click();
 }
 
@@ -44,7 +44,7 @@ describe('mountApp', () => {
   it('marks the root and shows the home with the carousel and the rotate notice', () => {
     const { root } = mount();
     expect(root.classList.contains('kw-app')).toBe(true);
-    expect(root.querySelectorAll('.kw-case')).toHaveLength(4);
+    expect(root.querySelectorAll('.kw-case')).toHaveLength(5);
     expect(root.querySelectorAll('.kw-welcome')).toHaveLength(6);
     expect(root.querySelector('.kw-frame')).toBeNull();
     expect(root.querySelector('.kw-rotate-text')?.textContent).toBe('Gira il telefono');
@@ -239,6 +239,56 @@ describe('mountApp', () => {
     goBack();
     expect(root.querySelector('.kw-frame')).toBeNull();
     expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(false);
+  });
+
+  it('opens the quiz from the mystery suitcase and pushes a quiz entry', () => {
+    const { root } = mount();
+    const pushState = vi.spyOn(history, 'pushState');
+    openFromHome(root, 'quiz');
+    expect(pushState).toHaveBeenCalledExactlyOnceWith({ kw: 'quiz' }, '');
+    expect(history.state).toEqual({ kw: 'quiz' });
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(true);
+    expect(root.querySelector('.kw-quiz-frame')).not.toBeNull();
+    expect(root.querySelector('.kw-frame')).toBeNull();
+  });
+
+  it('closes the quiz on popstate and shows the home', () => {
+    const { root } = mount();
+    openFromHome(root, 'quiz');
+    goBack();
+    expect(root.querySelector('.kw-quiz-frame')).toBeNull();
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(false);
+  });
+
+  it('closes the quiz through the home button and Back, once', () => {
+    const { root } = mount();
+    openFromHome(root, 'quiz');
+    const homeButton = root.querySelector<HTMLElement>('.kw-quiz-side-home');
+    homeButton?.click();
+    homeButton?.click();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    goBack();
+    expect(root.querySelector('.kw-quiz-frame')).toBeNull();
+  });
+
+  it('steps back once when mounted on a quiz entry', () => {
+    history.replaceState({ kw: 'quiz' }, '');
+    const { root } = mount();
+    expect(history.back).toHaveBeenCalledTimes(1);
+    goBack();
+    expect(root.querySelector('.kw-quiz-frame')).toBeNull();
+    expect(root.querySelector<HTMLElement>('.kw-home')?.hidden).toBe(false);
+  });
+
+  it('ignores a second open while the quiz is open', () => {
+    const { root } = mount();
+    const historyLength = history.length;
+    openFromHome(root, 'quiz');
+    openFromHome(root, 'parco');
+    openFromHome(root, 'quiz');
+    expect(root.querySelectorAll('.kw-quiz-frame')).toHaveLength(1);
+    expect(root.querySelector('.kw-frame')).toBeNull();
+    expect(history.length).toBe(historyLength + 1);
   });
 
   it('does not step back when mounted on a normal entry', () => {

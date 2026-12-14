@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { QUIZ_ASSETS } from '../quiz/quiz-suitcase';
 import { SUITCASES } from '../suitcases';
 import { TAP_SLOP_PX, carouselStyle, createHome } from './home';
+
+const HOME_CSS = readFileSync(join(import.meta.dirname, 'home.css'), 'utf8');
 
 function pointerEvent(type: string, clientX: number, pointerType: string): MouseEvent {
   return Object.assign(new MouseEvent(type, { clientX, bubbles: true }), { pointerType, pointerId: 1 });
@@ -19,7 +24,14 @@ function mountHome() {
   const onOpen = vi.fn();
   const onFirstTap = vi.fn();
   const onWelcome = vi.fn();
-  const home = createHome({ suitcases: SUITCASES, assetBase: '/base/', onOpen, onFirstTap, onWelcome });
+  const home = createHome({
+    suitcases: SUITCASES,
+    quiz: { name: 'Quiz', closedImage: QUIZ_ASSETS.closed, questionImage: QUIZ_ASSETS.question },
+    assetBase: '/base/',
+    onOpen,
+    onFirstTap,
+    onWelcome,
+  });
   document.body.append(home.element);
   const track = home.element.querySelector<HTMLElement>('.kw-track');
   const cases = [...home.element.querySelectorAll<HTMLElement>('.kw-case')];
@@ -50,12 +62,34 @@ describe('carouselStyle', () => {
 describe('createHome', () => {
   it('builds one named suitcase and one dot per suitcase and the 6 welcomes', () => {
     const { home, cases } = mountHome();
-    expect(cases).toHaveLength(4);
-    expect(cases.map((suitcase) => suitcase.dataset.suitcase)).toEqual(['parco', 'teatro', 'bosco', 'mare']);
-    expect(cases.map((suitcase) => suitcase.getAttribute('aria-label'))).toEqual(SUITCASES.map((suitcase) => suitcase.name));
+    expect(cases).toHaveLength(5);
+    expect(cases.map((suitcase) => suitcase.dataset.suitcase)).toEqual(['parco', 'teatro', 'bosco', 'mare', 'quiz']);
+    expect(cases.map((suitcase) => suitcase.getAttribute('aria-label'))).toEqual([...SUITCASES.map((suitcase) => suitcase.name), 'Quiz']);
     expect(cases[1].querySelector('img')?.getAttribute('src')).toBe('/base/assets/suitcases/teatro-closed.webp');
-    expect(home.element.querySelectorAll('.kw-dots i')).toHaveLength(4);
+    expect(home.element.querySelectorAll('.kw-dots i')).toHaveLength(5);
     expect(home.element.querySelectorAll('.kw-welcome')).toHaveLength(6);
+  });
+
+  it('puts the pulsing question mark on the mystery suitcase', () => {
+    const { cases } = mountHome();
+    expect(cases[4].querySelector('img.kw-quiz-question')?.getAttribute('src')).toBe('/base/assets/quiz/closed-question.webp');
+    expect(cases[4].querySelector('img:not(.kw-quiz-question)')?.getAttribute('src')).toBe('/base/assets/quiz/closed.webp');
+    expect(cases[0].querySelector('.kw-quiz-question')).toBeNull();
+  });
+
+  it('opens the quiz when the mystery suitcase is centred and tapped', () => {
+    const { track, cases, onOpen, placeCenteredOn } = mountHome();
+    placeCenteredOn(4);
+    cases[4].dispatchEvent(pointerEvent('pointerdown', 500, 'touch'));
+    track.dispatchEvent(pointerEvent('pointerup', 500, 'touch'));
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith('quiz');
+  });
+
+  it('pulses the question mark slowly and stops the pulse for reduced motion', () => {
+    expect(HOME_CSS).toMatch(/\.kw-case \.kw-quiz-question \{[^}]*animation:[^;}]*2s/);
+    expect(HOME_CSS).toMatch(/to \{\s*transform: scale\(1\.08\)/);
+    const reducedMotion = HOME_CSS.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    expect(reducedMotion).toMatch(/\.kw-quiz-question \{[^}]*animation:\s*none/);
   });
 
   it('calls onFirstTap once on two clicks', () => {
@@ -172,10 +206,10 @@ describe('createHome', () => {
     const { home, track, placeCenteredOn } = mountHome();
     const dots = [...home.element.querySelectorAll('.kw-dots i')];
     track.dispatchEvent(new Event('scroll'));
-    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([true, false, false, false]);
+    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([true, false, false, false, false]);
     placeCenteredOn(1);
     track.dispatchEvent(new Event('scroll'));
-    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([false, true, false, false]);
+    expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([false, true, false, false, false]);
   });
 
   it('opens the suitcase on a click without a pointer and ignores a pointer click', () => {
