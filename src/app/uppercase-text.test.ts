@@ -20,4 +20,8 @@ describe('game text case', () => {
   it('shows the rotate notice in uppercase', () => {
     expect(cssRule('app.css', '.kw-rotate-text')).toMatch(/text-transform:\s*uppercase/);
   });
+
+  it('shows the quiz words in uppercase', () => {
+    expect(cssRule('../quiz/quiz.css', '.kw-quiz-word')).toMatch(/text-transform:\s*uppercase/);
+  });
 });

@@ -1,0 +1,366 @@
+.kw-quiz-frame {
+  position: relative;
+  width: min(100vw, 100dvh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kw-quiz-frame button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kw-quiz-viewport {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  translate: -50% 0;
+}
+
+.kw-quiz-side {
+  position: absolute;
+  top: 3cqw;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.kw-quiz-opened .kw-quiz-side {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kw-quiz-side-home {
+  left: 2.4cqw;
+}
+
+.kw-quiz-progress {
+  right: 4.2cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+}
+
+.kw-quiz-dot {
+  width: 2.6cqw;
+  height: 2.6cqw;
+  border: 0.4cqw solid #fffaf2;
+  border-radius: 50%;
+  background: rgba(90, 74, 58, 0.25);
+  box-shadow: 0 0.3cqw 0 rgba(90, 74, 58, 0.15);
+  transition: background-color 0.3s;
+}
+
+.kw-quiz-dot.kw-done {
+  background: #ffd257;
+}
+
+.kw-quiz-closed {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  width: 84%;
+  translate: 0 -50%;
+  transition: opacity 0.3s;
+  filter: drop-shadow(0 1.2cqw 1cqw rgba(60, 40, 20, 0.25));
+}
+
+.kw-quiz-closed img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.kw-quiz-closed.kw-quiz-shake {
+  animation: kw-quiz-shake 0.5s ease;
+}
+
+.kw-quiz-closed.kw-quiz-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kw-quiz-open {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.6);
+  transform-origin: 50% 70%;
+  transition:
+    opacity 0.4s,
+    transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.kw-quiz-open.kw-quiz-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.kw-quiz-open > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kw-quiz-board {
+  position: absolute;
+  z-index: 1;
+  container-type: inline-size;
+}
+
+.kw-quiz-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kw-quiz-open > .kw-quiz-front {
+  z-index: 3;
+}
+
+.kw-quiz-character {
+  position: absolute;
+  transform-origin: 50% 50%;
+}
+
+.kw-quiz-character img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.kw-quiz-character .kw-quiz-singing-pose {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.kw-quiz-character.kw-singing .kw-quiz-singing-pose {
+  opacity: 1;
+}
+
+.kw-quiz-character.kw-singing > img:not(.kw-quiz-singing-pose) {
+  opacity: 0;
+  transition: opacity 0s 0.12s;
+}
+
+.kw-quiz-board button {
+  padding: 0;
+  border: 0;
+  background: #fffaf2;
+  color: #5a4a3a;
+  cursor: pointer;
+  box-shadow: 0 0.8cqw 0 rgba(90, 74, 58, 0.15);
+}
+
+.kw-quiz-board svg {
+  width: 70%;
+  height: 70%;
+  pointer-events: none;
+}
+
+.kw-quiz-picker,
+.kw-quiz-end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kw-quiz-picker {
+  gap: 3cqw;
+}
+
+.kw-quiz-end {
+  gap: 10cqw;
+}
+
+.kw-quiz-suitcase-choice {
+  width: 21cqw;
+}
+
+.kw-quiz-board .kw-quiz-suitcase-choice {
+  background: none;
+  box-shadow: none;
+}
+
+.kw-quiz-suitcase-choice img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.kw-quiz-level-choice,
+.kw-quiz-again,
+.kw-quiz-end .kw-home-button {
+  display: grid;
+  place-items: center;
+  width: 18cqw;
+  height: 18cqw;
+  border-radius: 50%;
+}
+
+.kw-quiz-prompt {
+  position: absolute;
+  top: 1.5cqw;
+  left: 0;
+  right: 0;
+  height: 10cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+}
+
+.kw-quiz-repeat {
+  display: grid;
+  place-items: center;
+  width: 10cqw;
+  height: 10cqw;
+  border-radius: 50%;
+}
+
+.kw-quiz-digit {
+  display: block;
+  font-size: 10cqw;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 1px rgba(60, 40, 20, 0.25);
+}
+
+.kw-quiz-digit.kw-quiz-pulse {
+  animation: kw-quiz-pulse 0.6s ease-in-out 2;
+}
+
+.kw-quiz-drawing {
+  height: 10cqw;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.kw-quiz-answers {
+  position: absolute;
+  top: 13cqw;
+  left: 0;
+  right: 0;
+  height: 23cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+}
+
+.kw-quiz-board .kw-quiz-answer {
+  flex: 0 0 auto;
+  width: 23cqw;
+  height: 23cqw;
+  overflow: hidden;
+  border: 1cqw solid #fffaf2;
+  border-radius: 4cqw;
+  transition: opacity 0.3s;
+}
+
+.kw-quiz-board .kw-quiz-answer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.kw-quiz-board .kw-quiz-answer.kw-icon {
+  border-radius: 50%;
+}
+
+.kw-quiz-board .kw-quiz-answer.kw-icon img {
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.kw-quiz-board .kw-quiz-flag {
+  width: 28cqw;
+}
+
+.kw-quiz-board .kw-quiz-word {
+  width: 29cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5cqw;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.kw-quiz-word-text {
+  font-size: 4.4cqw;
+}
+
+.kw-quiz-reading {
+  font-size: 2.8cqw;
+}
+
+.kw-quiz-board .kw-quiz-answer--dimmed {
+  opacity: 0.4;
+  cursor: default;
+  animation: kw-quiz-sway 0.6s ease-in-out;
+}
+
+@keyframes kw-quiz-shake {
+  20% {
+    transform: rotate(-2.5deg);
+  }
+  40% {
+    transform: rotate(2.5deg) translateY(-1%);
+  }
+  60% {
+    transform: rotate(-1.5deg);
+  }
+  80% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes kw-quiz-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes kw-quiz-sway {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-quiz-closed.kw-quiz-shake,
+  .kw-quiz-digit.kw-quiz-pulse,
+  .kw-quiz-board .kw-quiz-answer--dimmed {
+    animation: none;
+  }
+
+  .kw-quiz-open {
+    transform: none;
+    transition: opacity 0.4s;
+  }
+}

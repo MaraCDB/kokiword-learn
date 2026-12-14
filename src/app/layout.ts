@@ -79,7 +79,8 @@ function createCredits(): { button: HTMLButtonElement; dialog: HTMLDialogElement
 
 const HOME_ICON_PATH = 'M12 3 2 12h3v8h5v-5h4v5h5v-8h3z';
 
-function createHomeButton(onHome: () => void): HTMLButtonElement {
+/** Builds the round home button that calls `onHome` when tapped. */
+export function createHomeButton(onHome: () => void): HTMLButtonElement {
   const button = element('button', 'kw-home-button');
   button.type = 'button';
   button.setAttribute('aria-label', 'Torna alle valigie');
@@ -95,7 +96,8 @@ function createHomeButton(onHome: () => void): HTMLButtonElement {
   return button;
 }
 
-function createRailIcon(content: SuitcaseContent, character: CharacterId): HTMLButtonElement {
+/** Builds the round rail button of a character: its image, or its coloured digit for numbers. */
+export function createRailIcon(content: SuitcaseContent, character: CharacterId): HTMLButtonElement {
   const icon = element('button', 'kw-icon');
   icon.type = 'button';
   icon.setAttribute('aria-label', content.ariaName(character));
