@@ -62,12 +62,14 @@ function percentOfCanvas(box: Box): Point & { width: number; height: number } {
 /**
  * Builds the stage in the bottom of the open mystery suitcase: a layer over the whole open-suitcase
  * canvas where each guessed character leaps from its answer to the next free place of a row of 5
- * and stays there, half hidden by the front of the suitcase.
+ * and stays there, half hidden by the front of the suitcase. `clear` removes the characters and
+ * cancels the leaps in flight, whose promises then stay pending forever.
  */
 export function createQuizStage(assetBase: string): QuizStage {
   const element = document.createElement('div');
   element.className = 'kw-quiz-stage';
   const occupants: StageOccupant[] = [];
+  const pendingFrames = new Set<number>();
 
   function leap(wrapper: HTMLElement, slot: Box, from: DOMRect): Promise<void> {
     const bounds = element.getBoundingClientRect();
@@ -80,7 +82,13 @@ export function createQuizStage(assetBase: string): QuizStage {
     wrapper.style.top = `${start.y}%`;
     return new Promise((resolve) => {
       let startTime: number | null = null;
+      let frameId = 0;
+      const schedule = (): void => {
+        frameId = requestAnimationFrame(step);
+        pendingFrames.add(frameId);
+      };
       const step = (now: number): void => {
+        pendingFrames.delete(frameId);
         startTime ??= now;
         const progress = Math.min((now - startTime) / LEAP_DURATION_MS, 1);
         const position = leapPosition(progress, start, end);
@@ -88,13 +96,13 @@ export function createQuizStage(assetBase: string): QuizStage {
         wrapper.style.top = `${position.y}%`;
         wrapper.style.transform = `scale(${position.scale})`;
         if (progress < 1) {
-          requestAnimationFrame(step);
+          schedule();
           return;
         }
         wrapper.style.transform = '';
         resolve();
       };
-      requestAnimationFrame(step);
+      schedule();
     });
   }
 
@@ -125,6 +133,8 @@ export function createQuizStage(assetBase: string): QuizStage {
       }
     },
     clear() {
+      pendingFrames.forEach((frameId) => cancelAnimationFrame(frameId));
+      pendingFrames.clear();
       occupants.length = 0;
       element.replaceChildren();
     },

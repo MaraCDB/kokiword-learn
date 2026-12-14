@@ -42,7 +42,6 @@ const LEVEL_CHOICES: readonly { level: QuizLevel; icon: QuizIconName; label: str
   { level: 3, icon: 'flag', label: 'Lingua' },
 ];
 
-const wait = (milliseconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
@@ -84,6 +83,17 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
     created.draggable = false;
     return created;
   };
+  const pendingTimers = new Set<ReturnType<typeof setTimeout>>();
+  let disposed = false;
+  const wait = (milliseconds: number): Promise<void> =>
+    new Promise((resolve) => {
+      if (disposed) return;
+      const timer = setTimeout(() => {
+        pendingTimers.delete(timer);
+        resolve();
+      }, milliseconds);
+      pendingTimers.add(timer);
+    });
   const { open: openGeometry } = QUIZ_SUITCASE;
   const visibleHeight = VISIBLE_BOTTOM - VISIBLE_TOP;
 
@@ -244,6 +254,9 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
       showOnBoard(end);
     },
     dispose() {
+      disposed = true;
+      pendingTimers.forEach((timer) => clearTimeout(timer));
+      pendingTimers.clear();
       stage.clear();
       frame.remove();
     },

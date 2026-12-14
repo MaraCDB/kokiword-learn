@@ -58,6 +58,7 @@ describe('createQuizView', () => {
     view?.dispose();
     view = null;
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('shows the 4 closed suitcases on the board in carousel order', () => {
@@ -233,6 +234,68 @@ describe('createQuizView', () => {
     await vi.advanceTimersByTimeAsync(700);
     await opened;
     expect(quizView.frame.classList.contains('kw-quiz-opened')).toBe(true);
+  });
+
+  it('never resolves open after dispose', async () => {
+    vi.useFakeTimers();
+    const quizView = mountView();
+    const settled = vi.fn();
+    void quizView.open().then(settled);
+    await vi.advanceTimersByTimeAsync(200);
+
+    quizView.dispose();
+    view = null;
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(settled).not.toHaveBeenCalled();
+    expect(quizView.frame.classList.contains('kw-quiz-opened')).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('never resolves open after dispose during the zoom', async () => {
+    vi.useFakeTimers();
+    const quizView = mountView();
+    const settled = vi.fn();
+    void quizView.open().then(settled);
+    await vi.advanceTimersByTimeAsync(600);
+
+    quizView.dispose();
+    view = null;
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(settled).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('never resolves enter after dispose', async () => {
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.set(nextFrameId, callback);
+      return nextFrameId++;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (frameId: number) => frames.delete(frameId));
+    const quizView = mountView();
+    const settled = vi.fn();
+    void quizView.stage.enter(PARCO, 'cat', { left: 0, top: 0, width: 10, height: 10 } as DOMRect).then(settled);
+    const first = [...frames.values()];
+    frames.clear();
+    first.forEach((callback) => callback(0));
+    expect(frames.size).toBe(1);
+
+    quizView.dispose();
+    view = null;
+    expect(frames.size).toBe(0);
+    for (let tick = 1; tick <= 5; tick += 1) {
+      const pending = [...frames.values()];
+      frames.clear();
+      pending.forEach((callback) => callback(tick * 1000));
+    }
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(settled).not.toHaveBeenCalled();
   });
 
   it('removes the frame on dispose', () => {

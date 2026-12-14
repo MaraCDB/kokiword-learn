@@ -5,11 +5,12 @@ import { QUIZ_SUITCASE } from './quiz-suitcase';
 
 const FROM_RECT = { left: 40, top: 20, width: 30, height: 30 } as DOMRect;
 
-let frames: FrameRequestCallback[] = [];
+let frames = new Map<number, FrameRequestCallback>();
+let nextFrameId = 1;
 
 function runFrames(time: number): void {
-  const pending = frames;
-  frames = [];
+  const pending = [...frames.values()];
+  frames.clear();
   pending.forEach((callback) => callback(time));
 }
 
@@ -29,8 +30,13 @@ function percent(value: number, total: number): number {
 
 describe('createQuizStage', () => {
   beforeEach(() => {
-    frames = [];
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+    frames = new Map();
+    nextFrameId = 1;
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.set(nextFrameId, callback);
+      return nextFrameId++;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (frameId: number) => frames.delete(frameId));
   });
 
   it('puts each new character in the next free place', async () => {
@@ -85,6 +91,24 @@ describe('createQuizStage', () => {
     expect(parseFloat(charactersOn(stage.element)[0].style.left)).toBeCloseTo(
       percent(quizStageSlot(0).left, QUIZ_SUITCASE.open.width),
     );
+  });
+
+  it('never resolves enter after clear and leaves no frame pending', async () => {
+    const stage = createQuizStage('/');
+    const settled = vi.fn();
+    void stage.enter(PARCO, 'cat', FROM_RECT).then(settled);
+    runFrames(0);
+    runFrames(300);
+    expect(frames.size).toBe(1);
+
+    stage.clear();
+    expect(frames.size).toBe(0);
+    runFrames(5000);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(settled).not.toHaveBeenCalled();
+    expect(frames.size).toBe(0);
   });
 
   it('centres the 5 places on the suitcase with the vertical centre of each character on the front top', () => {
