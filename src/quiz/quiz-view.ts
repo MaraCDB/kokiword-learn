@@ -34,6 +34,7 @@ const VISIBLE_BOTTOM = 500;
 const PROGRESS_DOT_COUNT = 5;
 const SHAKE_MS = 500;
 const ZOOM_MS = 700;
+const LONG_WORD_LENGTH = 9;
 
 const LEVEL_CHOICES: readonly { level: QuizLevel; icon: QuizIconName; label: string }[] = [
   { level: 0, icon: 'ear', label: 'Verso' },
@@ -142,7 +143,10 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
   function createWordAnswer(content: SuitcaseContent, character: CharacterId, language: LanguageCode): HTMLButtonElement {
     const label = content.label(character, language);
     const word = button('kw-quiz-word');
-    word.append(element('span', 'kw-quiz-word-text', label.word));
+    const longestWordLength = Math.max(...label.word.split(' ').map((part) => [...part].length));
+    const text = element('span', 'kw-quiz-word-text', label.word);
+    text.classList.toggle('kw-quiz-word-text--long', longestWordLength >= LONG_WORD_LENGTH);
+    word.append(text);
     if (label.reading !== null) word.append(element('span', 'kw-quiz-reading', label.reading));
     return word;
   }

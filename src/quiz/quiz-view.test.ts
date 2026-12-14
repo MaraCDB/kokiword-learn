@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CharacterId } from '../content/characters';
 import type { LanguageCode } from '../content/languages';
 import { SUITCASES } from '../suitcases';
+import { BOSCO } from '../suitcases/bosco';
+import { MARE } from '../suitcases/mare';
 import { PARCO } from '../suitcases/parco';
 import { TEATRO } from '../suitcases/teatro';
 import type { QuizQuestion } from './quiz-state';
@@ -137,6 +139,26 @@ describe('createQuizView', () => {
     expect(reading).not.toBeNull();
     expect(firstAnswer.textContent).toContain(reading ?? '');
     expect(firstAnswer.classList.contains('kw-quiz-word')).toBe(true);
+  });
+
+  it('marks a word of 9 or more letters to shrink and leaves shorter words and multi-word answers alone', () => {
+    const quizView = mountView();
+    const wordTextOf = (character: CharacterId, language: LanguageCode, content = BOSCO) => {
+      quizView.showQuestion(content, 2, characterQuestion([character, ...content.cast.characters.filter((other) => other !== character).slice(0, 2)], language), NO_HANDLERS);
+      return answersOf(quizView)[0].querySelector('.kw-quiz-word-text');
+    };
+    expect(wordTextOf('frog', 'fr')?.textContent).toBe('grenouille');
+    expect(wordTextOf('frog', 'fr')?.classList.contains('kw-quiz-word-text--long')).toBe(true);
+    expect(wordTextOf('snake', 'es')?.classList.contains('kw-quiz-word-text--long')).toBe(true);
+    expect(wordTextOf('snake', 'it')?.classList.contains('kw-quiz-word-text--long')).toBe(false);
+    expect(wordTextOf('owl', 'en')?.classList.contains('kw-quiz-word-text--long')).toBe(false);
+    expect(wordTextOf('starfish', 'es', MARE)?.textContent).toBe('estrella de mar');
+    expect(wordTextOf('starfish', 'es', MARE)?.classList.contains('kw-quiz-word-text--long')).toBe(false);
+  });
+
+  it('shrinks long words and never breaks a word in the middle', () => {
+    expect(cssRule('.kw-quiz-word-text--long')).toMatch(/font-size:\s*3\.6cqw/);
+    expect(cssRule('.kw-quiz-board .kw-quiz-word')).not.toMatch(/overflow-wrap:\s*anywhere/);
   });
 
   it('shows flags and the drawing at level 3', () => {

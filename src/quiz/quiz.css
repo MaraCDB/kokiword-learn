@@ -305,11 +305,15 @@
   font-weight: 800;
   line-height: 1.1;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .kw-quiz-word-text {
   font-size: 4.4cqw;
+}
+
+.kw-quiz-word-text--long {
+  font-size: 3.6cqw;
 }
 
 .kw-quiz-reading {
