@@ -3,6 +3,8 @@ export type QuizIconName = 'ear' | 'drawing' | 'abc' | 'flag' | 'repeat' | 'agai
 interface IconShape {
   path?: string;
   text?: string;
+  fontSize?: number;
+  baseline?: number;
   filled: boolean;
 }
 
@@ -32,18 +34,18 @@ const ICON_SHAPES: Record<QuizIconName, readonly IconShape[]> = {
     { path: 'M19 12a7 7 0 1 1-2.1-5', filled: false },
     { path: 'M20.5 3.5v6.5h-6.5z', filled: true },
   ],
-  question: [{ text: '?', filled: true }],
+  question: [{ text: '?', fontSize: 20, baseline: 19, filled: true }],
 };
 
-function createShape({ path, text, filled }: IconShape): SVGElement {
+function createShape({ path, text, fontSize = 9.5, baseline = 16, filled }: IconShape): SVGElement {
   const shape = document.createElementNS(SVG_NAMESPACE, text === undefined ? 'path' : 'text');
   if (path !== undefined) shape.setAttribute('d', path);
   if (text !== undefined) {
     shape.textContent = text;
     shape.setAttribute('x', '12');
-    shape.setAttribute('y', '16');
+    shape.setAttribute('y', String(baseline));
     shape.setAttribute('text-anchor', 'middle');
-    shape.setAttribute('font-size', '9.5');
+    shape.setAttribute('font-size', String(fontSize));
     shape.setAttribute('font-weight', '900');
   }
   shape.setAttribute('fill', filled ? 'currentColor' : 'none');

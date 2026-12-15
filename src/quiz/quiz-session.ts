@@ -23,9 +23,10 @@ interface QuizGame {
  * Opens the mystery suitcase inside the root and runs the quiz until close: the opening, the choice
  * of the suitcase and of the level, the 5 questions with the guessed characters leaping on the stage,
  * the final phrase in the home language and the "again" and home buttons. The "?" under the progress
- * dots stops what is playing and goes back to the suitcase choice, ignoring any pending effect. `opened` resolves when the
- * opening is over and the suitcase choice is shown. `close` stops the sound, cancels what is pending
- * and removes the frame; after it no clip plays and no effect runs. Same shape as openSuitcase.
+ * dots stops what is playing and goes back to the suitcase choice, ignoring any pending effect.
+ * `opened` resolves when the opening is over and the suitcase choice is shown. `close` stops the
+ * sound, cancels what is pending and removes the frame; after it no clip plays and no effect runs.
+ * Same shape as openSuitcase.
  */
 export function openQuiz(
   root: HTMLElement,

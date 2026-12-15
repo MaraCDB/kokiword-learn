@@ -38,9 +38,11 @@
 }
 
 .kw-quiz-progress {
-  right: 4.2cqw;
+  right: 3.3cqw;
+  width: 4.4cqw;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 1.2cqw;
 }
 
@@ -61,7 +63,6 @@
 .kw-quiz-restart {
   display: grid;
   place-items: center;
-  align-self: center;
   width: 4.4cqw;
   height: 4.4cqw;
   margin-top: 1.2cqw;
@@ -69,7 +70,7 @@
   border: 0;
   border-radius: 50%;
   background: #fffaf2;
-  color: #f0a500;
+  color: #b8740f;
   box-shadow: 0 0.4cqw 0 rgba(90, 74, 58, 0.15);
   cursor: pointer;
 }
@@ -79,8 +80,8 @@
 }
 
 .kw-quiz-restart svg {
-  width: 70%;
-  height: 70%;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 

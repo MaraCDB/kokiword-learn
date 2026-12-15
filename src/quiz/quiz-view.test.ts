@@ -80,6 +80,7 @@ describe('createQuizView', () => {
     const restart = quizView.frame.querySelector('.kw-quiz-progress')?.lastElementChild;
     expect(restart?.classList.contains('kw-quiz-restart')).toBe(true);
     expect(restart?.getAttribute('aria-label')).toBe("Torna all'inizio del quiz");
+    expect(restart?.querySelector('text')?.getAttribute('font-size')).toBe('20');
   });
 
   it('hides the restart button on the suitcase choice and shows it on level, question and end', () => {
