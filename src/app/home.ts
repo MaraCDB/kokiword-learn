@@ -1,8 +1,19 @@
 import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from '../content/languages';
 import type { SuitcaseContent, SuitcaseId } from '../suitcases/types';
 import './home.css';
+import { easeOutCubic, nearestIndex, ringOffset, wrapIndex } from './ring';
 
 export const TAP_SLOP_PX = 8;
+
+/**
+ * Width of one suitcase slot as a fraction of the home width.
+ */
+export const SLOT_WIDTH_RATIO = 0.38;
+
+/**
+ * Duration in milliseconds of the animation that settles the carousel on a whole suitcase.
+ */
+export const SETTLE_MS = 300;
 
 export type HomeEntryId = SuitcaseId | 'quiz';
 
@@ -10,6 +21,12 @@ export interface HomeQuizEntry {
   name: string;
   closedImage: string;
   questionImage: string;
+}
+
+interface CarouselDrag {
+  press(clientX: number): void;
+  follow(clientX: number): void;
+  release(): void;
 }
 
 interface HomeEntry {
@@ -40,7 +57,11 @@ export function carouselStyle(distance: number, trackWidth: number): { scale: nu
   return { scale: 1 - ratio * SCALE_DROP, opacity: 1 - ratio * OPACITY_DROP };
 }
 
-function createWelcomes(onWelcome: (language: LanguageCode) => void, track: HTMLElement): HTMLElement {
+function createWelcomes(
+  onWelcome: (language: LanguageCode) => void,
+  drag: CarouselDrag,
+  track: HTMLElement,
+): HTMLElement {
   const layer = document.createElement('div');
   layer.className = 'kw-welcomes';
   LANGUAGE_CODES.forEach((code, index) => {
@@ -56,17 +77,18 @@ function createWelcomes(onWelcome: (language: LanguageCode) => void, track: HTML
     label.style.setProperty('--dy', `${((index % 3) - 1) * 3}cqw`);
     label.style.setProperty('--duration', `${3 + index * 0.45}s`);
     let pressStartX: number | null = null;
-    let pressStartScroll = 0;
     let swiped = false;
     const endSwipe = () => {
+      if (pressStartX === null) return;
       pressStartX = null;
       track.classList.remove('dragging');
+      drag.release();
     };
     label.addEventListener('pointerdown', (event) => {
       pressStartX = event.clientX;
-      pressStartScroll = track.scrollLeft;
       swiped = false;
       label.setPointerCapture(event.pointerId);
+      drag.press(event.clientX);
     });
     label.addEventListener('pointermove', (event) => {
       if (pressStartX === null) return;
@@ -74,7 +96,7 @@ function createWelcomes(onWelcome: (language: LanguageCode) => void, track: HTML
       if (!swiped && Math.abs(distance) <= TAP_SLOP_PX) return;
       swiped = true;
       track.classList.add('dragging');
-      track.scrollLeft = pressStartScroll - distance;
+      drag.follow(event.clientX);
     });
     label.addEventListener('pointerup', endSwipe);
     label.addEventListener('pointercancel', endSwipe);
@@ -112,14 +134,10 @@ function createQuestionMark(questionImage: string, assetBase: string): HTMLImage
   return mark;
 }
 
-function centerOf(rect: DOMRect): number {
-  return rect.left + rect.width / 2;
-}
-
 /**
  * Builds the home: floating welcomes (a tap on one calls `onWelcome` with its language and makes it hop),
- * a snapping carousel with one closed suitcase per content plus the mystery quiz suitcase last, and one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
- * the centre. A mouse drags the carousel, a finger scrolls it natively. `onFirstTap` runs on a tap on a suitcase
+ * a circular carousel with one closed suitcase per content plus the mystery quiz suitcase last, and one dot per suitcase. A tap on the centred suitcase opens it, a tap on a side suitcase brings it to
+ * the centre the short way round. A mouse or a finger drags the carousel, which settles on a whole suitcase on release. `onFirstTap` runs on a tap on a suitcase
  * and again on the first click or on the first touchend that stayed within `TAP_SLOP_PX` of its touchstart, so a swipe
  * does not count (touchend still arrives after the home is hidden); it must be idempotent. A click without a pointer (keyboard, screen reader) opens the suitcase directly.
  */
@@ -139,6 +157,7 @@ export function createHome(deps: {
   const dots = document.createElement('div');
   dots.className = 'kw-dots';
   const cases: HTMLElement[] = [];
+  const slots: HTMLElement[] = [];
   const dotElements: HTMLElement[] = [];
   const idByCase = new Map<HTMLElement, HomeEntryId>();
   const entries: HomeEntry[] = [...suitcases, { id: 'quiz', name: quiz.name, closedImage: quiz.closedImage }];
@@ -149,21 +168,23 @@ export function createHome(deps: {
     if (content.id === 'quiz') suitcase.append(createQuestionMark(quiz.questionImage, assetBase));
     slot.append(suitcase);
     track.append(slot);
+    slots.push(slot);
     cases.push(suitcase);
     idByCase.set(suitcase, content.id);
     const dot = document.createElement('i');
     dots.append(dot);
     dotElements.push(dot);
   }
-  element.append(createWelcomes(onWelcome, track), track, dots);
-
+  const count = entries.length;
   let gestureConfirmed = false;
-  let savedScroll = 0;
+  let position = 0;
+  let frameId: number | null = null;
+  let activePointerId: number | null = null;
   let pressStartX: number | null = null;
-  let pressStartScroll = 0;
   let pressedCase: HTMLElement | null = null;
-  let dragging = false;
   let touchStartX: number | null = null;
+  let dragStartX = 0;
+  let dragStartPosition = 0;
 
   function notifyFirstTap(confirmedByGesture: boolean): void {
     if (gestureConfirmed) return;
@@ -171,56 +192,92 @@ export function createHome(deps: {
     onFirstTap();
   }
 
-  function distancesFromCenter(): number[] {
-    const trackCenter = centerOf(track.getBoundingClientRect());
-    return cases.map((suitcase) => Math.abs(centerOf(suitcase.getBoundingClientRect()) - trackCenter));
-  }
-
-  function update(): void {
-    const distances = distancesFromCenter();
-    const trackWidth = track.clientWidth;
-    distances.forEach((distance, index) => {
-      const { scale, opacity } = carouselStyle(distance, trackWidth);
+  function render(): void {
+    slots.forEach((slot, index) => {
+      const offset = ringOffset(index, position, count);
+      const { scale, opacity } = carouselStyle(Math.abs(offset) * SLOT_WIDTH_RATIO, 1);
+      slot.style.setProperty('--offset', String(offset));
       cases[index].style.transform = `scale(${scale})`;
       cases[index].style.opacity = String(opacity);
     });
-    const nearest = distances.indexOf(Math.min(...distances));
+    const nearest = nearestIndex(position, count);
     dotElements.forEach((dot, index) => dot.classList.toggle('on', index === nearest));
   }
+
+  function stopMotion(): boolean {
+    if (frameId === null) return false;
+    cancelAnimationFrame(frameId);
+    frameId = null;
+    return true;
+  }
+
+  function animateTo(target: number): void {
+    stopMotion();
+    const from = position;
+    let startedAt: number | null = null;
+    const step = (timestamp: number): void => {
+      startedAt ??= timestamp;
+      const progress = Math.min((timestamp - startedAt) / SETTLE_MS, 1);
+      if (progress === 1) {
+        frameId = null;
+        position = wrapIndex(target, count);
+      } else {
+        position = from + (target - from) * easeOutCubic(progress);
+        frameId = requestAnimationFrame(step);
+      }
+      render();
+    };
+    frameId = requestAnimationFrame(step);
+  }
+
+  const drag: CarouselDrag = {
+    press(clientX) {
+      stopMotion();
+      dragStartX = clientX;
+      dragStartPosition = position;
+    },
+    follow(clientX) {
+      position = dragStartPosition - (clientX - dragStartX) / (track.clientWidth * SLOT_WIDTH_RATIO);
+      render();
+    },
+    release() {
+      animateTo(Math.round(position));
+    },
+  };
 
   function activate(suitcase: HTMLElement): void {
     const id = idByCase.get(suitcase);
     if (!id) return;
-    const distances = distancesFromCenter();
-    if (cases.indexOf(suitcase) === distances.indexOf(Math.min(...distances))) {
+    const index = cases.indexOf(suitcase);
+    if (index === nearestIndex(position, count)) {
       onOpen(id);
       return;
     }
-    const offset = centerOf(suitcase.getBoundingClientRect()) - centerOf(track.getBoundingClientRect());
-    track.scrollTo({ left: track.scrollLeft + offset, behavior: 'smooth' });
+    animateTo(position + ringOffset(index, position, count));
   }
 
   function endPress(): void {
+    activePointerId = null;
     pressStartX = null;
     pressedCase = null;
-    dragging = false;
     track.classList.remove('dragging');
+    drag.release();
   }
 
   track.addEventListener('pointerdown', (event) => {
+    if (activePointerId !== null) return;
+    activePointerId = event.pointerId;
     pressStartX = event.clientX;
-    pressStartScroll = track.scrollLeft;
     pressedCase = event.target instanceof Element ? event.target.closest<HTMLElement>('.kw-case') : null;
-    if (event.pointerType === 'mouse') {
-      dragging = true;
-      track.classList.add('dragging');
-      track.setPointerCapture(event.pointerId);
-    }
+    track.classList.add('dragging');
+    track.setPointerCapture(event.pointerId);
+    drag.press(event.clientX);
   });
   track.addEventListener('pointermove', (event) => {
-    if (dragging && pressStartX !== null) track.scrollLeft = pressStartScroll - (event.clientX - pressStartX);
+    if (event.pointerId === activePointerId) drag.follow(event.clientX);
   });
   track.addEventListener('pointerup', (event) => {
+    if (event.pointerId !== activePointerId) return;
     const tapped = pressedCase;
     const isTap = pressStartX !== null && Math.abs(event.clientX - pressStartX) <= TAP_SLOP_PX;
     endPress();
@@ -229,7 +286,11 @@ export function createHome(deps: {
       activate(tapped);
     }
   });
-  track.addEventListener('pointercancel', endPress);
+  track.addEventListener('pointercancel', (event) => {
+    if (event.pointerId === activePointerId) endPress();
+  });
+  element.append(createWelcomes(onWelcome, drag, track), track, dots);
+
   for (const suitcase of cases) {
     suitcase.addEventListener('click', (event) => {
       const id = idByCase.get(suitcase);
@@ -246,18 +307,16 @@ export function createHome(deps: {
     touchStartX = null;
     if (!swiped) notifyFirstTap(true);
   });
-  track.addEventListener('scroll', update);
-  window.addEventListener('resize', update);
+  window.addEventListener('resize', render);
+  render();
 
   return {
     element,
     show() {
       element.hidden = false;
-      track.scrollLeft = savedScroll;
-      update();
+      render();
     },
     hide() {
-      savedScroll = track.scrollLeft;
       element.hidden = true;
     },
   };

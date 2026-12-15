@@ -7,7 +7,16 @@ const css = readFileSync(join(import.meta.dirname, 'home.css'), 'utf8');
 describe('home carousel layout', () => {
   it('sizes each slot against the home width, not the padded track content box', () => {
     const slotRule = css.match(/\.kw-slot\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(slotRule).toMatch(/flex:\s*0 0 38cqw/);
+    expect(slotRule).toMatch(/width:\s*38cqw/);
+  });
+
+  it('places each slot on the ring through its offset, without scrolling', () => {
+    const slotRule = css.match(/\.kw-slot\s*\{[^}]*\}/)?.[0] ?? '';
+    const trackRule = css.match(/\.kw-track\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(slotRule).toMatch(/translateX\(calc\(var\(--offset/);
+    expect(trackRule).toMatch(/touch-action:\s*none/);
+    expect(trackRule).toMatch(/overflow:\s*hidden/);
+    expect(css).not.toMatch(/scroll-snap/);
   });
 
   it('lets the welcome bubbles take taps above the carousel', () => {

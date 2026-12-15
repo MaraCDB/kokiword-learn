@@ -57,30 +57,26 @@
 .kw-track {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 31%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  touch-action: pan-x;
+  overflow: hidden;
+  touch-action: none;
   cursor: grab;
-}
-
-.kw-track::-webkit-scrollbar {
-  display: none;
 }
 
 .kw-track.dragging {
   cursor: grabbing;
-  scroll-snap-type: none;
 }
 
 .kw-slot {
-  flex: 0 0 38cqw;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 38cqw;
+  margin-left: -19cqw;
   display: flex;
+  align-items: center;
   justify-content: center;
-  scroll-snap-align: center;
+  transform: translateX(calc(var(--offset, 0) * 100%));
 }
 
 .kw-case {

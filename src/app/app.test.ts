@@ -115,6 +115,7 @@ describe('mountApp', () => {
     const { root, audio } = mount();
     const suitcase = root.querySelector<HTMLElement>('.kw-case[data-suitcase="parco"]');
     const track = root.querySelector<HTMLElement>('.kw-track');
+    if (track) Object.assign(track, { setPointerCapture: vi.fn() });
     suitcase?.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch', pointerId: 1 }));
     track?.dispatchEvent(Object.assign(new MouseEvent('pointerup', { bubbles: true }), { pointerType: 'touch', pointerId: 1 }));
     expect(root.querySelector('.kw-frame')).not.toBeNull();
