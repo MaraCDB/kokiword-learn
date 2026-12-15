@@ -306,6 +306,61 @@ describe('openQuiz', () => {
     expect(audio.plays).toHaveLength(playsBeforeClose);
   });
 
+  it('goes back to the suitcase choice mid-game', async () => {
+    const { audio, questions } = await openOn(PARCO, 1);
+    await answerRight(audio, questions[0]);
+
+    button('.kw-quiz-restart').click();
+
+    expect(audio.stop).toHaveBeenCalled();
+    expect(root.querySelectorAll('[data-suitcase]')).toHaveLength(SUITCASES.length);
+    expect(charactersOnStage()).toHaveLength(0);
+    expect(doneDots()).toBe(0);
+    expect(button('.kw-quiz-restart').hidden).toBe(true);
+  });
+
+  it('ignores the leap that was running when restart was tapped', async () => {
+    const { questions } = await openOn(PARCO, 1);
+    answers()[questions[0].correctIndex].click();
+
+    button('.kw-quiz-restart').click();
+    await vi.advanceTimersByTimeAsync(LEAP_MS);
+    await settle();
+
+    expect(answers()).toHaveLength(0);
+    expect(doneDots()).toBe(0);
+    expect(root.querySelectorAll('[data-suitcase]')).toHaveLength(SUITCASES.length);
+  });
+
+  it('ignores the final phrase that was playing when restart was tapped', async () => {
+    const { audio, questions } = await openOn(PARCO, 1);
+    await playWholeGame(audio, questions);
+    expect(audio.plays.at(-1)).toEqual(['quiz/it/all']);
+
+    button('.kw-quiz-restart').click();
+    audio.finishSound();
+    await settle();
+
+    expect(root.querySelector('.kw-quiz-again')).toBeNull();
+    expect(root.querySelectorAll('[data-suitcase]')).toHaveLength(SUITCASES.length);
+    expect(charactersOnStage()).toHaveLength(0);
+  });
+
+  it('starts a clean new game after a restart from the end', async () => {
+    const { audio, questions } = await openOn(PARCO, 1);
+    await playWholeGame(audio, questions);
+    audio.finishSound();
+    await settle();
+
+    button('.kw-quiz-restart').click();
+    button(`[data-suitcase="${SUITCASES[1].id}"]`).click();
+    button('[data-level="0"]').click();
+
+    expect(answers().length).toBeGreaterThan(0);
+    expect(charactersOnStage()).toHaveLength(0);
+    expect(doneDots()).toBe(0);
+  });
+
   it('goes home from the home button', async () => {
     const onHome = vi.fn();
     await openOn(PARCO, 1, { onHome });

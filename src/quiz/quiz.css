@@ -58,6 +58,32 @@
   background: #ffd257;
 }
 
+.kw-quiz-restart {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 4.4cqw;
+  height: 4.4cqw;
+  margin-top: 1.2cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fffaf2;
+  color: #f0a500;
+  box-shadow: 0 0.4cqw 0 rgba(90, 74, 58, 0.15);
+  cursor: pointer;
+}
+
+.kw-quiz-restart[hidden] {
+  display: none;
+}
+
+.kw-quiz-restart svg {
+  width: 70%;
+  height: 70%;
+  pointer-events: none;
+}
+
 .kw-quiz-closed {
   position: absolute;
   top: 50%;

@@ -22,7 +22,8 @@ interface QuizGame {
 /**
  * Opens the mystery suitcase inside the root and runs the quiz until close: the opening, the choice
  * of the suitcase and of the level, the 5 questions with the guessed characters leaping on the stage,
- * the final phrase in the home language and the "again" and home buttons. `opened` resolves when the
+ * the final phrase in the home language and the "again" and home buttons. The "?" under the progress
+ * dots stops what is playing and goes back to the suitcase choice, ignoring any pending effect. `opened` resolves when the
  * opening is over and the suitcase choice is shown. `close` stops the sound, cancels what is pending
  * and removes the frame; after it no clip plays and no effect runs. Same shape as openSuitcase.
  */
@@ -38,7 +39,7 @@ export function openQuiz(
 ): { close(): void; opened: Promise<void> } {
   const { audio, language, suitcases, onHome } = deps;
   const random = deps.random ?? Math.random;
-  const view = createQuizView(root, { assetBase: import.meta.env.BASE_URL, onHome });
+  const view = createQuizView(root, { assetBase: import.meta.env.BASE_URL, onHome, onRestart: restart });
   let closed = false;
   let game: QuizGame | null = null;
 
@@ -116,11 +117,24 @@ export function openQuiz(
     start.effects.forEach((effect) => runEffect(current, effect));
   }
 
-  const opened = view.open().then(() => {
-    if (closed) return;
+  function showChoice(): void {
     view.showSuitcasePicker(suitcases, (content) => {
       view.showLevelPicker((level) => startGame(content, level));
     });
+  }
+
+  function restart(): void {
+    if (closed) return;
+    game = null;
+    audio.stop();
+    view.stage.clear();
+    view.setProgress(0);
+    showChoice();
+  }
+
+  const opened = view.open().then(() => {
+    if (closed) return;
+    showChoice();
   });
 
   return {

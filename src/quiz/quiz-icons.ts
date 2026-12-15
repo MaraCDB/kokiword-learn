@@ -1,4 +1,4 @@
-export type QuizIconName = 'ear' | 'drawing' | 'abc' | 'flag' | 'repeat' | 'again';
+export type QuizIconName = 'ear' | 'drawing' | 'abc' | 'flag' | 'repeat' | 'again' | 'question';
 
 interface IconShape {
   path?: string;
@@ -32,6 +32,7 @@ const ICON_SHAPES: Record<QuizIconName, readonly IconShape[]> = {
     { path: 'M19 12a7 7 0 1 1-2.1-5', filled: false },
     { path: 'M20.5 3.5v6.5h-6.5z', filled: true },
   ],
+  question: [{ text: '?', filled: true }],
 };
 
 function createShape({ path, text, filled }: IconShape): SVGElement {

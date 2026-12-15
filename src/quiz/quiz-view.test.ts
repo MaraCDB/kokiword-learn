@@ -40,10 +40,10 @@ const NO_HANDLERS = { onAnswer: () => {}, onRepeat: () => {} };
 
 let view: QuizView | null = null;
 
-function mountView(onHome = () => {}): QuizView {
+function mountView(onHome = () => {}, onRestart = () => {}): QuizView {
   const root = document.createElement('div');
   document.body.append(root);
-  view = createQuizView(root, { assetBase: '/', onHome });
+  view = createQuizView(root, { assetBase: '/', onHome, onRestart });
   return view;
 }
 
@@ -73,6 +73,35 @@ describe('createQuizView', () => {
     expect(sourceOf(choices[1].querySelector('img'))).toBe(`/assets/${TEATRO.closedImage}`);
     choices[1].click();
     expect(onPick).toHaveBeenCalledWith(TEATRO);
+  });
+
+  it('puts the restart button under the progress dots', () => {
+    const quizView = mountView();
+    const restart = quizView.frame.querySelector('.kw-quiz-progress')?.lastElementChild;
+    expect(restart?.classList.contains('kw-quiz-restart')).toBe(true);
+    expect(restart?.getAttribute('aria-label')).toBe("Torna all'inizio del quiz");
+  });
+
+  it('hides the restart button on the suitcase choice and shows it on level, question and end', () => {
+    const quizView = mountView();
+    const restart = () => quizView.frame.querySelector<HTMLButtonElement>('.kw-quiz-restart')!;
+    quizView.showSuitcasePicker(SUITCASES, () => {});
+    expect(restart().hidden).toBe(true);
+    quizView.showLevelPicker(() => {});
+    expect(restart().hidden).toBe(false);
+    quizView.showSuitcasePicker(SUITCASES, () => {});
+    quizView.showQuestion(PARCO, 1, characterQuestion(['cat', 'dog', 'cow']), NO_HANDLERS);
+    expect(restart().hidden).toBe(false);
+    quizView.showSuitcasePicker(SUITCASES, () => {});
+    quizView.showEnd({ onAgain: () => {}, onHome: () => {} });
+    expect(restart().hidden).toBe(false);
+  });
+
+  it('calls onRestart on a tap of the restart button', () => {
+    const onRestart = vi.fn();
+    const quizView = mountView(undefined, onRestart);
+    quizView.frame.querySelector<HTMLButtonElement>('.kw-quiz-restart')?.click();
+    expect(onRestart).toHaveBeenCalledOnce();
   });
 
   it('shows the 4 levels from the easiest', () => {

@@ -74,9 +74,12 @@ function placeOnCanvas(target: HTMLElement, box: Box): void {
  * Builds the quiz inside the mystery suitcase and appends it to `root`: the closed suitcase that
  * `open` turns into the open one, cut above the lid and below the front; the lid as a board for the
  * suitcase and level choices, the questions and the end buttons; the bottom as the stage; the home
- * button and the 5 progress dots at the sides.
+ * button and the 5 progress dots at the sides, with the "?" restart button under the dots.
  */
-export function createQuizView(root: HTMLElement, deps: { assetBase: string; onHome(): void }): QuizView {
+export function createQuizView(
+  root: HTMLElement,
+  deps: { assetBase: string; onHome(): void; onRestart(): void },
+): QuizView {
   const image = (file: string, className = ''): HTMLImageElement => {
     const created = element('img', className);
     created.src = `${deps.assetBase}assets/${file}`;
@@ -103,7 +106,11 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
   homeButton.classList.add('kw-quiz-side', 'kw-quiz-side-home');
   const progress = element('div', 'kw-quiz-side kw-quiz-progress');
   const dots = Array.from({ length: PROGRESS_DOT_COUNT }, () => element('span', 'kw-quiz-dot'));
-  progress.append(...dots);
+  const restartButton = button('kw-quiz-restart', "Torna all'inizio del quiz");
+  restartButton.hidden = true;
+  restartButton.append(createQuizIcon('question'));
+  restartButton.addEventListener('click', () => deps.onRestart());
+  progress.append(...dots, restartButton);
 
   const viewport = element('div', 'kw-quiz-viewport');
   viewport.style.aspectRatio = `${openGeometry.width} / ${visibleHeight}`;
@@ -192,6 +199,7 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
         choice.addEventListener('click', () => onPick(content));
         picker.append(choice);
       }
+      restartButton.hidden = true;
       showOnBoard(picker);
     },
     showLevelPicker(onPick) {
@@ -203,6 +211,7 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
         choice.addEventListener('click', () => onPick(level));
         picker.append(choice);
       }
+      restartButton.hidden = false;
       showOnBoard(picker);
     },
     showQuestion(content, level, question, handlers) {
@@ -223,6 +232,7 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
         return answerButton;
       });
       answers.append(...buttons);
+      restartButton.hidden = false;
       showOnBoard(prompt, answers);
       answerButtons = buttons;
       digit = cue?.classList.contains('kw-quiz-digit') ? cue : null;
@@ -255,6 +265,7 @@ export function createQuizView(root: HTMLElement, deps: { assetBase: string; onH
       again.append(createQuizIcon('again'));
       again.addEventListener('click', () => handlers.onAgain());
       end.append(again, createHomeButton(() => handlers.onHome()));
+      restartButton.hidden = false;
       showOnBoard(end);
     },
     dispose() {
