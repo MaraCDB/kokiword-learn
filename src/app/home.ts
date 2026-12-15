@@ -24,9 +24,9 @@ export interface HomeQuizEntry {
 }
 
 interface CarouselDrag {
-  press(clientX: number): void;
-  follow(clientX: number): void;
-  release(): void;
+  press(pointerId: number, clientX: number, showGrab: boolean): boolean;
+  follow(pointerId: number, clientX: number): void;
+  release(pointerId: number): void;
 }
 
 interface PositionSample {
@@ -63,11 +63,7 @@ export function carouselStyle(distance: number, trackWidth: number): { scale: nu
   return { scale: 1 - ratio * SCALE_DROP, opacity: 1 - ratio * OPACITY_DROP };
 }
 
-function createWelcomes(
-  onWelcome: (language: LanguageCode) => void,
-  drag: CarouselDrag,
-  track: HTMLElement,
-): HTMLElement {
+function createWelcomes(onWelcome: (language: LanguageCode) => void, drag: CarouselDrag): HTMLElement {
   const layer = document.createElement('div');
   layer.className = 'kw-welcomes';
   LANGUAGE_CODES.forEach((code, index) => {
@@ -82,27 +78,27 @@ function createWelcomes(
     label.style.setProperty('--dx', `${(index % 2 ? -1 : 1) * (2 + index)}cqw`);
     label.style.setProperty('--dy', `${((index % 3) - 1) * 3}cqw`);
     label.style.setProperty('--duration', `${3 + index * 0.45}s`);
-    let pressStartX: number | null = null;
+    let pressPointerId: number | null = null;
+    let pressStartX = 0;
     let swiped = false;
-    const endSwipe = () => {
-      if (pressStartX === null) return;
-      pressStartX = null;
-      track.classList.remove('dragging');
-      drag.release();
+    const endSwipe = (event: PointerEvent) => {
+      if (event.pointerId !== pressPointerId) return;
+      pressPointerId = null;
+      drag.release(event.pointerId);
     };
     label.addEventListener('pointerdown', (event) => {
+      if (!drag.press(event.pointerId, event.clientX, false)) return;
+      pressPointerId = event.pointerId;
       pressStartX = event.clientX;
       swiped = false;
       label.setPointerCapture(event.pointerId);
-      drag.press(event.clientX);
     });
     label.addEventListener('pointermove', (event) => {
-      if (pressStartX === null) return;
+      if (event.pointerId !== pressPointerId) return;
       const distance = event.clientX - pressStartX;
       if (!swiped && Math.abs(distance) <= TAP_SLOP_PX) return;
       swiped = true;
-      track.classList.add('dragging');
-      drag.follow(event.clientX);
+      drag.follow(event.pointerId, event.clientX);
     });
     label.addEventListener('pointerup', endSwipe);
     label.addEventListener('pointercancel', endSwipe);
@@ -188,6 +184,7 @@ export function createHome(deps: {
   let animationTarget: number | null = null;
   let wasMoving = false;
   let samples: PositionSample[] = [];
+  let dragPointerId: number | null = null;
   let activePointerId: number | null = null;
   let pressStartX: number | null = null;
   let pressedCase: HTMLElement | null = null;
@@ -223,7 +220,11 @@ export function createHome(deps: {
 
   function animateTo(target: number): void {
     stopMotion();
-    if (target === position) return;
+    if (Math.abs(target - position) * track.clientWidth * SLOT_WIDTH_RATIO <= TAP_SLOP_PX) {
+      position = wrapIndex(target, count);
+      render();
+      return;
+    }
     animationTarget = target;
     const from = position;
     let startedAt: number | null = null;
@@ -252,18 +253,28 @@ export function createHome(deps: {
   }
 
   const drag: CarouselDrag = {
-    press(clientX) {
+    press(pointerId, clientX, showGrab) {
+      if (dragPointerId !== null) return false;
+      dragPointerId = pointerId;
       wasMoving = stopMotion();
       dragStartX = clientX;
       dragStartPosition = position;
       samples = [{ position, time: performance.now() }];
+      if (showGrab) track.classList.add('dragging');
+      return true;
     },
-    follow(clientX) {
-      position = dragStartPosition - (clientX - dragStartX) / (track.clientWidth * SLOT_WIDTH_RATIO);
+    follow(pointerId, clientX) {
+      const slotWidth = track.clientWidth * SLOT_WIDTH_RATIO;
+      if (pointerId !== dragPointerId || slotWidth === 0) return;
+      track.classList.add('dragging');
+      position = dragStartPosition - (clientX - dragStartX) / slotWidth;
       samples = [...samples, { position, time: performance.now() }].slice(-2);
       render();
     },
-    release() {
+    release(pointerId) {
+      if (pointerId !== dragPointerId) return;
+      dragPointerId = null;
+      track.classList.remove('dragging');
       animateTo(projectRest(position, releaseVelocity()));
     },
   };
@@ -279,31 +290,28 @@ export function createHome(deps: {
     animateTo(position + ringOffset(index, position, count));
   }
 
-  function endPress(): void {
+  function endPress(pointerId: number): void {
     activePointerId = null;
     pressStartX = null;
     pressedCase = null;
-    track.classList.remove('dragging');
-    drag.release();
+    drag.release(pointerId);
   }
 
   track.addEventListener('pointerdown', (event) => {
-    if (activePointerId !== null) return;
+    if (!drag.press(event.pointerId, event.clientX, true)) return;
     activePointerId = event.pointerId;
     pressStartX = event.clientX;
     pressedCase = event.target instanceof Element ? event.target.closest<HTMLElement>('.kw-case') : null;
-    track.classList.add('dragging');
     track.setPointerCapture(event.pointerId);
-    drag.press(event.clientX);
   });
   track.addEventListener('pointermove', (event) => {
-    if (event.pointerId === activePointerId) drag.follow(event.clientX);
+    if (event.pointerId === activePointerId) drag.follow(event.pointerId, event.clientX);
   });
   track.addEventListener('pointerup', (event) => {
     if (event.pointerId !== activePointerId) return;
     const tapped = pressedCase;
     const isTap = pressStartX !== null && Math.abs(event.clientX - pressStartX) <= TAP_SLOP_PX;
-    endPress();
+    endPress(event.pointerId);
     if (!tapped || !isTap) return;
     if (wasMoving) {
       animateTo(Math.round(position));
@@ -313,9 +321,9 @@ export function createHome(deps: {
     activate(tapped);
   });
   track.addEventListener('pointercancel', (event) => {
-    if (event.pointerId === activePointerId) endPress();
+    if (event.pointerId === activePointerId) endPress(event.pointerId);
   });
-  element.append(createWelcomes(onWelcome, drag, track), track, dots);
+  element.append(createWelcomes(onWelcome, drag), track, dots);
 
   for (const suitcase of cases) {
     suitcase.addEventListener('click', (event) => {

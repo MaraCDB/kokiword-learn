@@ -312,6 +312,16 @@ describe('createHome', () => {
     expect(offsetOf(0)).toBeCloseTo(-0.5);
   });
 
+  it('opens the centred suitcase on a tap right after a jittery tap on empty track', () => {
+    const { onOpen, pressTrack, moveTrack, releaseTrack, tapCase, offsetOf } = mountHome();
+    pressTrack(500);
+    moveTrack(497);
+    releaseTrack(497);
+    expect(offsetOf(0)).toBe(0);
+    tapCase(0);
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith('parco');
+  });
+
   it('settles on a whole suitcase when the browser cancels the pointer mid-drag', () => {
     const { pressTrack, moveTrack, cancelTrack, track, offsetOf, settle } = mountHome();
     pressTrack(500);
@@ -391,6 +401,30 @@ describe('createHome', () => {
       expect(track.classList.contains('dragging')).toBe(false);
       expect(Number.isInteger(offsetOf(0))).toBe(true);
       expect(centredIndex()).toBe(1);
+    });
+
+    it('ignores a finger on a welcome while a finger is down on the track', () => {
+      const { bubble, pressTrack, moveTrack, offsetOf } = pressWelcome();
+      pressTrack(500, 1);
+      moveTrack(310, 1);
+      bubble.dispatchEvent(pointerEvent('pointerdown', 100, 'touch', 2));
+      bubble.dispatchEvent(pointerEvent('pointermove', 900, 'touch', 2));
+      bubble.dispatchEvent(pointerEvent('pointerup', 900, 'touch', 2));
+      expect(offsetOf(0)).toBeCloseTo(-0.5);
+      moveTrack(120, 1);
+      expect(offsetOf(0)).toBeCloseTo(-1);
+    });
+
+    it('ignores a finger on the track while a finger is down on a welcome', () => {
+      const { bubble, pressTrack, moveTrack, releaseTrack, offsetOf } = pressWelcome();
+      bubble.dispatchEvent(pointerEvent('pointerdown', 500, 'touch', 1));
+      bubble.dispatchEvent(pointerEvent('pointermove', 310, 'touch', 1));
+      pressTrack(100, 2);
+      moveTrack(900, 2);
+      releaseTrack(900, 2);
+      expect(offsetOf(0)).toBeCloseTo(-0.5);
+      bubble.dispatchEvent(pointerEvent('pointermove', 120, 'touch', 1));
+      expect(offsetOf(0)).toBeCloseTo(-1);
     });
 
     it('does not drag while the finger stays within the slop', () => {
@@ -518,6 +552,8 @@ describe('createHome', () => {
       vi.advanceTimersByTime(100);
       home.hide();
       const offsetWhileHidden = offsetOf(0);
+      vi.advanceTimersByTime(SETTLE_MS / 2);
+      expect(offsetOf(0)).toBe(offsetWhileHidden);
       settle();
       expect(offsetOf(0)).toBe(offsetWhileHidden);
     });
