@@ -1,7 +1,7 @@
 import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from '../content/languages';
 import type { SuitcaseContent, SuitcaseId } from '../suitcases/types';
 import './home.css';
-import { easeOutCubic, nearestIndex, ringOffset, wrapIndex } from './ring';
+import { easeOutCubic, nearestIndex, projectRest, ringOffset, wrapIndex } from './ring';
 
 export const TAP_SLOP_PX = 8;
 
@@ -29,12 +29,18 @@ interface CarouselDrag {
   release(): void;
 }
 
+interface PositionSample {
+  position: number;
+  time: number;
+}
+
 interface HomeEntry {
   id: HomeEntryId;
   name: string;
   closedImage: string;
 }
 
+const STALE_SAMPLE_MS = 100;
 const MAX_DISTANCE_RATIO = 0.5;
 const SCALE_DROP = 0.6;
 const OPACITY_DROP = 0.9;
@@ -179,6 +185,9 @@ export function createHome(deps: {
   let gestureConfirmed = false;
   let position = 0;
   let frameId: number | null = null;
+  let animationTarget: number | null = null;
+  let wasMoving = false;
+  let samples: PositionSample[] = [];
   let activePointerId: number | null = null;
   let pressStartX: number | null = null;
   let pressedCase: HTMLElement | null = null;
@@ -208,11 +217,14 @@ export function createHome(deps: {
     if (frameId === null) return false;
     cancelAnimationFrame(frameId);
     frameId = null;
+    animationTarget = null;
     return true;
   }
 
   function animateTo(target: number): void {
     stopMotion();
+    if (target === position) return;
+    animationTarget = target;
     const from = position;
     let startedAt: number | null = null;
     const step = (timestamp: number): void => {
@@ -220,6 +232,7 @@ export function createHome(deps: {
       const progress = Math.min((timestamp - startedAt) / SETTLE_MS, 1);
       if (progress === 1) {
         frameId = null;
+        animationTarget = null;
         position = wrapIndex(target, count);
       } else {
         position = from + (target - from) * easeOutCubic(progress);
@@ -230,18 +243,28 @@ export function createHome(deps: {
     frameId = requestAnimationFrame(step);
   }
 
+  function releaseVelocity(): number {
+    if (samples.length < 2) return 0;
+    const [previous, last] = samples;
+    const elapsed = last.time - previous.time;
+    if (elapsed <= 0 || performance.now() - last.time > STALE_SAMPLE_MS) return 0;
+    return (last.position - previous.position) / elapsed;
+  }
+
   const drag: CarouselDrag = {
     press(clientX) {
-      stopMotion();
+      wasMoving = stopMotion();
       dragStartX = clientX;
       dragStartPosition = position;
+      samples = [{ position, time: performance.now() }];
     },
     follow(clientX) {
       position = dragStartPosition - (clientX - dragStartX) / (track.clientWidth * SLOT_WIDTH_RATIO);
+      samples = [...samples, { position, time: performance.now() }].slice(-2);
       render();
     },
     release() {
-      animateTo(Math.round(position));
+      animateTo(projectRest(position, releaseVelocity()));
     },
   };
 
@@ -281,10 +304,13 @@ export function createHome(deps: {
     const tapped = pressedCase;
     const isTap = pressStartX !== null && Math.abs(event.clientX - pressStartX) <= TAP_SLOP_PX;
     endPress();
-    if (tapped && isTap) {
-      notifyFirstTap(false);
-      activate(tapped);
+    if (!tapped || !isTap) return;
+    if (wasMoving) {
+      animateTo(Math.round(position));
+      return;
     }
+    notifyFirstTap(false);
+    activate(tapped);
   });
   track.addEventListener('pointercancel', (event) => {
     if (event.pointerId === activePointerId) endPress();
@@ -317,6 +343,11 @@ export function createHome(deps: {
       render();
     },
     hide() {
+      const target = animationTarget;
+      if (stopMotion() && target !== null) {
+        position = wrapIndex(target, count);
+        render();
+      }
       element.hidden = true;
     },
   };

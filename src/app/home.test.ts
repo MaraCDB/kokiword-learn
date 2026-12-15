@@ -323,12 +323,13 @@ describe('createHome', () => {
   });
 
   it('marks the dot of the suitcase nearest to the centre as the carousel moves', () => {
-    const { dots, pressTrack, moveTrack, releaseTrack, centreOn } = mountHome();
+    const { dots, pressTrack, moveTrack, releaseTrack, settle, centreOn } = mountHome();
     expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([true, false, false, false, false]);
     pressTrack(500);
     moveTrack(300);
     expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([false, true, false, false, false]);
     releaseTrack(300);
+    settle();
     centreOn(2);
     expect(dots.map((dot) => dot.classList.contains('on'))).toEqual([false, false, true, false, false]);
   });
@@ -433,6 +434,92 @@ describe('createHome', () => {
       expect(Number.isInteger(offsetAfterCancel)).toBe(true);
       bubble.dispatchEvent(pointerEvent('pointermove', 100, 'touch'));
       expect(offsetOf(0)).toBe(offsetAfterCancel);
+    });
+  });
+
+  describe('momentum', () => {
+    it('glides on past the nearest suitcase after a fast flick', () => {
+      const { pressTrack, moveTrack, releaseTrack, settle, centredIndex } = mountHome();
+      pressTrack(500);
+      vi.advanceTimersByTime(16);
+      moveTrack(460);
+      vi.advanceTimersByTime(16);
+      moveTrack(420);
+      releaseTrack(420);
+      settle();
+      expect(centredIndex()).toBe(2);
+    });
+
+    it('glides at most three suitcases on a very hard flick', () => {
+      const { pressTrack, moveTrack, releaseTrack, settle, centredIndex } = mountHome();
+      pressTrack(900);
+      vi.advanceTimersByTime(16);
+      moveTrack(700);
+      vi.advanceTimersByTime(1);
+      moveTrack(500);
+      releaseTrack(500);
+      settle();
+      expect(centredIndex()).toBe(4);
+    });
+
+    it('rests on the nearest suitcase when the finger stopped before release', () => {
+      const { pressTrack, moveTrack, releaseTrack, settle, centredIndex } = mountHome();
+      pressTrack(500);
+      vi.advanceTimersByTime(200);
+      moveTrack(348);
+      vi.advanceTimersByTime(200);
+      releaseTrack(348);
+      settle();
+      expect(centredIndex()).toBe(0);
+    });
+
+    it('rests on the nearest suitcase when the last two samples share the same instant', () => {
+      const { pressTrack, moveTrack, releaseTrack, settle, centredIndex } = mountHome();
+      pressTrack(500);
+      moveTrack(380);
+      moveTrack(340);
+      releaseTrack(340);
+      settle();
+      expect(centredIndex()).toBe(0);
+    });
+
+    it('stops a moving carousel on a tap without opening a suitcase', () => {
+      const { tapCase, centredIndex, settle, onOpen, offsetOf } = mountHome();
+      tapCase(1);
+      vi.advanceTimersByTime(100);
+      tapCase(centredIndex());
+      settle();
+      expect(onOpen).not.toHaveBeenCalled();
+      expect(Number.isInteger(offsetOf(0))).toBe(true);
+    });
+
+    it('lands on a whole suitcase when hidden mid-glide', () => {
+      const { home, tapCase, centredIndex, offsetOf } = mountHome();
+      tapCase(2);
+      vi.advanceTimersByTime(100);
+      home.hide();
+      home.show();
+      expect(centredIndex()).toBe(2);
+      expect(offsetOf(2)).toBe(0);
+    });
+
+    it('lands on the wrapped target when hidden mid-glide past the end of the ring', () => {
+      const { home, tapCase, centredIndex, offsetOf } = mountHome();
+      tapCase(4);
+      vi.advanceTimersByTime(100);
+      home.hide();
+      expect(centredIndex()).toBe(4);
+      expect(offsetOf(4)).toBe(0);
+    });
+
+    it('does not move the carousel after it is hidden mid-glide', () => {
+      const { home, tapCase, settle, offsetOf } = mountHome();
+      tapCase(2);
+      vi.advanceTimersByTime(100);
+      home.hide();
+      const offsetWhileHidden = offsetOf(0);
+      settle();
+      expect(offsetOf(0)).toBe(offsetWhileHidden);
     });
   });
 });

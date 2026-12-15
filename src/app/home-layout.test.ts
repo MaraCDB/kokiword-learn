@@ -19,6 +19,12 @@ describe('home carousel layout', () => {
     expect(css).not.toMatch(/scroll-snap/);
   });
 
+  it('leaves suitcase size and opacity to the per-frame render, without a trailing transition', () => {
+    const caseRule = css.match(/\.kw-case\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(caseRule).not.toBe('');
+    expect(caseRule).not.toMatch(/transition/);
+  });
+
   it('lets the welcome bubbles take taps above the carousel', () => {
     const bubbleRule = css.match(/\.kw-welcome\s*\{[^}]*\}/)?.[0] ?? '';
     const layerRule = css.match(/\.kw-welcomes\s*\{[^}]*\}/)?.[0] ?? '';
