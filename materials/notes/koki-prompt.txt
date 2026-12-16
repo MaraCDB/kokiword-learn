@@ -1,0 +1,33 @@
+Crea e struttura la web app "KoKiWord Learn", un'applicazione educativa per bambini (2-6 anni) che insegna le prime parole in 5 lingue (Inglese, Francese, Spagnolo, Tedesco, Giapponese) partendo dall'Italiano, con un mini-gioco finale stile "My Singing Monsters" / "Incredibox".
+
+Parti dal prototipo esistente `kokiword-learn.html` (se presente nella directory, altrimenti crea il progetto da zero) e miglioralo con questi requisiti:
+
+1. ARCHITETTURA & DESIGN:
+   - App mobile-first, super colorata, accessibile a bambini che non sanno ancora leggere (zero menu testuali complicati, icone grandi, animazioni giocose con feedback visivo e sonoro al tocco).
+   - Organizza il codice in modo pulito (puoi mantenerlo single-file o separare `index.html`, `style.css`, `app.js` e `data.js`, ma assicurati che funzioni aprendolo direttamente o tramite un semplice server locale senza build complessi).
+
+2. MODALITÀ "IMPARA" (Multi-categoria):
+   - Aggiungi almeno 3 categorie selezionabili con icone grandi: Animali (Gatto, Cane, Mucca, Rana, Leone, Elefante), Cibo (Mela, Banana, Pizza, Latte) e Veicoli (Auto, Treno, Aereo, Barca).
+   - Quando il bambino tocca il soggetto principale: parte un'animazione divertente, si sente il verso/effetto sonoro (generato via Web Audio API o sintesi vocale) e viene pronunciata la parola in Italiano (`it-IT`).
+   - Sotto compaiono 5 grandi pulsanti con bandierine (🇬🇧 en-US, 🇫🇷 fr-FR, 🇪🇸 es-ES, 🇩🇪 de-DE, 🇯🇵 ja-JP). Toccare una bandierina illumina il pulsante, mostra la parola scritta grande e la pronuncia tramite `window.speechSynthesis` (gestendo correttamente il caricamento asincrono delle voci del browser).
+   - Pulsante "✨ Leggi tutte": legge in sequenza tutte e 5 le lingue illuminando la bandierina attiva a ogni step.
+
+3. MODALITÀ "ORCHESTRA" (Stile My Singing Monsters):
+   - Gli elementi della categoria selezionata compaiono su un palco musicale.
+   - Usa la Web Audio API per creare un vero loop ritmico sincronizzato (BPM fisso, es. 110 BPM) in cui ogni personaggio ha un ruolo musicale distinto (basso, percussione, melodia, effetto) accompagnato dal suo verso o dalla pronuncia ritmata della parola in una delle lingue.
+   - Il bambino può toccare ogni personaggio per attivarlo/metterlo in pausa (mute/unmute) in tempo reale senza perdere il sincronismo del tempo, con animazione a tempo di musica.
+
+4. QUALITÀ DEL CODICE:
+   - Gestisci i casi limite della Web Speech API (es. sblocco audio su iOS/Safari al primo tocco, fallback se una lingua non è installata sul dispositivo).
+   - Verifica che non ci siano errori in console e testa il layout sia su schermo smartphone che tablet.
+
+PROMPT IMMAGINI:
+
+Cute cartoon [animal] character for a toddler language game. Match the soft pastel flat style of the attached background, but do NOT draw the background.
+Full body, standing, three-quarter view facing the viewer, chubby rounded shapes, big head, big friendly eyes, mouth closed, gentle smile.
+Simple flat colors with light cel shading, clean dark outline, colors slightly more saturated than the background so the character stands out.
+No text, no ground, no shadow, no props.
+Isolated on a solid flat magenta background (#FF00FF), character centered withwide empty margin. Square 1:1.
+
+Same character, same style, colors and size, same magenta background.
+Now singing happily: mouth wide open, eyes closed, head slightly tilted up.

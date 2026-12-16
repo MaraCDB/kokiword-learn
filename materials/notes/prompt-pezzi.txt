@@ -1,0 +1,41 @@
+PEZZI DEI NUMERI PER GEMINI
+Una sola chat. Allega riferimento-4-viola.png al primo messaggio, poi manda i prompt in ordine, uno per immagine.
+
+1) CUBO CON FACCIA, BOCCA CHIUSA
+
+Use the attached image as the style reference: soft plastic toy look, purple linking cube with a round hole, smooth studio lighting.
+Draw ONE single purple cube only: the head cube of the character.
+Perfectly front view, straight on, no perspective, no rotation: we only see the front face of the cube as a square, plus a small round peg on top.
+On the front face: big friendly eyes, pink cheeks, mouth closed in a gentle smile. Make the mouth big enough to read on a phone screen.
+No arms, no legs, no other cubes, no text, no number, no shadow, no ground.
+Isolated on a solid flat magenta background (#FF00FF), cube centered with wide empty margin. Square 1:1.
+
+2) STESSO CUBO, BOCCA APERTA
+
+Same cube, same style, same size, same position, same magenta background.
+Now talking happily: mouth wide open, eyes open. Change nothing else.
+
+3) CUBO SEMPLICE
+
+Same style, same size, same purple, same front view, same magenta background.
+Now draw ONE plain cube without a face: a round hole in the middle of the front face, NO peg on top (it will sit under another cube).
+No arms, no legs, no text, no shadow.
+
+4) UN BRACCIO
+
+Same style and same purple as the cubes, same magenta background.
+Draw ONE single arm only, the character's left arm: thin, soft, rounded, hanging down relaxed, with a simple rounded hand.
+Seen from the front, top end cut flat where it attaches to the side of a cube.
+No body, no cube, no text, no shadow.
+
+5) GAMBE CON SCARPE
+
+Same style and same purple as the cubes, same magenta background.
+Draw ONLY the two legs of the character: thin purple legs, standing straight, slightly apart, with cute green sneakers.
+Seen from the front, top ends cut flat where they attach under the bottom cube.
+No body, no cube, no text, no shadow.
+
+CONTROLLO PRIMA DI SALVARE
+- Ogni immagine ha UN solo pezzo, centrato, su magenta pieno.
+- Cubo 1, 2 e 3 hanno la stessa larghezza (se uno esce più grande lo sistemiamo in codice, ma meglio se sono uguali).
+- Nessun cubo è ruotato o visto di tre quarti.

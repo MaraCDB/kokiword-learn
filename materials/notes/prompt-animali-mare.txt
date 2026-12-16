@@ -1,0 +1,68 @@
+ANIMALI DEL MARE (PORT-43)
+Stesse regole degli animali del Parco e del bosco: fondo magenta pieno, un animale intero e centrato, 1024x1024, stile kawaii, due pose con la stessa inquadratura.
+
+Una chat per animale. Nel primo messaggio allega animali\parco\cane.jpg e animali\parco\cane2.jpg come riferimento di stile, poi manda il prompt A. Poi manda il prompt B nella stessa chat.
+Salva in animali\mare\: pesce.jpg + pesce2.jpg, delfino.jpg + delfino2.jpg, balena.jpg + balena2.jpg, granchio.jpg + granchio2.jpg, stella.jpg + stella2.jpg.
+(nome.jpg = posa ferma, nome2.jpg = posa che canta)
+
+
+=== PROMPT A: posa ferma (cambia solo la riga dell'animale) ===
+
+Cute kawaii cartoon [ANIMALE] for a toddler game, in exactly the same style as the attached dog: thick dark outline, soft pastel colors, big shiny eyes, rosy cheeks, gentle smile, mouth closed.
+[RIGA DELL'ANIMALE]
+Friendly and sweet, never scary. Colors a little stronger than a pastel aqua sea and a light sand seabed, so the animal stands out.
+One single animal, whole body, centered, with wide empty margin around it. No text, no ground, no water, no shadow, no props.
+Solid flat magenta background (#FF00FF). No magenta or hot pink anywhere on the animal. Square 1024x1024.
+
+
+=== RIGHE DELL'ANIMALE (prompt A) ===
+
+PESCE
+[ANIMALE] = fish
+Swimming sideways, three-quarter view facing the viewer, round chubby body, warm yellow and orange stripes, small rounded fins and tail.
+
+DELFINO
+[ANIMALE] = dolphin
+Swimming sideways, three-quarter view facing the viewer, soft blue-grey back with a pale cream belly, short rounded snout, small dorsal fin. A darker blue than a pastel aqua sea.
+
+BALENA
+[ANIMALE] = whale
+A small baby whale, swimming sideways, three-quarter view facing the viewer, round plump body, navy blue back with a pale striped belly, small blowhole on top, little tail.
+
+GRANCHIO
+[ANIMALE] = crab
+Standing on its legs, facing the viewer, round orange-red shell, two big rounded claws held low, eyes on short stalks. Orange-red, not pink.
+
+STELLA MARINA
+[ANIMALE] = starfish
+Standing upright on two of its five arms, facing the viewer, face in the middle, soft orange with small lighter dots, rounded plump arms. Orange, not pink.
+
+
+=== PROMPT B: posa che canta (nella stessa chat, dopo A) ===
+
+Prima riga, uguale per tutti:
+Same animal, same style, colors, size and framing, body exactly in the same place, same magenta background. Now singing like the attached singing dog: happy closed eyes, open mouth, a few small musical notes floating near the head (notes not magenta).
+
+Poi la riga dell'animale:
+
+PESCE
+Mouth open in a round "O", three small light blue bubbles coming out of the mouth instead of the notes. Change nothing else.
+
+DELFINO
+Snout open, head slightly tilted up. Change nothing else.
+
+BALENA
+Mouth open, a small light blue water spout coming out of the blowhole. Change nothing else.
+
+GRANCHIO
+Both claws raised up, open as if clacking, mouth wide open. Change nothing below the claws.
+
+STELLA MARINA
+Twirling happily: the two upper arms raised and slightly bent like a dancer, body a little tilted, two short curved swirl lines next to it instead of the notes. The two lower arms stay in the same place. Change nothing else.
+
+
+CONTROLLO PRIMA DI SALVARE
+- Un solo animale, intero, centrato, su magenta pieno, senza ombra, senza acqua e senza terreno.
+- Pose A e B: stessa grandezza e stessa posizione. Cambiano solo testa, bocca e note (e le chele del granchio, le braccia della stella marina, lo spruzzo della balena).
+- Nessuna parte dell'animale, nessuna nota e nessuna bolla è magenta o rosa acceso, perché il ritaglio toglie il magenta.
+- I 5 animali, messi accanto a quelli del Parco e del bosco, sembrano dello stesso mondo.
