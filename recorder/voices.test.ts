@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { QUIZ_PHRASES, QUIZ_PHRASE_IDS } from '../src/content/quiz-phrases';
 import { buildScript, pickGoogleVoice, recordingFileName } from './voices';
 
 function voice(name: string, lang: string): SpeechSynthesisVoice {
@@ -57,18 +56,11 @@ describe('buildScript', () => {
   });
 });
 
-describe('buildScript for the quiz set', () => {
-  it('lists the three final phrases in order', () => {
-    expect(buildScript('fr', 'quiz')).toEqual(QUIZ_PHRASE_IDS.map((id) => QUIZ_PHRASES[id].fr));
-  });
-});
-
 describe('recordingFileName', () => {
   it('keeps the existing names and adds the set to the new ones', () => {
     expect(recordingFileName('animals', 'fr')).toBe('voices-fr.webm');
     expect(recordingFileName('numbers', 'fr')).toBe('voices-numbers-fr.webm');
     expect(recordingFileName('forest', 'fr')).toBe('voices-forest-fr.webm');
     expect(recordingFileName('sea', 'fr')).toBe('voices-sea-fr.webm');
-    expect(recordingFileName('quiz', 'de')).toBe('voices-quiz-de.webm');
   });
 });

@@ -3,7 +3,6 @@ import type { CharacterId, SceneAnimalId } from '../content/characters';
 import { FOREST_ANIMAL_IDS } from '../content/forest-animals';
 import { LANGUAGE_CODES, type LanguageCode } from '../content/languages';
 import { NUMBER_IDS } from '../content/numbers';
-import { QUIZ_PHRASE_IDS, type QuizPhraseId } from '../content/quiz-phrases';
 import { SEA_ANIMAL_IDS } from '../content/sea-animals';
 
 export type ClipId =
@@ -11,7 +10,6 @@ export type ClipId =
   | `name/${LanguageCode}/${CharacterId}`
   | `welcome/${LanguageCode}`
   | `language/${LanguageCode}`
-  | `quiz/${LanguageCode}/${QuizPhraseId}`
   | 'pop'
   | 'clack'
   | 'cheer';
@@ -35,9 +33,6 @@ export const ALL_CLIP_IDS: readonly ClipId[] = [
   ...SEA_ANIMAL_IDS.map((animal): ClipId => `sound/${animal}`),
   ...LANGUAGE_CODES.flatMap((language) =>
     SEA_ANIMAL_IDS.map((animal): ClipId => `name/${language}/${animal}`),
-  ),
-  ...LANGUAGE_CODES.flatMap((language) =>
-    QUIZ_PHRASE_IDS.map((phrase): ClipId => `quiz/${language}/${phrase}`),
   ),
   'cheer',
 ];

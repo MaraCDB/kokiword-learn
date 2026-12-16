@@ -159,7 +159,7 @@ describe('openQuiz', () => {
     expect(root.querySelector('.kw-quiz-end .kw-home-button')).not.toBeNull();
   });
 
-  it('ends with the cheer after missed taps in any home language', async () => {
+  it('ends with the cheer after missed taps in a non-default home language', async () => {
     const { audio, questions } = await openOn(PARCO, 1, { language: 'de' });
 
     for (const [position, question] of questions.entries()) {

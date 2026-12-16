@@ -25,7 +25,6 @@ function placeholderSpec(id: ClipId): { frequencyHz: number; seconds: number } {
   if (id === 'clack') return { frequencyHz: 440, seconds: 0.12 };
   if (id === 'cheer') return { frequencyHz: WELCOME_FREQUENCY_HZ, seconds: 1.2 };
   if (id.startsWith('welcome/') || id.startsWith('language/')) return { frequencyHz: WELCOME_FREQUENCY_HZ, seconds: 0.6 };
-  if (id.startsWith('quiz/')) return { frequencyHz: WELCOME_FREQUENCY_HZ, seconds: 1.2 };
   const character = id.slice(id.lastIndexOf('/') + 1);
   const number = NUMBER_IDS.find((numberId) => numberId === character);
   if (number) return { frequencyHz: NUMBER_BASE_FREQUENCY_HZ + NUMBER_STEP_FREQUENCY_HZ * numberValue(number), seconds: 0.3 };
