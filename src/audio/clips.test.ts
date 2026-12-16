@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CLIP_IDS, clipUrl } from './clips';
 
 describe('clips', () => {
-  it('lists 197 clips without duplicates', () => {
-    expect(ALL_CLIP_IDS).toHaveLength(197);
-    expect(new Set(ALL_CLIP_IDS).size).toBe(197);
+  it('lists 198 clips without duplicates', () => {
+    expect(ALL_CLIP_IDS).toHaveLength(198);
+    expect(new Set(ALL_CLIP_IDS).size).toBe(198);
+  });
+
+  it('includes the cheer and builds its url', () => {
+    expect(ALL_CLIP_IDS).toContain('cheer');
+    expect(clipUrl('cheer', '/')).toBe('/audio/cheer.mp3');
   });
 
   it('includes the quiz phrases', () => {

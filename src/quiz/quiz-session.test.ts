@@ -142,12 +142,12 @@ describe('openQuiz', () => {
     expect(audio.plays).toEqual([[`name/${questions[0].voiceLanguage}/${questions[0].character}`]]);
   });
 
-  it('plays a whole game and ends with the final phrase', async () => {
+  it('plays a whole game and ends with the cheer', async () => {
     const { audio, questions } = await openOn(PARCO, 1);
 
     await playWholeGame(audio, questions);
 
-    expect(audio.plays.at(-1)).toEqual(['quiz/it/all']);
+    expect(audio.plays.at(-1)).toEqual(['cheer']);
     expect(charactersOnStage()).toHaveLength(5);
     expect(doneDots()).toBe(5);
     expect(root.querySelector('.kw-quiz-again')).toBeNull();
@@ -159,7 +159,7 @@ describe('openQuiz', () => {
     expect(root.querySelector('.kw-quiz-end .kw-home-button')).not.toBeNull();
   });
 
-  it('speaks the final phrase in the home language', async () => {
+  it('ends with the cheer after missed taps in any home language', async () => {
     const { audio, questions } = await openOn(PARCO, 1, { language: 'de' });
 
     for (const [position, question] of questions.entries()) {
@@ -170,7 +170,7 @@ describe('openQuiz', () => {
       await answerRight(audio, question);
     }
 
-    expect(audio.plays.at(-1)).toEqual(['quiz/de/most']);
+    expect(audio.plays.at(-1)).toEqual(['cheer']);
   });
 
   it('enters once on a double tap', async () => {
@@ -332,10 +332,10 @@ describe('openQuiz', () => {
     expect(root.querySelectorAll('[data-suitcase]')).toHaveLength(SUITCASES.length);
   });
 
-  it('ignores the final phrase that was playing when restart was tapped', async () => {
+  it('ignores the cheer that was playing when restart was tapped', async () => {
     const { audio, questions } = await openOn(PARCO, 1);
     await playWholeGame(audio, questions);
-    expect(audio.plays.at(-1)).toEqual(['quiz/it/all']);
+    expect(audio.plays.at(-1)).toEqual(['cheer']);
 
     button('.kw-quiz-restart').click();
     audio.finishSound();

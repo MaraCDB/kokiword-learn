@@ -28,8 +28,8 @@ const { positionals, values } = parseArgs({
 });
 const [inputPath, animal] = positionals;
 
-if (!inputPath || !animal || !isSceneAnimalId(animal)) {
-  console.error(`Usage: sound:prepare -- <input> <${[...ANIMAL_IDS, ...FOREST_ANIMAL_IDS, ...SEA_ANIMAL_IDS].join('|')}> [--start s] [--duration s] [--max s] [--fade-out s] [--repeat n] [--gap s] [--keep-silence] [--gain-db n] [--limit x]`);
+if (!inputPath || !animal || (animal !== 'cheer' && !isSceneAnimalId(animal))) {
+  console.error(`Usage: sound:prepare -- <input> <${[...ANIMAL_IDS, ...FOREST_ANIMAL_IDS, ...SEA_ANIMAL_IDS, 'cheer'].join('|')}> [--start s] [--duration s] [--max s] [--fade-out s] [--repeat n] [--gap s] [--keep-silence] [--gain-db n] [--limit x]`);
   process.exit(1);
 }
 
@@ -44,7 +44,7 @@ const prepared = prepareSamples(decoded, {
   gapSeconds: Number(values.gap),
   keepSilence: values['keep-silence'],
 });
-const outputPath = resolve('public', clipUrl(`sound/${animal}`, ''));
+const outputPath = resolve('public', clipUrl(animal === 'cheer' ? 'cheer' : `sound/${animal}`, ''));
 const loudnessFilter = buildLoudnessFilter({
   gainDb: values['gain-db'] === undefined ? undefined : Number(values['gain-db']),
   limit: values.limit === undefined ? undefined : Number(values.limit),

@@ -7,7 +7,6 @@ import { MARE } from '../suitcases/mare';
 import { PARCO } from '../suitcases/parco';
 import { TEATRO } from '../suitcases/teatro';
 import {
-  finalPhrase,
   quizDeck,
   reduceQuiz,
   startQuiz,
@@ -149,7 +148,6 @@ describe('startQuiz', () => {
     expect(state.phase).toBe('asking');
     expect(state.dimmed).toEqual([]);
     expect(state.missed).toBe(false);
-    expect(state.firstTryHits).toBe(0);
   });
 });
 
@@ -306,12 +304,12 @@ describe('reduceQuiz', () => {
     state = reduceQuiz(state, { type: 'answer', index: currentQuestion(state).correctIndex }).state;
     const finished = reduceQuiz(state, { type: 'next' });
     expect(finished.state.phase).toBe('finished');
-    expect(finished.effects).toEqual([{ type: 'finish', clips: ['quiz/en/well'] }]);
+    expect(finished.effects).toEqual([{ type: 'finish', clips: ['cheer'] }]);
     expect(reduceQuiz(finished.state, { type: 'next' }).effects).toEqual([]);
     expect(reduceQuiz(finished.state, { type: 'answer', index: 0 }).effects).toEqual([]);
   });
 
-  it('counts only answers right at the first tap', () => {
+  it('finishes with the cheer even after missed taps', () => {
     let state = start(quizDeck(MARE), 2, 'de').state;
     const missedQuestions = new Set([1, 3]);
     for (let question = 0; question < 5; question += 1) {
@@ -323,19 +321,7 @@ describe('reduceQuiz', () => {
         state = reduceQuiz(state, { type: 'next' }).state;
       }
     }
-    expect(state.firstTryHits).toBe(3);
-    expect(reduceQuiz(state, { type: 'next' }).effects).toEqual([{ type: 'finish', clips: ['quiz/de/most'] }]);
-  });
-});
-
-describe('finalPhrase', () => {
-  it('chooses the final phrase from the first-tap hits', () => {
-    expect(finalPhrase(5)).toBe('all');
-    expect(finalPhrase(4)).toBe('most');
-    expect(finalPhrase(3)).toBe('most');
-    expect(finalPhrase(2)).toBe('well');
-    expect(finalPhrase(1)).toBe('well');
-    expect(finalPhrase(0)).toBe('well');
+    expect(reduceQuiz(state, { type: 'next' }).effects).toEqual([{ type: 'finish', clips: ['cheer'] }]);
   });
 });
 

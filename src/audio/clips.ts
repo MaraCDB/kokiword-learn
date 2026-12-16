@@ -13,7 +13,8 @@ export type ClipId =
   | `language/${LanguageCode}`
   | `quiz/${LanguageCode}/${QuizPhraseId}`
   | 'pop'
-  | 'clack';
+  | 'clack'
+  | 'cheer';
 
 export const ALL_CLIP_IDS: readonly ClipId[] = [
   ...ANIMAL_IDS.map((animal): ClipId => `sound/${animal}`),
@@ -38,6 +39,7 @@ export const ALL_CLIP_IDS: readonly ClipId[] = [
   ...LANGUAGE_CODES.flatMap((language) =>
     QUIZ_PHRASE_IDS.map((phrase): ClipId => `quiz/${language}/${phrase}`),
   ),
+  'cheer',
 ];
 
 /** Builds the URL of a clip's MP3 file under the given base path (which ends with a slash). */

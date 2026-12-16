@@ -1,7 +1,6 @@
 import type { ClipId } from '../audio/clips';
 import { isSceneAnimalId, type CharacterId } from '../content/characters';
 import { LANGUAGE_CODES, type LanguageCode } from '../content/languages';
-import type { QuizPhraseId } from '../content/quiz-phrases';
 import type { SuitcaseContent } from '../suitcases/types';
 
 export type QuizLevel = 0 | 1 | 2 | 3;
@@ -30,7 +29,6 @@ export interface QuizState {
   phase: 'asking' | 'entering' | 'finished';
   dimmed: readonly number[];
   missed: boolean;
-  firstTryHits: number;
 }
 
 export type QuizEvent = { type: 'answer'; index: number } | { type: 'repeat' } | { type: 'next' };
@@ -118,7 +116,7 @@ function answerQuestion(state: QuizState, answerIndex: number): QuizStep {
   }
   if (answerIndex === question.correctIndex) {
     return {
-      state: { ...state, phase: 'entering', firstTryHits: state.firstTryHits + (state.missed ? 0 : 1) },
+      state: { ...state, phase: 'entering' },
       effects: [
         {
           type: 'enter',
@@ -143,7 +141,7 @@ function moveToNextQuestion(state: QuizState): QuizStep {
     const finished: QuizState = { ...state, phase: 'finished' };
     return {
       state: finished,
-      effects: [{ type: 'finish', clips: [`quiz/${state.homeLanguage}/${finalPhrase(state.firstTryHits)}`] }],
+      effects: [{ type: 'finish', clips: ['cheer'] }],
     };
   }
   const nextState: QuizState = { ...state, index: state.index + 1, phase: 'asking', dimmed: [], missed: false };
@@ -178,7 +176,6 @@ export function startQuiz(
     phase: 'asking',
     dimmed: [],
     missed: false,
-    firstTryHits: 0,
   };
   return { state, effects: [askEffect(state)] };
 }
@@ -193,12 +190,4 @@ export function reduceQuiz(state: QuizState, event: QuizEvent): { state: QuizSta
     case 'next':
       return moveToNextQuestion(state);
   }
-}
-
-/** Chooses the final phrase from the number of answers right at the first tap. */
-export function finalPhrase(firstTryHits: number): QuizPhraseId {
-  if (firstTryHits >= QUESTION_COUNT) {
-    return 'all';
-  }
-  return firstTryHits >= 3 ? 'most' : 'well';
 }
