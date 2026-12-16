@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { LANGUAGE_CODES, isLanguageCode } from '../../src/content/languages';
+import { VOICE_SETS } from '../../recorder/voices';
 import { clipUrl } from '../../src/audio/clips';
 import { decodeToMono, encodeMp3 } from './ffmpeg';
 import { applyFades, normalizePeak, splitBySilence, widenSegments } from './signal';
@@ -15,7 +16,7 @@ const { positionals, values } = parseArgs({ allowPositionals: true, options: { s
 const [recordingPath, language] = positionals;
 
 if (!recordingPath || !language || !isLanguageCode(language) || !isVoiceSet(values.set)) {
-  console.error(`Usage: voices:split -- <recording> <${LANGUAGE_CODES.join('|')}> [--set animals|numbers|forest|sea|quiz]`);
+  console.error(`Usage: voices:split -- <recording> <${LANGUAGE_CODES.join('|')}> [--set ${VOICE_SETS.join('|')}]`);
   process.exit(1);
 }
 
