@@ -231,7 +231,7 @@ describe('openQuiz', () => {
     expect(charactersOnStage()[0].classList.contains('kw-singing')).toBe(false);
   });
 
-  it('makes the guessed character sing during its clips and everyone during the final phrase', async () => {
+  it('makes the guessed character sing during its clips and everyone during the cheer', async () => {
     const { audio, questions } = await openOn(PARCO, 1);
     answers()[questions[0].correctIndex].click();
     await vi.advanceTimersByTimeAsync(LEAP_MS);
