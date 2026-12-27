@@ -10,6 +10,11 @@ async function attempt(action: () => Promise<void> | undefined): Promise<void> {
   }
 }
 
+/** Tells phones and tablets from PCs: true when the main pointer is a finger, false with a mouse or trackpad. */
+export function hasTouchAsMainPointer(view: Pick<Window, 'matchMedia'>): boolean {
+  return view.matchMedia('(pointer: coarse)').matches;
+}
+
 /**
  * Asks the browser for fullscreen and a landscape lock. The fullscreen request starts
  * synchronously, so it stays inside the tap that called this. Every failure is ignored

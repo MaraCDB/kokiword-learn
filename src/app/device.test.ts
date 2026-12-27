@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { requestLandscape } from './device';
+import { hasTouchAsMainPointer, requestLandscape } from './device';
 
 function createDocument(requestFullscreen?: () => Promise<void>): Document {
   return { documentElement: { requestFullscreen } } as unknown as Document;
@@ -8,6 +8,14 @@ function createDocument(requestFullscreen?: () => Promise<void>): Document {
 function createScreen(lock?: (orientation: string) => Promise<void>): Screen {
   return { orientation: lock ? { lock } : undefined } as unknown as Screen;
 }
+
+describe('hasTouchAsMainPointer', () => {
+  it.each([true, false])('follows the coarse pointer media query: %s', (matches) => {
+    const matchMedia = vi.fn(() => ({ matches }) as MediaQueryList);
+    expect(hasTouchAsMainPointer({ matchMedia })).toBe(matches);
+    expect(matchMedia).toHaveBeenCalledWith('(pointer: coarse)');
+  });
+});
 
 describe('requestLandscape', () => {
   it('resolves when the APIs are missing', async () => {

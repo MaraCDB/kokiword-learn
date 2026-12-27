@@ -5,6 +5,12 @@ import { SEA_SOUND_CREDITS, SOUND_CREDITS } from '../content/credits';
 import { SEA_ANIMAL_IDS, SEA_ANIMAL_NAMES } from '../content/sea-animals';
 import type { HomeEntryId } from './home';
 import { mountApp } from './app';
+import { hasTouchAsMainPointer, requestLandscape } from './device';
+
+vi.mock('./device', () => ({
+  hasTouchAsMainPointer: vi.fn(() => false),
+  requestLandscape: vi.fn(() => Promise.resolve()),
+}));
 
 function createAudio(): AudioPlayer {
   return {
@@ -39,6 +45,7 @@ describe('mountApp', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.clearAllMocks();
   });
 
   it('marks the root and shows the home with the carousel and the rotate notice', () => {
@@ -108,6 +115,20 @@ describe('mountApp', () => {
   it('unlocks the audio synchronously on the first tap on the home', () => {
     const { root, audio } = mount();
     openFromHome(root, 'parco');
+    expect(audio.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for fullscreen on the first tap of a touch device', () => {
+    vi.mocked(hasTouchAsMainPointer).mockReturnValueOnce(true);
+    const { root } = mount();
+    openFromHome(root, 'parco');
+    expect(requestLandscape).toHaveBeenCalledWith(document, screen);
+  });
+
+  it('never asks for fullscreen on a PC, and still unlocks the audio', () => {
+    const { root, audio } = mount();
+    openFromHome(root, 'parco');
+    expect(requestLandscape).not.toHaveBeenCalled();
     expect(audio.unlock).toHaveBeenCalledTimes(1);
   });
 

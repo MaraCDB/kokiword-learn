@@ -1,0 +1,37 @@
+@media (hover: hover) and (pointer: fine) {
+  body {
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, 0.22) 0 2.5px, transparent 3px) 0 0 / 28px 28px,
+      radial-gradient(circle, rgba(255, 255, 255, 0.22) 0 2.5px, transparent 3px) 14px 14px / 28px 28px,
+      #9fbdc9;
+  }
+
+  .kw-home,
+  .kw-frame,
+  .kw-quiz-frame {
+    width: min(88vw, 88dvh * 16 / 9, 1400px);
+    overflow: hidden;
+    border: clamp(5px, 0.52vw, 10px) solid #fff3dc;
+    border-radius: clamp(24px, 2.6vw, 48px);
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)),
+      url('/assets/texture-paws.webp') 0 0 / 260px;
+    box-shadow:
+      0 0 0 3px #7fa3b3,
+      0 8px 16px rgba(25, 45, 55, 0.25);
+  }
+
+  .kw-frame {
+    grid-template-columns: 21.875% 56.25% 21.875%;
+  }
+
+  .kw-rail-left {
+    justify-self: end;
+    margin-right: 4.2cqw;
+  }
+
+  .kw-rail-right {
+    justify-self: start;
+    margin-left: 4.2cqw;
+  }
+}

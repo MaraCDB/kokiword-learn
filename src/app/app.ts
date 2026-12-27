@@ -2,7 +2,7 @@ import type { AudioPlayer } from '../audio/player';
 import type { LanguageCode } from '../content/languages';
 import { SUITCASES } from '../suitcases';
 import './app.css';
-import { requestLandscape } from './device';
+import { hasTouchAsMainPointer, requestLandscape } from './device';
 import { createHintMemory } from './hint-memory';
 import { QUIZ_ASSETS } from '../quiz/quiz-suitcase';
 import { openQuiz } from '../quiz/quiz-session';
@@ -10,6 +10,7 @@ import { createHome, type HomeEntryId } from './home';
 import { createRotateNotice } from './layout';
 import { createParentButtons } from './parent-buttons';
 import { openSuitcase } from './session';
+import './desktop-frame.css';
 
 const SUITCASE_STATE = { kw: 'suitcase' };
 const QUIZ_STATE = { kw: 'quiz' };
@@ -72,7 +73,7 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
     onOpen: open,
     onFirstTap: () => {
       audio.unlock();
-      void requestLandscape(document, screen);
+      if (hasTouchAsMainPointer(window)) void requestLandscape(document, screen);
     },
     onWelcome: (welcomeLanguage) => {
       audio.unlock();
