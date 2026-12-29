@@ -1,11 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  createParentButtons,
-  feedbackMailto,
-  holdToActivate,
-  LONG_PRESS_MS,
-  type ParentButtonsDeps,
-} from './parent-buttons';
+import { createParentButtons, holdToActivate, LONG_PRESS_MS, type ParentButtonsDeps } from './parent-buttons';
 
 function fire(target: HTMLElement, type: string, properties: object = {}): Event {
   const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), properties);
@@ -18,8 +12,8 @@ function hold(button: HTMLElement, milliseconds: number): void {
   vi.advanceTimersByTime(milliseconds);
 }
 
-function createDeps(language: ParentButtonsDeps['getLanguage'] = () => 'it'): ParentButtonsDeps {
-  return { getLanguage: language, openWindow: vi.fn(), navigate: vi.fn() };
+function createDeps(): ParentButtonsDeps {
+  return { openWindow: vi.fn(), navigate: vi.fn() };
 }
 
 describe('holdToActivate', () => {
@@ -103,23 +97,6 @@ describe('holdToActivate', () => {
   });
 });
 
-describe('feedbackMailto', () => {
-  it('writes the device data at the bottom of the mail', () => {
-    const mailto = feedbackMailto({
-      version: 'abc1234 2026-12-13',
-      userAgent: 'UA/1.0',
-      screenWidth: 844,
-      screenHeight: 390,
-      language: 'ja',
-    });
-    const prefix = 'mailto:mara.melchiori@gmail.com?subject=KoKiWord%3A%20problema%20o%20idea&body=';
-    expect(mailto.startsWith(prefix)).toBe(true);
-    const body = decodeURIComponent(mailto.slice(prefix.length));
-    expect(body.startsWith("Scrivi qui il problema o l'idea:\n\n\n\n---\n")).toBe(true);
-    expect(body.endsWith('Versione: abc1234 2026-12-13\nBrowser e dispositivo: UA/1.0\nSchermo: 844x390\nLingua: ja')).toBe(true);
-  });
-});
-
 describe('createParentButtons', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -138,7 +115,7 @@ describe('createParentButtons', () => {
     const labels = [...createParentButtons(createDeps()).querySelectorAll('button')].map((button) =>
       button.getAttribute('aria-label'),
     );
-    expect(labels).toEqual(['Suggerimenti per Mara, tieni premuto', 'Sito di Mara, tieni premuto']);
+    expect(labels).toEqual(['Torna al Lab, tieni premuto', 'Sito di Mara, tieni premuto']);
   });
 
   it('opens the site in a new tab without opener', () => {
@@ -149,13 +126,26 @@ describe('createParentButtons', () => {
     expect(deps.navigate).not.toHaveBeenCalled();
   });
 
-  it('opens the mail with the current language', () => {
-    const deps = createDeps(() => 'fr');
-    const feedback = createParentButtons(deps).querySelector<HTMLElement>('.kw-parent-feedback');
-    heldAndReleased(feedback!);
+  it('goes back to the Lab in the same tab only after a full hold', () => {
+    const deps = createDeps();
+    const lab = createParentButtons(deps).querySelector<HTMLElement>('.kw-parent-lab');
+    hold(lab!, LONG_PRESS_MS - 1);
+    fire(lab!, 'pointerup');
+    expect(deps.navigate).not.toHaveBeenCalled();
+
+    heldAndReleased(lab!);
     expect(deps.navigate).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(deps.navigate).mock.calls[0]?.[0]).toContain('Lingua%3A%20fr');
+    expect(deps.navigate).toHaveBeenCalledWith('https://lab.maramelchiori.it/');
     expect(deps.openWindow).not.toHaveBeenCalled();
+  });
+
+  it('never prepares an email', () => {
+    const deps = createDeps();
+    const container = createParentButtons(deps);
+    container.querySelectorAll<HTMLElement>('button').forEach(heldAndReleased);
+    const openedUrls = [...vi.mocked(deps.navigate).mock.calls, ...vi.mocked(deps.openWindow).mock.calls].map(([url]) => url);
+    expect(openedUrls).toHaveLength(2);
+    expect(container.outerHTML + openedUrls.join()).not.toContain('mailto:');
   });
 
   it('does nothing on a quick tap', () => {

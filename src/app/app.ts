@@ -82,7 +82,6 @@ export function mountApp(root: HTMLElement, audio: AudioPlayer): void {
   });
   home.element.append(
     createParentButtons({
-      getLanguage: () => language,
       openWindow: (url, target, features) => {
         window.open(url, target, features);
       },
